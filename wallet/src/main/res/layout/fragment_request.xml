@@ -23,6 +23,21 @@
             android:paddingRight="@dimen/activity_horizontal_margin"
             android:paddingTop="@dimen/activity_vertical_margin">
 
+            <RadioGroup
+                android:id="@+id/request_address_mode"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/pq_address_mode"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/request_mode_pq"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:text="@string/pq_address" />
+                <RadioButton android:id="@+id/request_mode_legacy"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:text="@string/pq_legacy_address" />
+            </RadioGroup>
+
             <RelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -57,16 +72,12 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:clickable="true"
-                            android:ellipsize="end"
                             android:focusable="true"
                             android:gravity="center_vertical"
-                            android:maxLines="1"
                             android:paddingTop="6dp"
                             android:paddingBottom="6dp"
-                            android:scrollHorizontally="true"
-                            android:singleLine="true"
                             android:textColor="@color/text_primary"
-                            android:textSize="18sp"
+                            android:textSize="16sp"
                             android:typeface="monospace"
                             tools:text="nUdHXBSBYQPJREXZMBUdu8ARnWM2mz3XQp" />
 

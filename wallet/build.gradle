@@ -21,6 +21,7 @@ android {
 
     defaultConfig {
         applicationId "com.vergepay.wallet"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdk 23
         targetSdkVersion 36
         ndkVersion "21.3.6528147" //shouldn't matter but gradle complains
@@ -52,7 +53,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            minifyEnabled true
+            // Instrumentation also uses runtime classes not reached directly by the app.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -94,6 +96,8 @@ android {
         implementation 'com.google.protobuf:protobuf-java:3.25.9'
         implementation 'com.google.zxing:core:3.5.4'
         testImplementation 'junit:junit:4.13.2'
+        androidTestImplementation 'androidx.test:runner:1.7.0'
+        androidTestImplementation 'junit:junit:4.13.2'
     }
     packagingOptions {
         jniLibs {

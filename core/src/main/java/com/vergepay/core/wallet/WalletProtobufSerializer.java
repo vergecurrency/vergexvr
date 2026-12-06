@@ -170,7 +170,7 @@ public class WalletProtobufSerializer {
      * @throws UnreadableWalletException thrown in various error conditions (see description).
      */
     public static Wallet readWallet(Protos.Wallet walletProto) throws UnreadableWalletException {
-        if (walletProto.getVersion() > 3)
+        if (walletProto.getVersion() > 4)
             throw new UnreadableWalletException.FutureVersion();
 
         walletProto = applyProtoUpdates(walletProto);
@@ -218,6 +218,10 @@ public class WalletProtobufSerializer {
             }
 
             wallet.addAccount(pocket);
+            if (pocket instanceof WalletPocketHD && ((WalletPocketHD) pocket).hasPqKeys()
+                    && walletProto.getVersion() < 4) {
+                throw new UnreadableWalletException("PQ keys require wallet format 4");
+            }
         }
 
         applyWalletUpdates(wallet);

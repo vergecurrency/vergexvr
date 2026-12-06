@@ -164,6 +164,11 @@ public class FinalizeWalletRestorationFragment extends Fragment {
 
                 walletApplication.setWallet(wallet);
                 walletApplication.saveWalletNow();
+                for (com.vergepay.core.wallet.WalletAccount account : wallet.getAllAccounts()) {
+                    if (com.vergepay.core.pq.PqNetwork.forCoinId(account.getCoinType().getId()) != null) {
+                        wallet.enablePqAccount(account.getId(), aesKey, seedPassword == null ? "" : seedPassword);
+                    }
+                }
             } catch (Exception e) {
                 log.error("Error creating a wallet", e);
                 errorMessage = e.getMessage();

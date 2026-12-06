@@ -327,9 +327,17 @@ public class WalletApplication extends Application {
         setWallet(null);
     }
 
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && wallet != null) {
+            wallet.closePqDiscovery();
+        }
+    }
+
     public void setWallet(@Nullable Wallet wallet) {
         // Disable auto-save of the previous wallet if exists, so it doesn't override the new one
         if (this.wallet != null) {
+            this.wallet.closePqDiscovery();
             this.wallet.shutdownAutosaveAndWait();
         }
 

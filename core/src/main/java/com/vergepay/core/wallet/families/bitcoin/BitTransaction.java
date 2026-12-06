@@ -72,7 +72,7 @@ public final class BitTransaction implements AbstractTransaction {
     }
 
     public BitTransaction(CoinType type, byte[] rawTx) {
-        this(new Transaction(type, rawTx));
+        this(com.vergepay.core.pq.VergeTransaction.parse(type, rawTx));
     }
 
     public static BitTransaction fromTrimmed(Sha256Hash transactionId, Transaction transaction,

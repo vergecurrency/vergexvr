@@ -319,6 +319,7 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
         }
         // Copy other fields
         tx.setTime(txFull.getTime());
+        tx.setVersion(txFull.getVersion());
         tx.setTokenId(txFull.getTokenId());
         tx.setExtraBytes(txFull.getExtraBytes());
         tx.setUpdateTime(txFull.getUpdateTime());
@@ -548,6 +549,15 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
         lock.lock();
         try {
             return lastBlockSeenHeight;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean isPqServerReady() {
+        lock.lock();
+        try {
+            return blockchainConnection instanceof ServerClient && ((ServerClient) blockchainConnection).supportsPq();
         } finally {
             lock.unlock();
         }

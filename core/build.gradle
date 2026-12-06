@@ -19,6 +19,7 @@ dependencies {
     api 'com.google.guava:guava:33.8.0-android'
     api 'com.google.code.findbugs:jsr305:3.0.2'
     api 'com.madgag.spongycastle:core:1.58.0.0'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
     api 'com.lambdaworks:scrypt:1.4.0'
     api 'com.google.protobuf:protobuf-java:3.25.9'
     api 'org.slf4j:slf4j-jdk14:2.0.20'
@@ -36,5 +37,22 @@ sourceSets {
     unitTest {
         java.srcDir file('src/test/java')
         resources.srcDir file('src/test/resources')
+    }
+}
+
+// Public-fixture interop harness only; no wallet secrets or app entry points.
+tasks.register('pqInteropFixture', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('com.vergepay.core.pq.PqInteropFixture')
+    standardInput = System.in
+}
+
+tasks.register('pqInteropClasspath') {
+    dependsOn testClasses
+    def target = layout.buildDirectory.file('pq-interop-classpath.txt')
+    outputs.file(target)
+    doLast {
+        target.get().asFile.text = sourceSets.test.runtimeClasspath.asPath
     }
 }
