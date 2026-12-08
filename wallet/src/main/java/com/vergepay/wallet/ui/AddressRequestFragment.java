@@ -309,6 +309,11 @@ public class AddressRequestFragment extends WalletFragment {
     private void showNewAddressDialog() {
         if (!isVisible() || !isResumed()) return;
         if (receiveAddress instanceof BitAddress && ((BitAddress) receiveAddress).isPq()) {
+            WalletApplication application = (WalletApplication) requireActivity().getApplication();
+            if (application.getConfiguration().keepPqAddressStatic()) {
+                Toast.makeText(requireContext(), R.string.pq_static_address_enabled, Toast.LENGTH_LONG).show();
+                return;
+            }
             showPqAddressDialog(true);
             return;
         }

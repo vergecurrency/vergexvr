@@ -154,6 +154,14 @@
                 android:name="androidx.core.app.NavUtils.PARENT_ACTIVITY"
                 android:value="com.vergepay.wallet.ui.WalletActivity"/>
         </activity>
+
+        <activity
+            android:name="com.vergepay.wallet.ui.NetworkRestartActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":network_restart"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity
             android:name="com.vergepay.wallet.ui.ConnectionsActivity"
             android:parentActivityName="com.vergepay.wallet.ui.SettingsActivity"
@@ -241,19 +249,19 @@
 
         <provider
             android:name="com.vergepay.wallet.ExchangeRatesProvider"
-            android:authorities="com.vergepay.wallet.exchange_rates"
+            android:authorities="${applicationId}.exchange_rates"
             android:exported="false"/>
         <provider
             android:name="com.vergepay.wallet.AddressBookProvider"
-            android:authorities="com.vergepay.wallet.address_book"
+            android:authorities="${applicationId}.address_book"
             android:exported="false"/>
         <provider
             android:name=".ExchangeHistoryProvider"
-            android:authorities="com.vergepay.wallet.exchange_history"
+            android:authorities="${applicationId}.exchange_history"
             android:exported="false"/>
         <provider
             android:name="com.vergepay.wallet.ui.summary.WalletSummaryProvider"
-            android:authorities="com.vergepay.wallet.wallet_summary"
+            android:authorities="${applicationId}.wallet_summary"
             android:exported="true"
             android:readPermission="com.vergepay.wallet.permission.READ_WALLET_SUMMARY" />
 

@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">Verge</string>
     <string name="app_package" translatable="false">com.vergepay.wallet</string>
+    <string name="default_network" translatable="false">mainnet</string>
     <string name="almost_equal_to" translatable="false">≈</string>
     <string name="action_scan_qr_code">Scan</string>
     <string name="action_share">Share</string>
@@ -132,6 +133,8 @@
     <string name="connection_status_connecting_over_tor">Tor ready, connecting to Verge</string>
     <string name="connection_status_syncing_over_tor">Syncing wallet over Tor</string>
     <string name="connection_status_connected_over_tor">Connected to Verge over Tor</string>
+    <string name="connection_status_connecting_testnet">Connecting to local Verge testnet</string>
+    <string name="connection_status_syncing_testnet">Syncing wallet with local Verge testnet</string>
     <string name="connection_status_reconnecting_over_tor">Wallet loaded, reconnecting</string>
     <string name="wallet_summary_widget_description">Current wallet amount and USD value</string>
     <string name="wallet_summary_empty_amount">No wallet loaded</string>
@@ -142,6 +145,12 @@
     <string name="get_tx_broadcast_error">Transaction broadcast error</string>
     <string name="title_activity_connections">Connections</string>
     <string name="pref_summary_connections">Choose which Verge server the wallet uses and reconnect immediately.</string>
+    <string name="pref_title_network_category">Network</string>
+    <string name="pref_title_network">Verge network</string>
+    <string name="pref_summary_network">Mainnet and testnet use separate wallet files, accounts, server lists, and connection settings.</string>
+    <string name="pref_network_mainnet">Mainnet</string>
+    <string name="pref_network_testnet">Testnet (local development)</string>
+    <string name="pref_connection_option_testnet_local">10.0.2.2:50001 (host localhost)</string>
     <string name="connections_status_server_label">Server</string>
     <string name="connections_status_endpoint_state">%1$s - %2$s</string>
     <string name="pref_title_saved_connections">Saved servers</string>
@@ -351,6 +360,9 @@
     <string name="pref_title_exchange_rates">Exchange rates</string>
     <string name="pref_title_manual_receiving_addresses">Static receiving addresses</string>
     <string name="pref_summary_manual_receiving_addresses">Do not automatically create a new address for every transaction.</string>
+    <string name="pref_title_keep_pq_address_static">Keep PQ receive address static</string>
+    <string name="pref_summary_keep_pq_address_static">Reuse your current post-quantum receive address. Turn this off to allow generating fresh PQ addresses from the same recovery phrase.</string>
+    <string name="pq_static_address_enabled">Your PQ receive address is set to remain static. Turn off “Keep PQ receive address static” in Settings to generate a new one.</string>
     <!-- Show Seed -->
     <string name="title_activity_show_seed">Show recovery phrase</string>
     <string name="seed_not_available_title">No recovery phrase found</string>

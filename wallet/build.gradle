@@ -11,6 +11,7 @@ android {
 
     buildFeatures {
         buildConfig true
+        resValues true
     }
 
     compileOptions {
@@ -27,6 +28,7 @@ android {
         ndkVersion "21.3.6528147" //shouldn't matter but gradle complains
         versionCode 30409
         versionName "v26.11"
+        buildConfigField "boolean", "TESTNET", "false"
         buildConfigField "String", "UNSTOPPABLE_DOMAINS_API_TOKEN", "\"${unstoppableApiToken.toString().replace("\\", "\\\\").replace("\"", "\\\"")}\""
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
@@ -44,6 +46,16 @@ android {
             dimension "platform"
             minSdk 29
             versionCode 26509
+        }
+        vergeTestnet {
+            dimension "platform"
+            minSdk 23
+            applicationIdSuffix ".testnet"
+            versionNameSuffix "-testnet"
+            buildConfigField "boolean", "TESTNET", "true"
+            resValue "string", "app_name", "Verge XVR Testnet"
+            resValue "string", "app_package", "com.vergepay.wallet.testnet"
+            resValue "string", "default_network", "testnet"
         }
     }
 

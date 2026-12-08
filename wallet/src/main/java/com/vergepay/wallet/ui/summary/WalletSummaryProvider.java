@@ -9,13 +9,16 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import com.vergepay.core.wallet.WalletSummaryContract;
+import com.vergepay.wallet.BuildConfig;
 
 import java.util.List;
 
 public class WalletSummaryProvider extends ContentProvider {
+    private static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".wallet_summary";
+
     @NonNull
     public static Uri contentUri() {
-        return Uri.parse(WalletSummaryContract.CONTENT_URI);
+        return Uri.parse("content://" + AUTHORITY + "/" + WalletSummaryContract.PATH_SNAPSHOT);
     }
 
     @Override
@@ -26,7 +29,7 @@ public class WalletSummaryProvider extends ContentProvider {
     @Override
     public String getType(final Uri uri) {
         validate(uri);
-        return "vnd.android.cursor.item/vnd." + WalletSummaryContract.AUTHORITY + ".snapshot";
+        return "vnd.android.cursor.item/vnd." + AUTHORITY + ".snapshot";
     }
 
     @Override
@@ -78,7 +81,7 @@ public class WalletSummaryProvider extends ContentProvider {
     }
 
     private static void validate(@NonNull final Uri uri) {
-        if (!WalletSummaryContract.AUTHORITY.equals(uri.getAuthority())) {
+        if (!AUTHORITY.equals(uri.getAuthority())) {
             throw new IllegalArgumentException(uri.toString());
         }
 

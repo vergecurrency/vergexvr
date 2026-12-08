@@ -60,6 +60,7 @@ public class Configuration {
     public static final String PREFS_KEY_REMIND_BACKUP = "remind_backup";
 
     public static final String PREFS_KEY_MANUAL_RECEIVING_ADDRESSES = "manual_receiving_addresses";
+    public static final String PREFS_KEY_KEEP_PQ_ADDRESS_STATIC = "keep_pq_address_static";
     public static final String PREFS_KEY_VERGE_CONNECTION_PROFILE = "verge_connection_profile";
     public static final String PREFS_KEY_VERGE_CUSTOM_CONNECTIONS = "verge_custom_connections";
     public static final String PREFS_VALUE_VERGE_CONNECTION_LEGACY_ONION = "legacy_onion";
@@ -69,6 +70,7 @@ public class Configuration {
     public static final String PREFS_VALUE_VERGE_CONNECTION_ELECTRUMX_CLOUD_SSL = "electrumx_cloud_ssl";
     public static final String PREFS_VALUE_VERGE_CONNECTION_ELECTRUMX_TOR = "electrumx_tor";
     public static final String PREFS_VALUE_VERGE_CONNECTION_ELECTRUMX_HOST1 = "electrumX_host1";
+    public static final String PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL = "testnet_local";
     public static final String PREFS_KEY_META_STARTUP_TARGET = "meta_startup_target";
     public static final String PREFS_VALUE_META_STARTUP_DISABLED = "disabled";
     public static final String PREFS_VALUE_META_STARTUP_GLANCE = "glance";
@@ -139,13 +141,14 @@ public class Configuration {
 
     @Nullable
     public String getLastAccountId() {
-        return prefs.getString(PREFS_KEY_LAST_ACCOUNT, null);
+        return prefs.getString(networkKey(PREFS_KEY_LAST_ACCOUNT), null);
     }
 
     public void touchLastAccountId(String accountId) {
-        String lastAccountId = prefs.getString(PREFS_KEY_LAST_ACCOUNT, Constants.DEFAULT_COIN.getId());
+        String key = networkKey(PREFS_KEY_LAST_ACCOUNT);
+        String lastAccountId = prefs.getString(key, Constants.DEFAULT_COIN.getId());
         if (!lastAccountId.equals(accountId)) {
-            prefs.edit().putString(PREFS_KEY_LAST_ACCOUNT, accountId).apply();
+            prefs.edit().putString(key, accountId).apply();
             log.info("last used wallet account id: {}", accountId);
         }
     }
@@ -254,7 +257,11 @@ public class Configuration {
     }
 
     public boolean isManualAddressManagement() {
-        return prefs.getBoolean(PREFS_KEY_MANUAL_RECEIVING_ADDRESSES, false);
+        return prefs.getBoolean(PREFS_KEY_MANUAL_RECEIVING_ADDRESSES, true);
+    }
+
+    public boolean keepPqAddressStatic() {
+        return prefs.getBoolean(PREFS_KEY_KEEP_PQ_ADDRESS_STATIC, true);
     }
 
     @Nullable
@@ -279,7 +286,8 @@ public class Configuration {
 
     @NonNull
     public Set<String> getVergeCustomConnectionIds() {
-        Set<String> customConnections = prefs.getStringSet(PREFS_KEY_VERGE_CUSTOM_CONNECTIONS, null);
+        Set<String> customConnections = prefs.getStringSet(
+                networkKey(PREFS_KEY_VERGE_CUSTOM_CONNECTIONS), null);
         if (customConnections == null) {
             return Collections.emptySet();
         }
@@ -290,8 +298,12 @@ public class Configuration {
         LinkedHashSet<String> updated = new LinkedHashSet<>(getVergeCustomConnectionIds());
         updated.add(connectionId);
         prefs.edit()
-                .putStringSet(PREFS_KEY_VERGE_CUSTOM_CONNECTIONS, updated)
+                .putStringSet(networkKey(PREFS_KEY_VERGE_CUSTOM_CONNECTIONS), updated)
                 .apply();
+    }
+
+    private static String networkKey(String baseKey) {
+        return baseKey + NetworkMode.preferenceSuffix();
     }
 
     public static boolean isCustomVergeConnectionId(@Nullable String connectionId) {
