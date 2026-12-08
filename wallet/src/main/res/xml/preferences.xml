@@ -11,6 +11,16 @@
             android:entryValues="@array/visual_theme_values" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pref_title_network_category">
+        <ListPreference
+            android:key="verge_network"
+            android:title="@string/pref_title_network"
+            android:summary="@string/pref_summary_network"
+            android:defaultValue="@string/default_network"
+            android:entries="@array/verge_network_entries"
+            android:entryValues="@array/verge_network_values" />
+    </PreferenceCategory>
+
     <Preference android:title="@string/title_activity_transaction_fees" >
         <intent android:targetPackage="@string/app_package"
             android:targetClass="com.vergepay.wallet.ui.FeesSettingsActivity" />
@@ -43,7 +53,13 @@
         android:key="manual_receiving_addresses"
         android:title="@string/pref_title_manual_receiving_addresses"
         android:summary="@string/pref_summary_manual_receiving_addresses"
-        android:defaultValue="false"/>
+        android:defaultValue="true"/>
+
+    <CheckBoxPreference
+        android:key="keep_pq_address_static"
+        android:title="@string/pref_title_keep_pq_address_static"
+        android:summary="@string/pref_summary_keep_pq_address_static"
+        android:defaultValue="true"/>
 
     <PreferenceCategory
         android:key="meta_preferences_category"

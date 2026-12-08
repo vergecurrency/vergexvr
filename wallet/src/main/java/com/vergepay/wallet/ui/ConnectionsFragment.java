@@ -28,6 +28,7 @@ import com.vergepay.core.wallet.WalletConnectivityStatus;
 import com.vergepay.stratumj.ServerAddress;
 import com.vergepay.wallet.Configuration;
 import com.vergepay.wallet.Constants;
+import com.vergepay.wallet.NetworkMode;
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.WalletApplication;
 import com.vergepay.wallet.service.CoinService;
@@ -89,7 +90,7 @@ public class ConnectionsFragment extends Fragment
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (Configuration.PREFS_KEY_VERGE_CUSTOM_CONNECTIONS.equals(key)) {
+        if (key != null && key.startsWith(Configuration.PREFS_KEY_VERGE_CUSTOM_CONNECTIONS)) {
             syncConnectionList();
             updateConnectionStatusHeader();
             reloadConnections();
@@ -108,6 +109,13 @@ public class ConnectionsFragment extends Fragment
         String selectedProfile = getConfiguration().getVergeConnectionProfile();
         boolean fallbackConnected = activelyConnected && !TextUtils.isEmpty(connectedEndpoint);
 
+        if (NetworkMode.isTestnet()) {
+            addConnectionRow(getString(R.string.pref_connection_option_testnet_local),
+                    Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL,
+                    getConnectionTypeSummary(ServerAddress.Protocol.ELECTRUMX,
+                            ServerAddress.Transport.PLAIN_TCP),
+                    connectedEndpoint, activelyConnected, selectedProfile, fallbackConnected);
+        } else {
         addConnectionRow(getString(R.string.pref_connection_option_legacy_onion),
                 Configuration.PREFS_VALUE_VERGE_CONNECTION_LEGACY_ONION,
                 getConnectionTypeSummary(ServerAddress.Protocol.LEGACY_ELECTRUM,
@@ -138,6 +146,7 @@ public class ConnectionsFragment extends Fragment
                 getConnectionTypeSummary(ServerAddress.Protocol.ELECTRUMX,
                         ServerAddress.Transport.PLAIN_TCP),
                 connectedEndpoint, activelyConnected, selectedProfile, fallbackConnected);
+        }
 
         List<String> customIds = new ArrayList<>(getConfiguration().getVergeCustomConnectionIds());
         Collections.sort(customIds);
@@ -285,6 +294,10 @@ public class ConnectionsFragment extends Fragment
     }
 
     private String matchBuiltInConnection(String host, int port, ServerAddress.Transport transport) {
+        if (NetworkMode.isTestnet() && "10.0.2.2".equals(host) && port == 50001
+                && transport == ServerAddress.Transport.PLAIN_TCP) {
+            return Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL;
+        }
         if ("7eagtn6nsmlyjhjv647ejj4j4orgb2cotoc5dl73qpamhvbvioao4zad.onion".equals(host)
                 && port == 50001
                 && transport == ServerAddress.Transport.PLAIN_TCP) {
@@ -340,7 +353,8 @@ public class ConnectionsFragment extends Fragment
         WalletConnectivityStatus connectivity = getConnectivityStatus();
         String statusText = getConnectionPhaseLabel(application, connectivity);
         boolean connected = connectivity == WalletConnectivityStatus.CONNECTED
-                && Constants.TOR_STATUS_READY.equals(application.getTorStatus())
+                && (NetworkMode.isTestnet()
+                || Constants.TOR_STATUS_READY.equals(application.getTorStatus()))
                 && application.isConnected();
         String endpoint = getSelectedOrConnectedEndpoint();
         if (TextUtils.isEmpty(endpoint)) {
@@ -395,6 +409,11 @@ public class ConnectionsFragment extends Fragment
         }
 
         String profile = getConfiguration().getVergeConnectionProfile();
+        if (NetworkMode.isTestnet()
+                && (profile == null
+                || Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL.equals(profile))) {
+            return getString(R.string.pref_connection_option_testnet_local);
+        }
         if (Configuration.PREFS_VALUE_VERGE_CONNECTION_LEGACY_ONION.equals(profile)) {
             return getString(R.string.pref_connection_option_legacy_onion);
         }
@@ -423,6 +442,18 @@ public class ConnectionsFragment extends Fragment
                                            WalletConnectivityStatus connectivity) {
         if (!application.isConnected()) {
             return getString(R.string.connection_status_network_waiting);
+        }
+
+        if (NetworkMode.isTestnet()) {
+            switch (connectivity) {
+                case CONNECTED:
+                    return getString(R.string.pref_connection_connected);
+                case LOADING:
+                    return getString(R.string.connection_status_syncing_testnet);
+                case DISCONNECTED:
+                default:
+                    return getString(R.string.connection_status_connecting_testnet);
+            }
         }
 
         String torStatus = application.getTorStatus();

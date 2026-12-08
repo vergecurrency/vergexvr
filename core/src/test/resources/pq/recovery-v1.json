@@ -1,0 +1,18 @@
+{
+  "profile": "verge-pq-hd-v1",
+  "notice": "Public test mnemonic only. Never fund these keys.",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon agent",
+  "passphrase": "TREZOR",
+  "bip39_seed": "035895f2f481b1b0f01fcf8c289c794660b289981a78f8106447707fdd9666ca06da5a9a565181599b79f53b844d8a71dd9f439c52a3d7b3e8a79c906ac845fa",
+  "vectors": [
+    {"network_id": 1, "account": 0, "branch": 0, "index": 0, "account_seed": "aa1319895ec6cee730bfca48e07df359df8e8a861b9f8e488f7706cc5063c08f5e46bce8237274fe7e073be8b1ac8fcb82e1da90f10226d861040bb4b546ac02", "key_seed": "7aec92b0534e2e6e8afa0d81fd01bee490c01eca12184ac8bc973a1ea7ba5553"},
+    {"network_id": 1, "account": 0, "branch": 1, "index": 0, "account_seed": "aa1319895ec6cee730bfca48e07df359df8e8a861b9f8e488f7706cc5063c08f5e46bce8237274fe7e073be8b1ac8fcb82e1da90f10226d861040bb4b546ac02", "key_seed": "3fc72fc27d5c333783d277284691b3d53bcc73223f7d53e3fff9323b96423f1c"},
+    {"network_id": 1, "account": 1, "branch": 0, "index": 19, "account_seed": "339072a5584f460bf9de2a3a80d618f20ff5e672c181d635370a531a130e07da1a933faffb64d03435e0db75fbd7d7cfcbc24985004f7898195ad3ce55c0146e", "key_seed": "e63796bd6a2610297e0e4ae9ea6de6abf2e1b00b995184dc643cee833e47e4d3"},
+    {"network_id": 2, "account": 0, "branch": 0, "index": 0, "account_seed": "b11d670d0c6083b9d17bd2af96a496d0a84b245f740dc5f39ff77b57e064a2557320d131ecdfdea4635226abdc1f0fdd8aa6444c38a895c5b54db533e7aa036a", "key_seed": "45ee2518c9c187bf7a4d7bc470156eb41da9798ffdbd8229aec8b3ae34211ccb"},
+    {"network_id": 2, "account": 0, "branch": 1, "index": 0, "account_seed": "b11d670d0c6083b9d17bd2af96a496d0a84b245f740dc5f39ff77b57e064a2557320d131ecdfdea4635226abdc1f0fdd8aa6444c38a895c5b54db533e7aa036a", "key_seed": "a18f2be23374778a39332a3208cba936060ad269f8955a7a735838cf9abc9571"},
+    {"network_id": 2, "account": 1, "branch": 0, "index": 19, "account_seed": "9956bace1eb16cd9c247d2f664808026208e6e85ead5c97dc6bfe5282bfd33aac9ff07b3d3c6bda1d0c10b33a280495cad2c13e926e80c56e408b9d7170abda8", "key_seed": "027f0f18f215301b178bf00dd8daea3e4dd0affc25a1247d0004d3dcafcba8c7"},
+    {"network_id": 3, "account": 0, "branch": 0, "index": 0, "account_seed": "cacea3db66b6b7b9005a2e598cd6ee6f55aaf2a38aeb04aa561bd8f987721d4d12b2a0c041abdc92c97238a6c004cb0b0ed7b8a847eceb4a76b61fb82c02fc2a", "key_seed": "84df3f39ef5e2ee29ba175a7f44d565e5df34a26af1e233834ebe54e53466373"},
+    {"network_id": 3, "account": 0, "branch": 1, "index": 0, "account_seed": "cacea3db66b6b7b9005a2e598cd6ee6f55aaf2a38aeb04aa561bd8f987721d4d12b2a0c041abdc92c97238a6c004cb0b0ed7b8a847eceb4a76b61fb82c02fc2a", "key_seed": "2749a0c0b9d9a5804fce1cd0d7fe594284c0f8a15a351009ae3aa5d992f96dc2"},
+    {"network_id": 3, "account": 1, "branch": 0, "index": 19, "account_seed": "f84f549e5939f839cdb6fa1e08e1214eb7e2e6a1ca2de09430338ea70047f965dea6e6a80e9d88147db5be8c070259adc76eeb0c95b6f583a123da0521e18c11", "key_seed": "c5270e2224a962b4e3b80612e02042297b4510ccf44c8ba383302a4cb9146fb3"}
+  ]
+}

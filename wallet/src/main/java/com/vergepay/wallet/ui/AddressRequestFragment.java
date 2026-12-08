@@ -16,6 +16,10 @@ import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.RadioGroup;
+import com.vergepay.core.wallet.WalletPocketHD;
+import com.vergepay.core.wallet.families.bitcoin.BitAddress;
+import com.vergepay.wallet.ui.dialogs.PqReceiveDialog;
 
 import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.coins.Value;
@@ -73,6 +77,9 @@ public class AddressRequestFragment extends WalletFragment {
     private View requestAmountRow;
     private View previousAddressesLink;
     private ImageView qrView;
+    private RadioGroup addressMode;
+    private Boolean selectedPq;
+    private boolean updatingMode;
     String lastQrContent;
     ContentResolver resolver;
 
@@ -152,6 +159,9 @@ public class AddressRequestFragment extends WalletFragment {
             return;
         }
         type = account.getCoinType();
+        if (savedInstanceState != null && savedInstanceState.containsKey("pq_mode")) {
+            selectedPq = savedInstanceState.getBoolean("pq_mode");
+        }
     }
 
     @Override
@@ -167,6 +177,20 @@ public class AddressRequestFragment extends WalletFragment {
         requestAmountRow = view.findViewById(R.id.request_amount_row);
         previousAddressesLink = view.findViewById(R.id.view_previous_addresses);
         qrView = view.findViewById(R.id.qr_code);
+        addressMode = view.findViewById(R.id.request_address_mode);
+        addressMode.setVisibility(showAddress == null && account instanceof WalletPocketHD
+                && com.vergepay.core.pq.PqNetwork.forCoinId(type.getId()) != null ? View.VISIBLE : View.GONE);
+        addressMode.setOnCheckedChangeListener((group, checked) -> {
+            if (updatingMode || !(account instanceof WalletPocketHD)) return;
+            if (checked == R.id.request_mode_legacy) {
+                selectedPq = false;
+                updateView();
+            }
+        });
+        addressMode.findViewById(R.id.request_mode_pq).setOnClickListener(button -> {
+            updateView();
+            showPqAddressDialog(false);
+        });
 
         sendCoinAmountView.resetType(type, true);
         sendCoinAmountView.setListener(amountsListener);
@@ -244,6 +268,10 @@ public class AddressRequestFragment extends WalletFragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (receiveAddress == null && item.getItemId() != R.id.action_new_address) {
+            Toast.makeText(getContext(), R.string.pq_unavailable, Toast.LENGTH_LONG).show();
+            return true;
+        }
         switch (item.getItemId()) {
             case R.id.action_share:
                 UiUtils.share(getActivity(), getUri());
@@ -280,9 +308,38 @@ public class AddressRequestFragment extends WalletFragment {
 
     private void showNewAddressDialog() {
         if (!isVisible() || !isResumed()) return;
+        if (receiveAddress instanceof BitAddress && ((BitAddress) receiveAddress).isPq()) {
+            WalletApplication application = (WalletApplication) requireActivity().getApplication();
+            if (application.getConfiguration().keepPqAddressStatic()) {
+                Toast.makeText(requireContext(), R.string.pq_static_address_enabled, Toast.LENGTH_LONG).show();
+                return;
+            }
+            showPqAddressDialog(true);
+            return;
+        }
         Dialogs.dismissAllowingStateLoss(getFragmentManager(), NEW_ADDRESS_TAG);
         DialogFragment dialog = CreateNewAddressDialog.getInstance(account);
         dialog.show(getFragmentManager(), NEW_ADDRESS_TAG);
+    }
+
+    private void showPqAddressDialog(boolean fresh) {
+        if (!(account instanceof WalletPocketHD) || !((WalletPocketHD) account).isPqAvailable()) {
+            Toast.makeText(getContext(), R.string.pq_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (getChildFragmentManager().findFragmentByTag("pq_receive") == null) {
+            PqReceiveDialog.create(accountId, fresh).show(getChildFragmentManager(), "pq_receive");
+        }
+    }
+
+    public void onPqAddressReady(BitAddress address) {
+        selectedPq = true;
+        updateView();
+    }
+
+    @Override public void onSaveInstanceState(@Nonnull Bundle state) {
+        if (selectedPq != null) state.putBoolean("pq_mode", selectedPq);
+        super.onSaveInstanceState(state);
     }
 
     @Override
@@ -291,9 +348,28 @@ public class AddressRequestFragment extends WalletFragment {
         receiveAddress = null;
         if (showAddress != null) {
             receiveAddress =  showAddress;
+        } else if (account instanceof WalletPocketHD && addressMode.getVisibility() == View.VISIBLE) {
+            WalletPocketHD pocket = (WalletPocketHD) account;
+            boolean pq = selectedPq != null ? selectedPq : pocket.hasPqKeys() && pocket.isPqAvailable();
+            updatingMode = true;
+            addressMode.check(pq ? R.id.request_mode_pq : R.id.request_mode_legacy);
+            addressMode.findViewById(R.id.request_mode_pq).setEnabled(pocket.isPqAvailable());
+            updatingMode = false;
+            try {
+                if (pq && !pocket.isPqAvailable()) throw new IllegalStateException("PQ connection unavailable");
+                receiveAddress = pq ? pocket.getCurrentPqReceiveAddress() : pocket.getLegacyReceiveAddress();
+            } catch (IllegalStateException unavailable) {
+                addressLabelView.setText(pocket.isPqAvailable() ? R.string.pq_discovery_locked : R.string.pq_unavailable);
+                addressView.setText("");
+                addressCopyView.setVisibility(View.GONE);
+                qrView.setVisibility(View.INVISIBLE);
+                lastQrContent = null;
+                return;
+            }
         } else {
             receiveAddress = account.getReceiveAddress();
         }
+        qrView.setVisibility(View.VISIBLE);
 
         // Don't show previous addresses link if we are showing a specific address
         if (showAddress == null && account.hasUsedAddresses()) {

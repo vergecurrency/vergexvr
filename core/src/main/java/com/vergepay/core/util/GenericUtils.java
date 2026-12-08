@@ -238,6 +238,15 @@ public class GenericUtils {
      * @param builder    for the types list
      */
     private static void tryBitcoinFamilyAddresses(final String addressStr, ImmutableList.Builder<CoinType> builder) {
+        for (CoinType type : CoinID.getSupportedCoins()) {
+            if (com.vergepay.core.pq.PqNetwork.forCoinId(type.getId()) == null) continue;
+            try {
+                if (com.vergepay.core.wallet.families.bitcoin.BitAddress.from(type, addressStr).isPq()) {
+                    builder.add(type);
+                    return;
+                }
+            } catch (AddressMalformedException ignored) { }
+        }
         VersionedChecksummedBytes parsed;
         try {
             parsed = new VersionedChecksummedBytes(addressStr) {

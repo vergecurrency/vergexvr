@@ -11,6 +11,7 @@ android {
 
     buildFeatures {
         buildConfig true
+        resValues true
     }
 
     compileOptions {
@@ -21,11 +22,13 @@ android {
 
     defaultConfig {
         applicationId "com.vergepay.wallet"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdk 23
         targetSdkVersion 36
         ndkVersion "21.3.6528147" //shouldn't matter but gradle complains
         versionCode 30409
         versionName "v26.11"
+        buildConfigField "boolean", "TESTNET", "false"
         buildConfigField "String", "UNSTOPPABLE_DOMAINS_API_TOKEN", "\"${unstoppableApiToken.toString().replace("\\", "\\\\").replace("\"", "\\\"")}\""
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
@@ -44,6 +47,16 @@ android {
             minSdk 29
             versionCode 26509
         }
+        vergeTestnet {
+            dimension "platform"
+            minSdk 23
+            applicationIdSuffix ".testnet"
+            versionNameSuffix "-testnet"
+            buildConfigField "boolean", "TESTNET", "true"
+            resValue "string", "app_name", "Verge XVR Testnet"
+            resValue "string", "app_package", "com.vergepay.wallet.testnet"
+            resValue "string", "default_network", "testnet"
+        }
     }
 
     buildTypes {
@@ -52,7 +65,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            minifyEnabled true
+            // Instrumentation also uses runtime classes not reached directly by the app.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -94,6 +108,8 @@ android {
         implementation 'com.google.protobuf:protobuf-java:3.25.9'
         implementation 'com.google.zxing:core:3.5.4'
         testImplementation 'junit:junit:4.13.2'
+        androidTestImplementation 'androidx.test:runner:1.7.0'
+        androidTestImplementation 'junit:junit:4.13.2'
     }
     packagingOptions {
         jniLibs {

@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="20dp">
+    <LinearLayout android:id="@+id/pq_password_row" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:labelFor="@+id/pq_wallet_password" android:text="@string/pq_wallet_password" />
+        <EditText android:id="@id/pq_wallet_password" android:layout_width="match_parent"
+            android:layout_height="48dp" android:inputType="textPassword" android:singleLine="true"
+            android:saveEnabled="false" android:importantForAutofill="no" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/pq_passphrase_row" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:labelFor="@+id/pq_recovery_passphrase" android:text="@string/pq_recovery_passphrase" />
+        <EditText android:id="@id/pq_recovery_passphrase" android:layout_width="match_parent"
+            android:layout_height="48dp" android:inputType="textPassword" android:singleLine="true"
+            android:saveEnabled="false" android:importantForAutofill="no" />
+    </LinearLayout>
+    <TextView android:id="@+id/pq_form_error" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:visibility="gone" android:accessibilityLiveRegion="polite" />
+</LinearLayout>

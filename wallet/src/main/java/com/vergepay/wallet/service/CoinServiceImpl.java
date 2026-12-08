@@ -340,6 +340,9 @@ public class CoinServiceImpl extends Service implements CoinService {
         registerWalletSummaryListener();
         WalletSummaryRefresh.refreshAll(application);
         application.startTor();
+        if (application.isTorReady()) {
+            connectAccountsAfterTorReady();
+        }
     }
 
     private void registerWalletSummaryListener() {

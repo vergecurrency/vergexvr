@@ -9,6 +9,7 @@ import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.coins.FeePolicy;
 import com.vergepay.core.coins.Value;
 import com.vergepay.core.wallet.families.bitcoin.BitSendRequest;
+import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.core.wallet.families.bitcoin.CoinSelection;
 import com.vergepay.core.wallet.families.bitcoin.CoinSelector;
 import com.vergepay.core.wallet.families.bitcoin.OutPointOutput;
@@ -75,11 +76,33 @@ public class TransactionCreator {
      * @throws IllegalArgumentException                     if you try and complete the same SendRequest twice
      */
     void completeTx(BitSendRequest req) throws InsufficientMoneyException {
+        if (account instanceof WalletPocketHD && ((WalletPocketHD) account).hasPqKeys()
+                && ((WalletPocketHD) account).isPqAvailable()) {
+            BitAddress change = ((WalletPocketHD) account).preparePqSigning(req.aesKey);
+            if (req.changeAddress == null) req.changeAddress = change;
+        }
         lock.lock();
         try {
             checkArgument(req.type.equals(coinType), "Given SendRequest has an invalid coin type.");
             checkArgument(!req.isCompleted(), "Given SendRequest has already been completed.");
             Transaction tx = req.tx.getRawTransaction();
+            if (tx instanceof com.vergepay.core.pq.VergeTransaction) {
+                com.vergepay.core.pq.PqNetwork network = com.vergepay.core.pq.PqNetwork.forCoinId(coinType.getId());
+                int height = account.getLastBlockSeenHeight();
+                if (height < 0) throw new IllegalStateException("Synchronize this wallet before creating a Verge payment");
+                tx.setVersion((long) height + 1 >= network.activationHeight
+                        ? com.vergepay.core.pq.PqTransaction.POS_VERSION : 1);
+                if (req.feePerTxSize == null || req.feePerTxSize.compareTo(coinType.value(200_000)) < 0) {
+                    req.feePerTxSize = coinType.value(200_000);
+                }
+                for (TransactionOutput output : tx.getOutputs()) {
+                    byte[] script = output.getScriptBytes();
+                    if (script.length == 35 && (script[0] == 0x53 || script[0] == 0x54)
+                            && ((long) height + 1 < network.preparationHeight || !account.isPqServerReady())) {
+                        throw new IllegalStateException("PQ payments require an active PQ network and compatible server");
+                    }
+                }
+            }
             // Add any messages to the transaction if it applies to this coin type
             if (req.txMessage != null && coinType.canHandleMessages()) {
                 req.txMessage.serializeTo(req.tx);
@@ -107,12 +130,16 @@ public class TransactionCreator {
             // We need to know if we need to add an additional fee because one of our values are smaller than 0.01 BTC
             int numberOfSoftDustOutputs = 0;
             if (req.ensureMinRequiredFee && !req.emptyWallet) { // min fee checking is handled later for emptyWallet
-                for (TransactionOutput output : tx.getOutputs())
+                for (TransactionOutput output : tx.getOutputs()) {
+                    Coin minimum = minimumOutputValue(output);
+                    if (minimum.compareTo(minNonDust) > 0 && output.getValue().compareTo(minimum) < 0)
+                        throw new org.bitcoinj.core.Wallet.DustySendRequested();
                     if (output.getValue().compareTo(softDustLimit) < 0) {
                         if (output.getValue().compareTo(minNonDust) < 0)
                             throw new org.bitcoinj.core.Wallet.DustySendRequested();
                         numberOfSoftDustOutputs++;
                     }
+                }
             }
 
             // Calculate a list of ALL potential candidates for spending and then ask a coin selector to provide us
@@ -208,6 +235,10 @@ public class TransactionCreator {
             checkState(outputs.size() > 0);
 
             KeyBag maybeDecryptingKeyBag = new DecryptingKeyBag(account, req.aesKey);
+            if (tx instanceof com.vergepay.core.pq.VergeTransaction) {
+                signVerge((com.vergepay.core.pq.VergeTransaction) tx, maybeDecryptingKeyBag, req);
+                return;
+            }
 
             int numInputs = tx.getInputs().size();
             for (int i = 0; i < numInputs; i++) {
@@ -265,6 +296,36 @@ public class TransactionCreator {
             return candidates;
         } finally {
             lock.unlock();
+        }
+    }
+
+    private void signVerge(com.vergepay.core.pq.VergeTransaction tx, KeyBag bag, BitSendRequest req) {
+        for (int index = 0; index < tx.getInputs().size(); index++) {
+            TransactionInput input = tx.getInput(index);
+            TransactionOutput output = input.getConnectedOutput();
+            if (output == null) throw new IllegalStateException("Missing Verge input amount and script");
+            byte[] bytes = output.getScriptBytes();
+            Script script = output.getScriptPubKey();
+            if (bytes.length == 35 && bytes[0] == 0x53 && bytes[1] == 32 && (bytes[34] & 255) == 0xb3) {
+                if (!account.isPqServerReady()) throw new IllegalStateException("A compatible PQ server is required");
+                if (!(account instanceof WalletPocketHD)) throw new IllegalStateException("PQ input owner is unavailable");
+                input.setScriptSig(new Script(((WalletPocketHD) account).signPqInput(tx.toPqTransaction(),
+                        index, bytes, output.getValue().value, req.aesKey, tx.isPostPos())));
+            } else {
+                ECKey key;
+                if (script.isSentToAddress()) key = bag.findKeyFromPubHash(script.getPubKeyHash());
+                else if (script.isSentToRawPubKey()) key = bag.findKeyFromPubKey(script.getPubKey());
+                else throw new IllegalStateException("Unsupported Verge custody script");
+                if (key == null) throw new IllegalStateException("Missing Verge input key");
+                org.bitcoinj.crypto.TransactionSignature signature = tx.calculateSignature(index, key,
+                        script, Transaction.SigHash.ALL, false);
+                if (!key.verify(tx.hashForSignature(index, bytes, (byte) signature.sighashFlags), signature)) {
+                    throw new IllegalStateException("Classical signing self-check failed");
+                }
+                input.setScriptSig(script.isSentToRawPubKey()
+                        ? org.bitcoinj.script.ScriptBuilder.createInputScript(signature)
+                        : org.bitcoinj.script.ScriptBuilder.createInputScript(signature, key));
+            }
         }
     }
 
@@ -381,16 +442,22 @@ public class TransactionCreator {
                 // The value of the inputs is greater than what we want to send. Just like in real life then,
                 // we need to take back some coins ... this is called "change". Add another output that sends the change
                 // back to us. The address comes either from the request or getChangeBitAddress() as a default.
-                Address changeAddress = (Address) req.changeAddress;
+                AbstractAddress changeAddress = req.changeAddress;
                 if (changeAddress == null)
-                    changeAddress = (Address) account.getChangeAddress();
-                changeOutput = new TransactionOutput(coinType, tx, change, changeAddress);
+                    changeAddress = account.getChangeAddress();
+                try {
+                    changeOutput = new com.vergepay.core.pq.VergeTransactionOutput(coinType, tx, change,
+                            BitAddress.from(changeAddress).getOutputScript().getProgram());
+                } catch (com.vergepay.core.exceptions.AddressMalformedException e) {
+                    throw new IllegalArgumentException("Invalid change address", e);
+                }
                 // If the change output would result in this transaction being rejected as dust, just drop the change and make it a fee
-                if (req.ensureMinRequiredFee && minNonDust.compareTo(change) >= 0) {
+                Coin changeMinimum = minimumOutputValue(changeOutput);
+                if (req.ensureMinRequiredFee && changeMinimum.compareTo(change) >= 0) {
                     // This solution definitely fits in category 3
                     isCategory3 = true;
                     additionalValueForNextCategory = req.feePerTxSize.add(
-                            minNonDust.add(Coin.SATOSHI)).toCoin();
+                            changeMinimum.add(Coin.SATOSHI)).toCoin();
                 } else {
                     size += changeOutput.bitcoinSerialize().length + VarInt.sizeOf(tx.getOutputs().size()) - VarInt.sizeOf(tx.getOutputs().size() - 1);
                     // This solution is either category 1 or 2
@@ -525,7 +592,19 @@ public class TransactionCreator {
             }
         }
 
-        return minNonDust.compareTo(output.getValue()) <= 0;
+        return minimumOutputValue(output).compareTo(output.getValue()) <= 0;
+    }
+
+    private Coin minimumOutputValue(TransactionOutput output) {
+        byte[] script = output.getScriptBytes();
+        if (com.vergepay.core.pq.PqNetwork.forCoinId(coinType.getId()) == null || script.length != 35
+                || (script[0] != 0x53 && script[0] != 0x54) || script[1] != 32 || (script[34] & 255) != 0xb3) {
+            return minNonDust;
+        }
+        // Match Core's default dust-relay policy (10,000 atomic units/kB), including policy-proof allowance.
+        long spendingBytes = script[0] == 0x54 ? 20_000 + 48 : 3800;
+        long dust = (output.bitcoinSerialize().length + spendingBytes) * 10_000 / 1000;
+        return Coin.valueOf(Math.max(minNonDust.value, dust));
     }
 
     private int estimateBytesForSigning(CoinSelection selection) {
@@ -534,6 +613,12 @@ public class TransactionCreator {
             try {
                 TransactionOutput output = utxo.getOutput();
                 Script script = output.getScriptPubKey();
+                byte[] bytes = output.getScriptBytes();
+                if (bytes.length == 35 && bytes[0] == 0x53 && bytes[1] == 32 && (bytes[34] & 255) == 0xb3) {
+                    // Empty scriptSig already contributes its one-byte CompactSize prefix.
+                    size += 3757 + VarInt.sizeOf(3757) - 1;
+                    continue;
+                }
                 ECKey key = null;
                 Script redeemScript = null;
                 if (script.isSentToAddress()) {

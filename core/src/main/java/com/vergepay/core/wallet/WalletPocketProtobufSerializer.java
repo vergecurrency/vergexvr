@@ -70,6 +70,8 @@ import javax.annotation.Nullable;
  * @author John L. Jegutanis
  */
 public class WalletPocketProtobufSerializer {
+    // Versioned mandatory PQ state. Older apps reject the outer wallet format 4.
+    private static final int PQ_STATE_FIELD = 1000;
     private static final Logger log = LoggerFactory.getLogger(WalletPocketProtobufSerializer.class);
 
     // Used for de-serialization
@@ -108,6 +110,14 @@ public class WalletPocketProtobufSerializer {
         }
 
         walletBuilder.addAllKey(pocket.serializeKeychainToProtobuf());
+        if (pocket.pqKeyChain() != null) {
+            byte[] metadata = pocket.pqKeyChain().serialize();
+            try {
+                walletBuilder.setUnknownFields(com.google.protobuf.UnknownFieldSet.newBuilder()
+                        .addField(PQ_STATE_FIELD, com.google.protobuf.UnknownFieldSet.Field.newBuilder()
+                                .addLengthDelimited(ByteString.copyFrom(metadata)).build()).build());
+            } finally { java.util.Arrays.fill(metadata, (byte) 0); }
+        }
 
         // Populate the lastSeenBlockHash field.
         if (pocket.getLastBlockSeenHash() != null) {
@@ -352,6 +362,22 @@ public class WalletPocketProtobufSerializer {
             pocket.setDescription(walletProto.getDescription());
         }
 
+        com.google.protobuf.UnknownFieldSet.Field pqState = walletProto.getUnknownFields().getField(PQ_STATE_FIELD);
+        if (!pqState.getLengthDelimitedList().isEmpty()) {
+            if (pqState.getLengthDelimitedList().size() != 1 || !pqState.getVarintList().isEmpty()
+                    || !pqState.getFixed32List().isEmpty() || !pqState.getFixed64List().isEmpty()
+                    || !pqState.getGroupList().isEmpty()) throw new UnreadableWalletException("Ambiguous PQ wallet metadata");
+            byte[] stored = pqState.getLengthDelimitedList().get(0).toByteArray();
+            try {
+                pocket.attachPqKeys(com.vergepay.core.pq.PqKeyChain.parse(stored,
+                        com.vergepay.core.pq.PqNetwork.forCoinId(coinType.getId()), pocket.getAccountIndex()));
+            } catch (IllegalArgumentException invalid) {
+                throw new UnreadableWalletException("Invalid PQ wallet metadata", invalid);
+            } finally { java.util.Arrays.fill(stored, (byte) 0); }
+        } else if (walletProto.getUnknownFields().hasField(PQ_STATE_FIELD)) {
+            throw new UnreadableWalletException("Invalid PQ wallet metadata wire type");
+        }
+
         try {
             // Read all transactions and insert into the txMap.
             for (Protos.Transaction txProto : walletProto.getTransactionList()) {
@@ -427,7 +453,7 @@ public class WalletPocketProtobufSerializer {
             }
             tx = new TrimmedTransaction(params, hash, numOfOutputs);
         } else {
-            tx = new Transaction(params);
+            tx = com.vergepay.core.pq.VergeTransaction.create(params);
         }
 
         tx.setVersion(txProto.getVersion());
@@ -518,7 +544,7 @@ public class WalletPocketProtobufSerializer {
 
     private TransactionOutput getOutput(CoinType type, @Nullable Transaction tx,
                                         long value, ByteString scriptBytes) {
-        return new TransactionOutput(type, tx, Coin.valueOf(value), scriptBytes.toByteArray());
+        return new com.vergepay.core.pq.VergeTransactionOutput(type, tx, Coin.valueOf(value), scriptBytes.toByteArray());
     }
 
     private TransactionOutPoint getTransactionOutPoint(CoinType type, int index, ByteString hash) {

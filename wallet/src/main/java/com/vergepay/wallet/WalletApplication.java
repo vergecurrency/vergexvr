@@ -76,6 +76,12 @@ public class WalletApplication extends Application {
 
     @Override
     public void onCreate() {
+        super.onCreate();
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+                && getProcessName().endsWith(":network_restart")) {
+            return;
+        }
+        NetworkMode.initialize(this);
         config = new Configuration(PreferenceManager.getDefaultSharedPreferences(this));
 		
 		isLocked = config.isFingerprintAuthEnabled() || config.hasPincodeHash();
@@ -88,8 +94,6 @@ public class WalletApplication extends Application {
         // TODO review this
         StrictMode.setThreadPolicy(
                 new StrictMode.ThreadPolicy.Builder().detectAll().permitDiskReads().permitDiskWrites().penaltyLog().build());
-
-        super.onCreate();
 
         packageInfo = packageInfoFromContext(this);
         versionString = packageInfo.versionName.replace(" ", "_") + "__" +
@@ -118,7 +122,7 @@ public class WalletApplication extends Application {
 
         connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 
-        walletFile = getFileStreamPath(Constants.WALLET_FILENAME_PROTOBUF);
+        walletFile = getFileStreamPath(NetworkMode.walletFilename());
         loadWallet();
 
         afterLoadWallet();
@@ -129,7 +133,7 @@ public class WalletApplication extends Application {
     }
 
     private void createTxCache() {
-        txCachePath = new File(this.getCacheDir(), Constants.TX_CACHE_NAME);
+        txCachePath = new File(this.getCacheDir(), NetworkMode.transactionCacheName());
         if (!txCachePath.exists()) {
             if (!txCachePath.mkdirs()) {
                 txCachePath = null;
@@ -327,9 +331,17 @@ public class WalletApplication extends Application {
         setWallet(null);
     }
 
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && wallet != null) {
+            wallet.closePqDiscovery();
+        }
+    }
+
     public void setWallet(@Nullable Wallet wallet) {
         // Disable auto-save of the previous wallet if exists, so it doesn't override the new one
         if (this.wallet != null) {
+            this.wallet.closePqDiscovery();
             this.wallet.shutdownAutosaveAndWait();
         }
 
@@ -450,16 +462,22 @@ public class WalletApplication extends Application {
     }
 
     public void startTor() {
+        if (NetworkMode.isTestnet()) {
+            return;
+        }
         if (torManager != null) {
             torManager.start();
         }
     }
 
     public boolean isTorReady() {
-        return torManager != null && torManager.isReady();
+        return NetworkMode.isTestnet() || (torManager != null && torManager.isReady());
     }
 
     public String getTorStatus() {
+        if (NetworkMode.isTestnet()) {
+            return Constants.TOR_STATUS_READY;
+        }
         return torManager != null ? torManager.getStatus() : Constants.TOR_STATUS_STOPPED;
     }
 	

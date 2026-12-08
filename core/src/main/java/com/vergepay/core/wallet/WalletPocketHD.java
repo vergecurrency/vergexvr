@@ -73,6 +73,104 @@ public class WalletPocketHD extends BitWalletBase {
             };
     @VisibleForTesting
     protected SimpleHDKeyChain keys;
+    private com.vergepay.core.pq.PqKeyChain pqKeys;
+
+    public boolean hasPqKeys() {
+        lock.lock();
+        try { return pqKeys != null; } finally { lock.unlock(); }
+    }
+
+    com.vergepay.core.pq.PqKeyChain pqKeyChain() { return pqKeys; }
+
+    void detachPqKeys() {
+        lock.lock();
+        try { if (pqKeys != null) pqKeys.destroy(); pqKeys = null; } finally { lock.unlock(); }
+    }
+
+    void openPqDiscovery(@Nullable KeyParameter key) {
+        lock.lock();
+        try { if (pqKeys != null) pqKeys.openDiscovery(key == null ? null : key.getKey(), 300_000); }
+        finally { lock.unlock(); }
+    }
+
+    public void closePqDiscovery() {
+        lock.lock();
+        try { if (pqKeys != null) pqKeys.closeDiscovery(); } finally { lock.unlock(); }
+    }
+
+    void attachPqKeys(com.vergepay.core.pq.PqKeyChain chain) {
+        lock.lock();
+        try {
+            if (pqKeys != null || chain.network != com.vergepay.core.pq.PqNetwork.forCoinId(type.getId())
+                    || chain.account != getAccountIndex() || chain.isEncrypted() != isEncrypted()) {
+                throw new IllegalArgumentException("Invalid PQ account state");
+            }
+            pqKeys = chain;
+        } finally { lock.unlock(); }
+    }
+
+    public boolean isPqAvailable() {
+        com.vergepay.core.pq.PqNetwork network = com.vergepay.core.pq.PqNetwork.forCoinId(type.getId());
+        return network != null && getLastBlockSeenHeight() >= 0
+                && (long) getLastBlockSeenHeight() + 1 >= network.preparationHeight && isPqServerReady();
+    }
+
+    public BitAddress getLegacyReceiveAddress() { return currentAddress(RECEIVE_FUNDS); }
+
+    public BitAddress getCurrentPqReceiveAddress() {
+        lock.lock();
+        try {
+            if (pqKeys == null) throw new IllegalStateException("PQ recovery keys are unavailable");
+            return BitAddress.fromPq(type, pqKeys.current(0));
+        } finally { lock.unlock(); }
+    }
+
+    public BitAddress getPqReceiveAddress(@Nullable KeyParameter aesKey, boolean fresh) {
+        BitAddress address;
+        lock.lock();
+        try {
+            if (pqKeys == null || !isPqAvailable()) throw new IllegalStateException("PQ receiving is not available on this connection");
+            byte[] key = aesKey == null ? null : aesKey.getKey();
+            pqKeys.openDiscovery(key, 300_000);
+            address = BitAddress.fromPq(type, fresh ? pqKeys.issue(0, key) : pqKeys.validatedCurrent(0, key));
+        } finally { lock.unlock(); }
+        checkNotNull(getWallet()).savePqNow();
+        subscribeToAddressesIfNeeded();
+        return address;
+    }
+
+    BitAddress preparePqSigning(@Nullable KeyParameter aesKey) {
+        BitAddress change;
+        lock.lock();
+        try {
+            if (pqKeys == null) return null;
+            byte[] key = aesKey == null ? null : aesKey.getKey();
+            pqKeys.openDiscovery(key, 300_000);
+            change = BitAddress.fromPq(type, pqKeys.validatedCurrent(1, key));
+        } finally { lock.unlock(); }
+        checkNotNull(getWallet()).savePqNow();
+        return change;
+    }
+
+    byte[] signPqInput(com.vergepay.core.pq.PqTransaction transaction, int index, byte[] script,
+                       long amount, @Nullable KeyParameter aesKey, boolean postPos) {
+        lock.lock();
+        try {
+            if (pqKeys == null) throw new IllegalStateException("PQ recovery keys are unavailable");
+            return pqKeys.signInput(transaction, index, script, amount, aesKey == null ? null : aesKey.getKey(), postPos);
+        } finally { lock.unlock(); }
+    }
+
+    void checkPqUnlock(KeyParameter aesKey) {
+        lock.lock();
+        try { if (pqKeys != null) pqKeys.validateUnlock(aesKey.getKey()); }
+        finally { lock.unlock(); }
+    }
+
+    @Override public boolean isPqAddressMine(com.vergepay.core.pq.PqAddress address) {
+        lock.lock();
+        try { return pqKeys != null && pqKeys.owns(address); } finally { lock.unlock(); }
+    }
 
     public WalletPocketHD(DeterministicKey rootKey, CoinType coinType,
                           @Nullable KeyCrypter keyCrypter, @Nullable KeyParameter key) {
@@ -181,7 +279,9 @@ public class WalletPocketHD extends BitWalletBase {
 
         lock.lock();
         try {
-            this.keys = this.keys.toEncrypted(keyCrypter, aesKey);
+            SimpleHDKeyChain encryptedKeys = this.keys.toEncrypted(keyCrypter, aesKey);
+            if (pqKeys != null) pqKeys.encrypt(aesKey.getKey());
+            this.keys = encryptedKeys;
         } finally {
             lock.unlock();
         }
@@ -199,7 +299,9 @@ public class WalletPocketHD extends BitWalletBase {
 
         lock.lock();
         try {
-            this.keys = this.keys.toDecrypted(aesKey);
+            SimpleHDKeyChain decryptedKeys = this.keys.toDecrypted(aesKey);
+            if (pqKeys != null) pqKeys.decrypt(aesKey.getKey());
+            this.keys = decryptedKeys;
         } finally {
             lock.unlock();
         }
@@ -276,11 +378,17 @@ public class WalletPocketHD extends BitWalletBase {
 
     @Override
     public BitAddress getChangeAddress() {
+        lock.lock();
+        try { if (pqKeys != null && isPqAvailable()) return BitAddress.fromPq(type, pqKeys.current(1)); }
+        finally { lock.unlock(); }
         return currentAddress(CHANGE);
     }
 
     @Override
     public BitAddress getReceiveAddress() {
+        lock.lock();
+        try { if (pqKeys != null && isPqAvailable()) return BitAddress.fromPq(type, pqKeys.current(0)); }
+        finally { lock.unlock(); }
         return currentAddress(RECEIVE_FUNDS);
     }
 
@@ -300,6 +408,7 @@ public class WalletPocketHD extends BitWalletBase {
 
     @Override
     public BitAddress getReceiveAddress(boolean isManualAddressManagement) {
+        if (hasPqKeys()) return getReceiveAddress();
         return getAddress(RECEIVE_FUNDS, isManualAddressManagement);
     }
 
@@ -341,6 +450,7 @@ public class WalletPocketHD extends BitWalletBase {
                 // Find the last used key index
                 for (Map.Entry<AbstractAddress, String> entry : addressesStatus.entrySet()) {
                     if (entry.getValue() == null) continue;
+                    if (entry.getKey() instanceof BitAddress && ((BitAddress) entry.getKey()).isPq()) continue;
                     DeterministicKey usedKey = keys.findKeyFromPubHash(getHash160(entry.getKey()));
                     if (usedKey != null && keys.isExternal(usedKey) && usedKey.getChildNumber().num() > lastUsedKeyIndex) {
                         lastUsedKeyIndex = usedKey.getChildNumber().num();
@@ -417,6 +527,11 @@ public class WalletPocketHD extends BitWalletBase {
         try {
             ArrayList<DeterministicKey> issuedKeys = keys.getIssuedExternalKeys();
             ArrayList<AbstractAddress> receiveAddresses = new ArrayList<>();
+            if (pqKeys != null) {
+                for (com.vergepay.core.pq.PqAddress address : pqKeys.issuedAddresses()) {
+                    receiveAddresses.add(BitAddress.fromPq(type, address));
+                }
+            }
 
             Collections.sort(issuedKeys, HD_KEY_COMPARATOR);
 
@@ -500,6 +615,11 @@ public class WalletPocketHD extends BitWalletBase {
         lock.lock();
         try {
             LinkedHashSet<AbstractAddress> activeAddresses = new LinkedHashSet<>();
+            if (pqKeys != null) {
+                for (com.vergepay.core.pq.PqAddress address : pqKeys.addresses()) {
+                    activeAddresses.add(BitAddress.fromPq(type, address));
+                }
+            }
             for (ECKey key : keys.getKeys(false)) {
                 activeAddresses.add(BitAddress.from(type, (DeterministicKey) key));
             }
@@ -523,6 +643,13 @@ public class WalletPocketHD extends BitWalletBase {
     }
 
     public void markAddressAsUsed(BitAddress address) {
+        if (address.isPq()) {
+            lock.lock();
+            try {
+                if (pqKeys != null && pqKeys.markUsed(address.getPqAddress())) walletSaveLater();
+            } finally { lock.unlock(); }
+            return;
+        }
         keys.markPubHashAsUsed(address.getHash160());
     }
 

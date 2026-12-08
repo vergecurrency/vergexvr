@@ -14,7 +14,7 @@ public class VergeMain extends PeerFamily {
         addressHeader = 30;
         p2shHeader = 33;
         acceptableAddressCodes = new int[]{addressHeader, p2shHeader};
-        spendableCoinbaseDepth = 100;
+        spendableCoinbaseDepth = 120;
         dumpedPrivateKeyHeader = 158;
 
         name = "Verge";
@@ -22,7 +22,7 @@ public class VergeMain extends PeerFamily {
         uriScheme = "verge";
         bip44Index = 77;
         unitExponent = 6;
-        feeValue = value(100000);
+        feeValue = value(200000);
         minNonDust = value(100000);
         softDustLimit = value(100000);
         softDustPolicy = SoftDustPolicy.BASE_FEE_FOR_EACH_SOFT_DUST_TXO;
