@@ -34,6 +34,7 @@ import com.vergepay.core.util.KeyUtils;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 
 import org.bitcoinj.core.ECKey;
+import org.bitcoinj.core.NetworkParameters;
 import org.bitcoinj.crypto.ChildNumber;
 import org.bitcoinj.crypto.DeterministicKey;
 import org.bitcoinj.crypto.KeyCrypter;
@@ -113,6 +114,21 @@ public class WalletPocketHD extends BitWalletBase {
         com.vergepay.core.pq.PqNetwork network = com.vergepay.core.pq.PqNetwork.forCoinId(type.getId());
         return network != null && getLastBlockSeenHeight() >= 0
                 && (long) getLastBlockSeenHeight() + 1 >= network.preparationHeight && isPqServerReady();
+    }
+
+    /** Returns confirmed/mature legacy funds available for a one-step migration to PQ. */
+    public org.bitcoinj.core.Coin getLegacySpendableBalance() {
+        lock.lock();
+        try {
+            List<com.vergepay.core.wallet.families.bitcoin.OutPointOutput> candidates = new ArrayList<>();
+            for (com.vergepay.core.wallet.families.bitcoin.OutPointOutput output
+                    : getUnspentOutputs(false).values()) {
+                if (output.isMature()) candidates.add(output);
+            }
+            return new LegacyCoinSelector().select(NetworkParameters.MAX_MONEY, candidates).valueGathered;
+        } finally {
+            lock.unlock();
+        }
     }
 
     public BitAddress getLegacyReceiveAddress() { return currentAddress(RECEIVE_FUNDS); }

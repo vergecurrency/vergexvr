@@ -62,6 +62,7 @@ import static com.vergepay.core.Preconditions.checkNotNull;
 import static com.vergepay.core.Preconditions.checkState;
 import static com.vergepay.wallet.Constants.ARG_ACCOUNT_ID;
 import static com.vergepay.wallet.Constants.ARG_EMPTY_WALLET;
+import static com.vergepay.wallet.Constants.ARG_MIGRATE_LEGACY_TO_PQ;
 import static com.vergepay.wallet.Constants.ARG_SEND_REQUEST;
 import static com.vergepay.wallet.Constants.ARG_SEND_TO_ACCOUNT_ID;
 import static com.vergepay.wallet.Constants.ARG_SEND_TO_ADDRESS;
@@ -300,6 +301,9 @@ public class MakeTransactionFragment extends Fragment {
         SendRequest sendRequest;
         if (emptyWallet) {
             sendRequest = sourceAccount.getEmptyWalletRequest(sendTo);
+            if (requireArguments().getBoolean(ARG_MIGRATE_LEGACY_TO_PQ, false)) {
+                sendRequest.coinSelector = new com.vergepay.core.wallet.LegacyCoinSelector();
+            }
         } else {
             sendRequest = sourceAccount.getSendToRequest(sendTo, checkNotNull(amount));
         }

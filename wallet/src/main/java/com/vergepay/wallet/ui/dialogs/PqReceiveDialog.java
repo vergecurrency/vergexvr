@@ -17,7 +17,6 @@ import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.wallet.Constants;
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.WalletApplication;
-import com.vergepay.wallet.ui.AddressRequestFragment;
 import com.vergepay.wallet.ui.DialogBuilder;
 import org.spongycastle.crypto.params.KeyParameter;
 import java.nio.CharBuffer;
@@ -26,16 +25,24 @@ import java.lang.ref.WeakReference;
 
 /** Unlocks only on explicit user action; no password or seed is passed in fragment arguments. */
 public final class PqReceiveDialog extends DialogFragment {
+    public interface Listener {
+        void onPqAddressReady(BitAddress address, boolean migration);
+    }
     private EditText password;
     private EditText recoveryPassphrase;
     private WalletPocketHD account;
     private PreparingTask task;
 
     public static PqReceiveDialog create(String accountId, boolean fresh) {
+        return create(accountId, fresh, false);
+    }
+
+    public static PqReceiveDialog create(String accountId, boolean fresh, boolean migration) {
         PqReceiveDialog dialog = new PqReceiveDialog();
         Bundle args = new Bundle();
         args.putString(Constants.ARG_ACCOUNT_ID, accountId);
         args.putBoolean("fresh", fresh);
+        args.putBoolean("migration", migration);
         dialog.setArguments(args);
         return dialog;
     }
@@ -51,7 +58,9 @@ public final class PqReceiveDialog extends DialogFragment {
         view.findViewById(R.id.pq_password_row).setVisibility(account.isEncrypted() ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.pq_passphrase_row).setVisibility(account.hasPqKeys() ? View.GONE : View.VISIBLE);
         setCancelable(false);
-        return new DialogBuilder(requireContext()).setTitle(R.string.pq_receive_title).setView(view)
+        int title = requireArguments().getBoolean("migration")
+                ? R.string.pq_migration_prepare_title : R.string.pq_receive_title;
+        return new DialogBuilder(requireContext()).setTitle(title).setView(view)
                 .setNegativeButton(R.string.button_cancel, (dialog, which) -> dismiss())
                 .setPositiveButton(R.string.button_ok, null).create();
     }
@@ -91,8 +100,9 @@ public final class PqReceiveDialog extends DialogFragment {
             dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).setEnabled(true);
             return;
         }
-        if (getParentFragment() instanceof AddressRequestFragment) {
-            ((AddressRequestFragment) getParentFragment()).onPqAddressReady(result);
+        if (getParentFragment() instanceof Listener) {
+            ((Listener) getParentFragment()).onPqAddressReady(
+                    result, requireArguments().getBoolean("migration"));
         }
         dismissAllowingStateLoss();
     }

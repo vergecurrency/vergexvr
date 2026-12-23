@@ -294,7 +294,7 @@ public class ConnectionsFragment extends Fragment
     }
 
     private String matchBuiltInConnection(String host, int port, ServerAddress.Transport transport) {
-        if (NetworkMode.isTestnet() && "10.0.2.2".equals(host) && port == 50001
+        if (NetworkMode.isTestnet() && "testnet.electrum-verge.cloud".equals(host) && port == 51001
                 && transport == ServerAddress.Transport.PLAIN_TCP) {
             return Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL;
         }

@@ -41,6 +41,7 @@ public class Constants {
     public static final String ARG_PASSWORD = "password";
     public static final String ARG_SEED_PASSWORD = "seed_password";
     public static final String ARG_EMPTY_WALLET = "empty_wallet";
+    public static final String ARG_MIGRATE_LEGACY_TO_PQ = "migrate_legacy_to_pq";
     public static final String ARG_SEND_TO_ADDRESS = "send_to_address";
     public static final String ARG_SEND_TO_LABEL = "send_to_label";
     public static final String ARG_SEND_TO_COIN_TYPE = "send_to_coin_type";
@@ -117,8 +118,8 @@ public class Constants {
     private static final String VERGE_ELECTRUMX_CLOUD_HOST = "electrumx-verge.cloud";
 
     private static final String VERGE_ELECTRUMX_ONION_HOST1 = "j24ru5qhxuzw3iq6kxhwpxdg4ulzipziflbxsysmo6znsv4i4vaiqmid.onion";
-    private static final String VERGE_TESTNET_ELECTRUM_HOST = "10.0.2.2";
-    private static final int VERGE_TESTNET_ELECTRUM_PORT = 50001;
+    private static final String VERGE_TESTNET_ELECTRUM_HOST = "testnet.electrum-verge.cloud";
+    private static final int VERGE_TESTNET_ELECTRUM_PORT = 51001;
     private static final CoinType VERGE_COIN = NetworkMode.isTestnet()
             ? VergeTest.get() : VergeMain.get();
 

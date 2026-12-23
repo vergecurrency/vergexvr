@@ -52,7 +52,7 @@ import static com.vergepay.core.Preconditions.checkNotNull;
 /**
  *
  */
-public class AddressRequestFragment extends WalletFragment {
+public class AddressRequestFragment extends WalletFragment implements PqReceiveDialog.Listener {
     private static final Logger log = LoggerFactory.getLogger(AddressRequestFragment.class);
 
     private static final int UPDATE_VIEW = 0;
@@ -335,6 +335,10 @@ public class AddressRequestFragment extends WalletFragment {
     public void onPqAddressReady(BitAddress address) {
         selectedPq = true;
         updateView();
+    }
+
+    @Override public void onPqAddressReady(BitAddress address, boolean migration) {
+        onPqAddressReady(address);
     }
 
     @Override public void onSaveInstanceState(@Nonnull Bundle state) {

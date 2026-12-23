@@ -104,6 +104,14 @@
             android:fontFamily="sans-serif-medium"
             android:layout_marginTop="2dp"
             tools:text="$12.34 USD" />
+
+        <Button
+            android:id="@+id/migrate_legacy_to_pq"
+            style="@style/SendSecondaryActionButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="20dp"
+            android:text="@string/pq_migration_button"
+            android:visibility="gone" />
     </LinearLayout>
 
     <LinearLayout

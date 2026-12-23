@@ -149,8 +149,8 @@
     <string name="pref_title_network">Verge network</string>
     <string name="pref_summary_network">Mainnet and testnet use separate wallet files, accounts, server lists, and connection settings.</string>
     <string name="pref_network_mainnet">Mainnet</string>
-    <string name="pref_network_testnet">Testnet (local development)</string>
-    <string name="pref_connection_option_testnet_local">10.0.2.2:50001 (host localhost)</string>
+    <string name="pref_network_testnet">Testnet (VergePQ)</string>
+    <string name="pref_connection_option_testnet_local">testnet.electrum-verge.cloud:51001</string>
     <string name="connections_status_server_label">Server</string>
     <string name="connections_status_endpoint_state">%1$s - %2$s</string>
     <string name="pref_title_saved_connections">Saved servers</string>
@@ -532,6 +532,11 @@ This disclaimer was amended for the last time on January 1st, 2016.</string>
 	<string name="touch_fingerprint_label">Scan your finger to unlock app</string>
     <string name="remove_app_lock">Remove app lock</string>
     <string name="https_vergecurrency_com_get_verge" translatable="false">https://vergecurrency.com/get-verge/</string>
+    <string name="pq_migration_button">Move legacy balance to PQ</string>
+    <string name="pq_migration_title">Move legacy balance to PQ?</string>
+    <string name="pq_migration_message">This creates a transaction that spends only your legacy-address funds to your own post-quantum address. The network fee is deducted from the amount. Your PQ funds are never included. You will review the exact transaction before signing.</string>
+    <string name="pq_migration_prepare_title">Prepare PQ migration</string>
+    <string name="pq_migration_unavailable">Connect to a PQ-compatible server before migrating.</string>
 
     <string name="games_hero_title">Games</string>
     <string name="games_hero_subtitle">Take a break without leaving the wallet. Tetris is the first built-in game option.</string>
