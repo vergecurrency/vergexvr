@@ -5,8 +5,6 @@ import com.vergepay.core.coins.Value;
 import com.vergepay.core.pq.PqKeyChain;
 import com.vergepay.core.pq.StealthPqClient;
 import com.vergepay.core.pq.StealthPqProfile;
-import com.vergepay.core.pq.StealthPqRecipient;
-import com.vergepay.core.pq.PqNetwork;
 import com.vergepay.core.pq.VergeTransaction;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.core.wallet.families.bitcoin.BitSendRequest;
@@ -23,22 +21,21 @@ import java.util.Arrays;
 public final class StealthPqWallet {
     public final String code;
     public final BitSendRequest review;
-    public final int newDestinations;
-    public final int tip;
+    public final boolean pending;
 
-    private StealthPqWallet(String code, BitSendRequest review, int count, int tip) {
+    private StealthPqWallet(String code, BitSendRequest review, boolean pending) {
         this.code = code;
         this.review = review;
-        this.newDestinations = count;
-        this.tip = tip;
+        this.pending = pending;
     }
 
     public static StealthPqWallet prepare(WalletPocketHD account, KeyParameter key, String recipient,
-                                           Value amount, int hint) throws Exception {
+                                           Value amount, boolean lookupOnly) throws Exception {
         StealthPqClient client = account.stealthClient();
         int tip = account.getLastBlockSeenHeight();
         BitSendRequest request;
         if (recipient != null) {
+            if (lookupOnly) throw new IllegalArgumentException("Expected receive lookup");
             if (amount == null || !amount.isPositive()) throw new IllegalArgumentException("Invalid amount");
             StealthPqProfile.Payment payment = client.preparePayment(recipient, tip);
             request = BitSendRequest.to(BitAddress.fromPq(account.getCoinType(), payment.destination), amount);
@@ -49,24 +46,22 @@ public final class StealthPqWallet {
             byte[] registration;
             try (StealthPqProfile profile = keys.openStealth(key == null ? null : key.getKey())) {
                 registration = profile.registration();
-                int before = keys.addresses().size();
-                String code = client.scan(profile, keys, tip, hint);
+                String code = client.receiveCode(profile, keys, tip);
+                if (Thread.currentThread().isInterrupted() || account.pqKeyChain() != keys) throw new InterruptedException();
+                if (keys.isEncrypted()) account.openPqDiscovery(key);
                 if (code != null) {
-                    if (account.pqKeyChain() != keys) throw new IllegalStateException("Wallet changed");
-                    account.getWallet().savePqNow();
-                    account.subscribeToAddressesIfNeeded();
-                    return new StealthPqWallet(code, null, keys.addresses().size() - before, tip);
+                    return new StealthPqWallet(code, null, false);
                 }
             }
             // Do not pay for registration twice while waiting for mining or index catch-up.
             for (BitTransaction tx : account.getTransactions().values()) {
                 for (TransactionOutput output : tx.getOutputs(false)) {
                     if (output != null && Arrays.equals(registration, output.getScriptBytes())) {
-                        return new StealthPqWallet(null, null, 0, tip);
+                        return new StealthPqWallet(null, null, true);
                     }
                 }
             }
-            if (hint > 0) throw new IllegalStateException("Previously confirmed registration missing");
+            if (lookupOnly) return new StealthPqWallet(null, null, false);
             Transaction tx = VergeTransaction.create(account.getCoinType());
             tx.addOutput(Coin.ZERO, new Script(registration));
             request = new BitSendRequest(account.getCoinType());
@@ -79,12 +74,6 @@ public final class StealthPqWallet {
         } finally {
             request.aesKey = null;
         }
-        return new StealthPqWallet(null, request, 0, tip);
-    }
-
-    public int registrationHeight() {
-        try (StealthPqRecipient recipient = StealthPqRecipient.decode(PqNetwork.TEST, code)) {
-            return recipient.height;
-        }
+        return new StealthPqWallet(null, request, false);
     }
 }

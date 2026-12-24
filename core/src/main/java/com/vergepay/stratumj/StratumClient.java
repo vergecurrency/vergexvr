@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.AbstractExecutionThreadService;
 import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.MoreExecutors;
 import com.google.common.util.concurrent.SettableFuture;
 import com.vergepay.stratumj.messages.BaseMessage;
 import com.vergepay.stratumj.messages.CallMessage;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,6 +48,7 @@ public class StratumClient extends AbstractExecutionThreadService {
     private final int NUM_OF_WORKERS = 1;
 
     private final AtomicLong idCounter = new AtomicLong();
+    private final Object writeLock = new Object();
     private final ServerAddress serverAddress;
     final private ExecutorService pool = Executors.newFixedThreadPool(NUM_OF_WORKERS);
     final private ConcurrentHashMap<Long, SettableFuture<ResultMessage>> callers =
@@ -173,13 +176,8 @@ public class StratumClient extends AbstractExecutionThreadService {
                 Exception e = new MessageException(reply.getError(), reply.getFailedRequest());
                 log.error("Server reported error from {}: {}", serverAddress, serverMessage);
                 log.error("Failed call", e);
-                // TODO set exception to the correct future object
-//                if (callers.containsKey()) {
-//                    SettableFuture<ResultMessage> future = callers.get();
-//                    future.setException(e);
-//                } else {
-//                    log.error("Failed orphaned call", e);
-//                }
+                SettableFuture<ResultMessage> caller = callers.remove(reply.getId());
+                if (caller != null) caller.setException(e);
             } else {
                 boolean added = false;
 
@@ -225,12 +223,18 @@ public class StratumClient extends AbstractExecutionThreadService {
     public ListenableFuture<ResultMessage> call(CallMessage message) {
         SettableFuture<ResultMessage> future = SettableFuture.create();
 
-        message.setId(idCounter.getAndIncrement());
-
         try {
-            log.info("Sending call to {}: {}", serverAddress, message);
-            toServer.writeBytes(message.toString());
-            callers.put(message.getId(), future);
+            // Discovery and address subscriptions share this socket. Write one complete
+            // newline-delimited frame and be ready for a reply before the first byte leaves.
+            synchronized (writeLock) {
+                long id = idCounter.getAndIncrement();
+                message.setId(id);
+                byte[] frame = message.toString().getBytes(StandardCharsets.UTF_8);
+                callers.put(id, future);
+                future.addListener(() -> callers.remove(id, future), MoreExecutors.directExecutor());
+                log.info("Sending call to {}: {}", serverAddress, message.getMethod());
+                toServer.write(frame);
+            }
         } catch (Throwable e) {
             future.setException(e);
             log.error("Error making a call to the server: {}", e.getMessage());
@@ -284,11 +288,10 @@ public class StratumClient extends AbstractExecutionThreadService {
         private void handle(BaseMessage message) {
             if (message instanceof ResultMessage) {
                 ResultMessage reply = (ResultMessage) message;
-                if (callers.containsKey(reply.getId())) {
+                SettableFuture<ResultMessage> future = callers.remove(reply.getId());
+                if (future != null) {
                     log.info("Matched result from {} to request id {}", serverAddress, reply.getId());
-                    SettableFuture<ResultMessage> future = callers.get(reply.getId());
                     future.set(reply);
-                    callers.remove(reply.getId());
                 } else {
                     log.error("Received reply from server, but could not find caller",
                             new MessageException("Orphaned reply", reply.toString()));

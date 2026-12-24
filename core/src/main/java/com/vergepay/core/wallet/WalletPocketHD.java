@@ -29,6 +29,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.exceptions.Bip44KeyLookAheadExceededException;
+import com.vergepay.core.network.BlockHeader;
 import com.vergepay.core.protos.Protos;
 import com.vergepay.core.util.KeyUtils;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
@@ -74,7 +75,24 @@ public class WalletPocketHD extends BitWalletBase {
             };
     @VisibleForTesting
     protected SimpleHDKeyChain keys;
-    private com.vergepay.core.pq.PqKeyChain pqKeys;
+    private volatile com.vergepay.core.pq.PqKeyChain pqKeys;
+    private final StealthPqDiscovery stealthDiscovery = new StealthPqDiscovery(this);
+
+    @Override public void onNewBlock(BlockHeader header) {
+        super.onNewBlock(header);
+        // Also receives the initial header after connect, reconnect or pull-to-refresh.
+        stealthDiscovery.request();
+    }
+
+    @Override public void onDisconnect() {
+        super.onDisconnect();
+        stealthDiscovery.cancel();
+    }
+
+    @Override public void refresh() {
+        stealthDiscovery.cancel();
+        super.refresh();
+    }
 
     public boolean hasPqKeys() {
         lock.lock();
@@ -84,6 +102,7 @@ public class WalletPocketHD extends BitWalletBase {
     com.vergepay.core.pq.PqKeyChain pqKeyChain() { return pqKeys; }
 
     void detachPqKeys() {
+        stealthDiscovery.cancel();
         lock.lock();
         try { if (pqKeys != null) pqKeys.destroy(); pqKeys = null; } finally { lock.unlock(); }
     }
@@ -92,9 +111,11 @@ public class WalletPocketHD extends BitWalletBase {
         lock.lock();
         try { if (pqKeys != null) pqKeys.openDiscovery(key == null ? null : key.getKey(), 300_000); }
         finally { lock.unlock(); }
+        stealthDiscovery.request();
     }
 
     public void closePqDiscovery() {
+        stealthDiscovery.cancel();
         lock.lock();
         try { if (pqKeys != null) pqKeys.closeDiscovery(); } finally { lock.unlock(); }
     }
@@ -152,6 +173,7 @@ public class WalletPocketHD extends BitWalletBase {
         } finally { lock.unlock(); }
         checkNotNull(getWallet()).savePqNow();
         subscribeToAddressesIfNeeded();
+        stealthDiscovery.request();
         return address;
     }
 
@@ -165,6 +187,7 @@ public class WalletPocketHD extends BitWalletBase {
             change = BitAddress.fromPq(type, pqKeys.validatedCurrent(1, key));
         } finally { lock.unlock(); }
         checkNotNull(getWallet()).savePqNow();
+        stealthDiscovery.request();
         return change;
     }
 

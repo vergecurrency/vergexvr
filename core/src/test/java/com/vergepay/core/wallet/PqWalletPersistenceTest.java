@@ -3,10 +3,14 @@ package com.vergepay.core.wallet;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.UnknownFieldSet;
 import com.vergepay.core.coins.VergeMain;
+import com.vergepay.core.coins.VergeTest;
 import com.vergepay.core.pq.PqAddress;
 import com.vergepay.core.pq.PqCodec;
 import com.vergepay.core.pq.PqKeyChain;
 import com.vergepay.core.pq.PqNetwork;
+import com.vergepay.core.pq.StealthPqClient;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import com.vergepay.core.protos.Protos;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.core.wallet.families.bitcoin.OutPointOutput;
@@ -25,6 +29,33 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PqWalletPersistenceTest {
     @TempDir Path directory;
     private String words() { return String.join(" ", java.util.Collections.nCopies(17, "abandon")) + " agent"; }
+
+    @Test public void testnetDiscoveryResumesFromDiskAndSurvivesRefresh() throws Exception {
+        Wallet wallet = new Wallet(words());
+        WalletPocketHD account = (WalletPocketHD) wallet.createAccount(VergeTest.get(), null);
+        Path file = directory.resolve("testnet-wallet");
+        wallet.autosaveToFile(file.toFile(), 1, TimeUnit.SECONDS, null);
+        try {
+            wallet.enablePqAccount(account.getId(), null, "");
+            byte[] header = new byte[112];
+            header[1] = (byte) 0x80; // Verge proof-of-stake header
+            StealthPqClient client = new StealthPqClient(PqNetwork.TEST, call -> {
+                if (call.getMethod().equals("blockchain.block.header")) return PqCodec.hex(header);
+                assertEquals("blockchain.verge.stealthpq.get", call.getMethod());
+                JSONArray args = call.getParams();
+                return new JSONObject().put("kind", "SPR").put("start", args.getInt(1)).put("end", args.getInt(2))
+                        .put("block_hash", PqCodec.hex(PqCodec.reverse(PqCodec.hash256(header))))
+                        .put("transactions", new JSONArray()).put("next", JSONObject.NULL);
+            }, Runnable::run);
+            client.discover(account.pqKeyChain(), 5500);
+            wallet.savePqNow();
+            WalletPocketHD loaded = (WalletPocketHD) Wallet.loadFromFile(file.toFile()).getAccount(account.getId());
+            loaded.refresh();
+            byte[] saved = loaded.pqKeyChain().serializeStealthCheckpoint();
+            assertTrue(saved.length > 0);
+            assertArrayEquals(account.pqKeyChain().serializeStealthCheckpoint(), saved);
+        } finally { wallet.shutdownAutosaveAndWait(); }
+    }
 
     @Test public void failedInitialSaveNeverExposesAnUnpersistedPqAccount() throws Exception {
         Wallet wallet = new Wallet(words());

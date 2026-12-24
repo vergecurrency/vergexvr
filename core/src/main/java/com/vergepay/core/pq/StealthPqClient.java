@@ -55,47 +55,105 @@ public final class StealthPqClient {
         }
     }
 
-    public String scan(StealthPqProfile profile, PqKeyChain keys, int tip, int hint) throws Exception {
-        if (network != PqNetwork.TEST || keys.network != network || tip < network.activationHeight) {
-            throw new IllegalStateException("StealthPQ unavailable");
+    private static final class Registration {
+        final int height;
+        final PqTransaction tx;
+
+        Registration(int height, PqTransaction tx) {
+            this.height = height;
+            this.tx = tx;
         }
-        String code = null;
-        int height = 0;
-        // A local height is a hint only; verify it on every scan. Fall back to seed recovery.
-        for (int end = hint > 0 && hint <= tip ? hint : tip; end > 0 && code == null;) {
-            boolean hinted = hint > 0 && hint <= tip;
-            int start = hinted ? end : Math.max(1, end - StealthPqIndex.MAX_BLOCKS + 1);
+    }
+
+    private Registration findRegistration(byte[] script, int from, int tip) throws Exception {
+        for (int end = tip; end >= from;) {
+            int start = Math.max(from, end - StealthPqIndex.MAX_BLOCKS + 1);
             StealthPqIndex.Query q = new StealthPqIndex.Query(StealthPqFrame.SPR, start, end);
-            while (q != null && code == null) {
+            while (q != null) {
                 StealthPqIndex.Page page = checkedPage(q);
                 for (StealthPqIndex.Entry entry : page.entries) {
                     PqTransaction tx = fetch(entry, testHeader(entry.height));
-                    code = profile.checkedCode(entry.height, tx);
-                    if (code != null) {
-                        height = entry.height;
-                        break;
+                    for (PqTransaction.Output output : tx.outputs) {
+                        if (output.amount == 0 && Arrays.equals(script, output.script())) {
+                            return new Registration(entry.height, tx);
+                        }
                     }
                 }
                 q = page.next;
             }
-            end = hinted ? tip : start - 1;
-            hint = 0;
+            end = start - 1;
         }
-        if (code == null) return null;
-        for (int start = height; start <= tip;) {
+        return null;
+    }
+
+    /** Only the receive dialog requests a code. Recheck the registration and spend self-test. */
+    public String receiveCode(StealthPqProfile profile, PqKeyChain keys, int tip) throws Exception {
+        checkNetwork(keys, tip);
+        PqKeyChain.StealthCheckpoint previous = keys.stealthCheckpoint();
+        int hint = previous == null ? 0 : previous.registration;
+        byte[] script = profile.registration();
+        Registration match = hint > 0 && hint <= tip ? findRegistration(script, hint, hint) : null;
+        if (match == null) match = findRegistration(script, network.preparationHeight, tip);
+        if (match == null) {
+            if (hint > 0 || keys.stealthNoticeCount() > 0) throw new IOException("Registration missing");
+            return null;
+        }
+        String code = profile.checkedCode(match.height, match.tx);
+        if (code == null) throw new IOException("Unverified registration");
+        return code;
+    }
+
+    private void checkNetwork(PqKeyChain keys, int tip) {
+        if (network != PqNetwork.TEST || keys.network != network || tip < network.activationHeight) {
+            throw new IllegalStateException("StealthPQ unavailable");
+        }
+    }
+
+    /** Read-only catch-up. No QR generation, signing or access to a wallet password. */
+    public void discover(PqKeyChain keys, int tip) throws Exception {
+        checkNetwork(keys, tip);
+        if (!keys.canDiscoverStealth()) throw new IllegalStateException("StealthPQ discovery locked");
+        PqKeyChain.StealthCheckpoint previous = keys.stealthCheckpoint();
+        boolean resume = previous != null && previous.through <= tip
+                && previous.hash.equals(StealthPqIndex.blockHash(testHeader(previous.through)));
+        if (resume && previous.through == tip) return;
+
+        String anchor = StealthPqIndex.blockHash(testHeader(tip));
+        int start = resume ? previous.through + 1 : network.preparationHeight;
+        int registration = resume ? previous.registration : 0;
+        if (registration == 0) {
+            byte[] script;
+            try (StealthPqProfile profile = keys.discoveryProfile()) {
+                script = profile.registration();
+            }
+            Registration found = findRegistration(script, start, tip);
+            if (found != null) {
+                start = registration = found.height;
+            } else if (previous != null && previous.registration > 0 || keys.stealthNoticeCount() > 0) {
+                throw new IOException("Registration missing");
+            }
+        }
+        while (registration > 0 && start <= tip) {
             int end = (int) Math.min(tip, (long) start + StealthPqIndex.MAX_BLOCKS - 1);
             StealthPqIndex.Query q = new StealthPqIndex.Query(StealthPqFrame.SPQ, start, end);
             while (q != null) {
                 StealthPqIndex.Page page = checkedPage(q);
                 for (StealthPqIndex.Entry entry : page.entries) {
-                    keys.discoverStealth(profile, fetch(entry, testHeader(entry.height)));
+                    PqTransaction tx = fetch(entry, testHeader(entry.height));
+                    try (StealthPqProfile profile = keys.discoveryProfile()) {
+                        keys.discoverStealth(profile, tx);
+                    }
                 }
                 q = page.next;
             }
             if (end == tip) break;
             start = end + 1;
         }
-        return code;
+        if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+        if (!anchor.equals(StealthPqIndex.blockHash(testHeader(tip)))) {
+            throw new IOException("StealthPQ tip changed during scan");
+        }
+        keys.checkpointStealth(new PqKeyChain.StealthCheckpoint(registration, tip, anchor));
     }
 
     private StealthPqIndex.Page checkedPage(StealthPqIndex.Query query) throws Exception {

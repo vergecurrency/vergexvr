@@ -41,6 +41,7 @@ public final class PqKeyChain {
     private final List<List<byte[]>> ids = Arrays.asList(new ArrayList<>(), new ArrayList<>());
     private final Map<String, int[]> paths = new HashMap<>();
     private final Map<String, byte[]> notices = new java.util.LinkedHashMap<>();
+    private StealthCheckpoint stealthCheckpoint;
     private static final int NOTICE_SIZE = 32 + StealthPqFrame.SPQ.payloadSize;
     private static final int MAX_NOTICES = 4096;
     private final int[] issued = {0, 0};
@@ -72,10 +73,13 @@ public final class PqKeyChain {
 
     public synchronized List<PqAddress> addresses() {
         List<PqAddress> result = new ArrayList<>();
+        // The wallet subscribes two at a time. Check known payments, newest first,
+        // before walking both branches of unused lookahead addresses.
+        for (String id : notices.keySet()) result.add(new PqAddress(network, PqCodec.unhex(id), false));
+        java.util.Collections.reverse(result);
         for (int branch = 0; branch < 2; branch++) {
             for (byte[] id : ids.get(branch)) result.add(new PqAddress(network, id, false));
         }
-        for (String id : notices.keySet()) result.add(new PqAddress(network, PqCodec.unhex(id), false));
         return result;
     }
 
@@ -187,6 +191,60 @@ public final class PqKeyChain {
             checkId(clear, 0, 0);
             return new StealthPqProfile(clear);
         } finally { Arrays.fill(clear, (byte) 0); }
+    }
+
+    public synchronized boolean canDiscoverStealth() {
+        return network == PqNetwork.TEST && (!encrypted ||
+                (discoveryRoot != null && System.nanoTime() < discoveryDeadline));
+    }
+
+    // Construct a profile only for local matching, never hold it over an RPC.
+    synchronized StealthPqProfile discoveryProfile() {
+        if (!canDiscoverStealth()) throw new IllegalStateException("StealthPQ discovery locked");
+        return encrypted ? new StealthPqProfile(discoveryRoot) : openStealth(null);
+    }
+
+    public synchronized int stealthNoticeCount() { return notices.size(); }
+
+    static final class StealthCheckpoint {
+        final int registration, through;
+        final String hash;
+
+        StealthCheckpoint(int registration, int through, String hash) {
+            this.registration = registration;
+            this.through = through;
+            this.hash = hash;
+        }
+    }
+
+    synchronized StealthCheckpoint stealthCheckpoint() { return stealthCheckpoint; }
+
+    synchronized void checkpointStealth(StealthCheckpoint checkpoint) {
+        if (!canDiscoverStealth()) throw new IllegalStateException("StealthPQ discovery locked");
+        stealthCheckpoint = checkpoint;
+    }
+
+    // Optional cache only. Bind it to this account and the saved destination count.
+    private byte[] checkpointChecksum(byte[] data) {
+        return PqCodec.hash256(ByteBuffer.allocate(76).put(ids.get(0).get(0))
+                .putInt(notices.size()).put(data, 0, 40).array());
+    }
+
+    public synchronized byte[] serializeStealthCheckpoint() {
+        if (stealthCheckpoint == null) return new byte[0];
+        ByteBuffer data = ByteBuffer.allocate(72).putInt(stealthCheckpoint.registration)
+                .putInt(stealthCheckpoint.through).put(PqCodec.unhex(stealthCheckpoint.hash));
+        return data.put(checkpointChecksum(data.array())).array();
+    }
+
+    public synchronized void restoreStealthCheckpoint(byte[] data) {
+        if (network != PqNetwork.TEST || data.length != 72 ||
+                !Arrays.equals(checkpointChecksum(data), Arrays.copyOfRange(data, 40, 72))) return;
+        ByteBuffer input = ByteBuffer.wrap(data);
+        int registration = input.getInt(), through = input.getInt();
+        if (registration < 0 || registration > through || through < network.activationHeight) return;
+        stealthCheckpoint = new StealthCheckpoint(registration, through,
+                PqCodec.hex(Arrays.copyOfRange(data, 8, 40)));
     }
 
     public synchronized int discoverStealth(StealthPqProfile profile, PqTransaction tx) {

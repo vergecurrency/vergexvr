@@ -54,7 +54,8 @@ public final class StealthPqDialog extends DialogFragment {
     private BitSendRequest review;
     private androidx.appcompat.app.AlertDialog registrationReview;
     private Thread worker;
-    private int generation, height;
+    private int generation;
+    private boolean registrationAvailable;
 
     public static boolean isCode(String input) {
         if (input == null) return false;
@@ -137,7 +138,7 @@ public final class StealthPqDialog extends DialogFragment {
         password.setVisibility(account.isEncrypted() ? View.VISIBLE : View.GONE);
         panel.addView(password);
         action = new Button(context);
-        action.setText(sending() ? R.string.stealth_prepare : R.string.stealth_scan);
+        action.setText(sending() ? R.string.stealth_prepare : R.string.stealth_show);
         action.setOnClickListener(v -> {
             if (review == null) prepare();
             else if (sending()) broadcast(review);
@@ -150,6 +151,9 @@ public final class StealthPqDialog extends DialogFragment {
     @Override public void onStart() {
         super.onStart();
         requireDialog().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if (action != null && !sending() && !account.isEncrypted() && worker == null
+                && review == null && !registrationAvailable && code.getText().length() == 0
+                && action.isEnabled() && action.getVisibility() == View.VISIBLE) prepare();
     }
 
     private void copyCode() {
@@ -195,16 +199,17 @@ public final class StealthPqDialog extends DialogFragment {
         status.setText(R.string.stealth_searching);
         int token = ++generation;
         String target = recipient;
-        int hint = height;
+        boolean lookupOnly = !sending() && !registrationAvailable;
         worker = new Thread(() -> {
             KeyParameter key = null;
             try {
                 if (account.isEncrypted()) key = account.getKeyCrypter().deriveKey(CharBuffer.wrap(chars));
-                StealthPqWallet result = StealthPqWallet.prepare(account, key, target, value, hint);
+                StealthPqWallet result = StealthPqWallet.prepare(account, key, target, value, lookupOnly);
                 ui.post(() -> { if (active(token)) prepared(result, value); });
             } catch (Exception failure) {
                 ui.post(() -> {
                     if (!active(token)) return;
+                    worker = null;
                     status.setText(account.isStealthPqReady() ? R.string.stealth_retry : R.string.stealth_unavailable);
                     password.setEnabled(true);
                     amount.setEnabled(true);
@@ -230,11 +235,18 @@ public final class StealthPqDialog extends DialogFragment {
             action.setText(sending() ? R.string.stealth_confirm_send : R.string.stealth_confirm_register);
             password.setVisibility(View.GONE);
             amount.setVisibility(View.GONE);
-        } else if (result.code == null) {
+        } else if (result.pending) {
             status.setText(R.string.stealth_pending);
+            action.setVisibility(View.GONE);
+            password.setVisibility(View.GONE);
+        } else if (result.code == null) {
+            registrationAvailable = true;
+            status.setText(R.string.stealth_receive);
+            action.setText(R.string.stealth_review_registration);
         } else {
-            height = result.registrationHeight();
-            status.setText(getString(R.string.stealth_received, result.tip, result.newDestinations));
+            status.setText(account.isEncrypted() ? R.string.stealth_received_locked : R.string.stealth_received);
+            password.setVisibility(View.GONE);
+            action.setVisibility(View.GONE);
             code.setText(result.code);
             code.setVisibility(View.VISIBLE);
             copy.setVisibility(View.VISIBLE);
@@ -284,9 +296,7 @@ public final class StealthPqDialog extends DialogFragment {
                     action.setVisibility(View.GONE);
                 } else {
                     status.setText(R.string.stealth_pending);
-                    password.setVisibility(account.isEncrypted() ? View.VISIBLE : View.GONE);
-                    action.setText(R.string.stealth_scan);
-                    action.setEnabled(true);
+                    action.setVisibility(View.GONE);
                 }
             });
         }, "StealthPQ-broadcast").start();

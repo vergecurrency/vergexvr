@@ -79,6 +79,111 @@ class StealthPqTest {
         return new JSONObject().put("tx_hash", txId).put("height", 125);
     }
 
+    private static final class TestIndex {
+        final java.util.Map<Integer, PqTransaction> blocks = new java.util.TreeMap<>();
+        final List<String> queries = new ArrayList<>();
+        boolean badProof;
+        int fork;
+
+        byte[] header(int height) {
+            byte[] header = java.nio.ByteBuffer.allocate(80).putInt(height).putInt(fork).array();
+            if (blocks.containsKey(height)) {
+                System.arraycopy(PqCodec.hash256(blocks.get(height).serialize()), 0, header, 36, 32);
+            }
+            return header;
+        }
+
+        final StealthPqClient client = new StealthPqClient(TEST, call -> {
+            JSONArray args = call.getParams();
+            switch (call.getMethod()) {
+                case "blockchain.block.header":
+                    return PqCodec.hex(header(args.getInt(0)));
+                case "blockchain.verge.stealthpq.get":
+                    StealthPqFrame kind = StealthPqFrame.valueOf(args.getString(0));
+                    int start = args.getInt(1), end = args.getInt(2);
+                    queries.add(kind + ":" + start + "-" + end);
+                    JSONArray rows = new JSONArray();
+                    for (int height : blocks.keySet()) {
+                        PqTransaction tx = blocks.get(height);
+                        if (height >= start && height <= end && kind.matches(TEST, tx)) {
+                            rows.put(row(tx.txId()).put("height", height));
+                        }
+                    }
+                    return page(StealthPqIndex.blockHash(header(end)), rows).put("kind", kind.name())
+                            .put("start", start).put("end", end);
+                case "blockchain.transaction.get":
+                    for (PqTransaction tx : blocks.values()) {
+                        if (tx.txId().equals(args.getString(0))) return PqCodec.hex(tx.serialize());
+                    }
+                    throw new AssertionError("Unknown transaction");
+                case "blockchain.transaction.get_merkle":
+                    return new JSONObject().put("block_height", args.getInt(1)).put("pos", badProof ? 1 : 0)
+                            .put("merkle", new JSONArray());
+                default: throw new AssertionError(call.getMethod());
+            }
+        }, Runnable::run);
+    }
+
+    @Test void discoveryCatchesUpAfterReloadAndRetriesUnverifiedRanges() throws Exception {
+        TestIndex server = new TestIndex();
+        PqKeyChain original = PqKeyChain.fromBip39(new byte[64], TEST, 0);
+        server.client.discover(original, 5500);
+        assertEquals(0, original.stealthCheckpoint().registration);
+        server.queries.clear();
+        StealthPqProfile.Payment payment;
+        try (StealthPqProfile profile = original.openStealth(null)) {
+            PqTransaction registration = tx(new PqTransaction.Output(0, profile.registration()));
+            server.blocks.put(5501, registration);
+            server.client.discover(original, 5501);
+            assertEquals(Arrays.asList("SPR:5501-5501", "SPQ:5501-5501"), server.queries);
+            String code = server.client.receiveCode(profile, original, 5501);
+            try (StealthPqRecipient recipient = StealthPqRecipient.decode(TEST, code)) {
+                payment = StealthPqProfile.payment(recipient.match(registration));
+            }
+        }
+        server.blocks.put(5504, tx(new PqTransaction.Output(0, payment.notice()),
+                new PqTransaction.Output(101_000_000, payment.destination.script())));
+        PqKeyChain keys = PqKeyChain.parse(original.serialize(), TEST, 0);
+        keys.restoreStealthCheckpoint(original.serializeStealthCheckpoint());
+        server.queries.clear();
+        server.badProof = true;
+        assertThrows(IllegalArgumentException.class, () -> server.client.discover(keys, 5505));
+        assertEquals(5501, keys.stealthCheckpoint().through);
+        assertFalse(keys.owns(payment.destination));
+        server.badProof = false;
+        server.client.discover(keys, 5505);
+        server.client.discover(keys, 5505);
+        assertEquals(Arrays.asList("SPQ:5502-5505", "SPQ:5502-5505"), server.queries);
+        assertTrue(keys.owns(payment.destination));
+        assertEquals(payment.destination, keys.addresses().get(0));
+        server.fork++;
+        server.queries.clear();
+        server.client.discover(keys, 5505);
+        assertEquals(Arrays.asList("SPR:1410-5505", "SPQ:5501-5505"), server.queries);
+        assertEquals(1, keys.stealthNoticeCount());
+    }
+
+    @Test void discoveryRespectsLockAndIgnoresInvalidCheckpoints() throws Exception {
+        TestIndex server = new TestIndex();
+        PqKeyChain keys = PqKeyChain.fromBip39(new byte[64], TEST, 0);
+        byte[] unlock = new byte[32];
+        keys.encrypt(unlock);
+        assertThrows(IllegalStateException.class, () -> server.client.discover(keys, 5501));
+        keys.openDiscovery(unlock, 300_000);
+        server.client.discover(keys, 5501);
+        keys.closeDiscovery();
+        assertThrows(IllegalStateException.class, () -> server.client.discover(keys, 5502));
+        assertEquals(5501, keys.stealthCheckpoint().through);
+        byte[] data = keys.serializeStealthCheckpoint();
+        data[3] ^= 1;
+        PqKeyChain loaded = PqKeyChain.parse(keys.serialize(), TEST, 0);
+        loaded.restoreStealthCheckpoint(data);
+        assertNull(loaded.stealthCheckpoint());
+        assertFalse(loaded.canDiscoverStealth());
+        PqKeyChain main = PqKeyChain.fromBip39(new byte[64], PqNetwork.MAIN, 0);
+        assertThrows(IllegalStateException.class, () -> server.client.discover(main, 5502));
+    }
+
     @Test void pagesStayBoundToTheRange() {
         StealthPqIndex.Query query = new StealthPqIndex.Query(SPR, 125, 125);
         assertThrows(IllegalArgumentException.class, () -> new StealthPqIndex.Query(SPQ, 1, 4097));
