@@ -40,6 +40,9 @@ public final class PqKeyChain {
     private boolean encrypted;
     private final List<List<byte[]>> ids = Arrays.asList(new ArrayList<>(), new ArrayList<>());
     private final Map<String, int[]> paths = new HashMap<>();
+    private final Map<String, byte[]> notices = new java.util.LinkedHashMap<>();
+    private static final int NOTICE_SIZE = 32 + StealthPqFrame.SPQ.payloadSize;
+    private static final int MAX_NOTICES = 4096;
     private final int[] issued = {0, 0};
     private final int[] used = {-1, -1};
     private byte[] discoveryRoot;
@@ -72,6 +75,7 @@ public final class PqKeyChain {
         for (int branch = 0; branch < 2; branch++) {
             for (byte[] id : ids.get(branch)) result.add(new PqAddress(network, id, false));
         }
+        for (String id : notices.keySet()) result.add(new PqAddress(network, PqCodec.unhex(id), false));
         return result;
     }
 
@@ -83,13 +87,13 @@ public final class PqKeyChain {
 
     public synchronized boolean owns(PqAddress address) {
         return address != null && address.network == network && !address.multisig
-                && paths.containsKey(PqCodec.hex(address.id()));
+                && (paths.containsKey(PqCodec.hex(address.id())) || notices.containsKey(PqCodec.hex(address.id())));
     }
 
     public synchronized boolean markUsed(PqAddress address) {
         if (!owns(address)) return false;
         int[] path = paths.get(PqCodec.hex(address.id()));
-        if (path[1] <= used[path[0]]) return false;
+        if (path == null || path[1] <= used[path[0]]) return false;
         used[path[0]] = path[1];
         issued[path[0]] = Math.max(issued[path[0]], path[1] + 1);
         if (!encrypted) extendLookahead(null);
@@ -176,11 +180,68 @@ public final class PqKeyChain {
             }
     }
 
+    public synchronized StealthPqProfile openStealth(byte[] unlockKey) {
+        if (network != PqNetwork.TEST) throw new IllegalStateException("StealthPQ is testnet only");
+        byte[] clear = unlock(unlockKey);
+        try {
+            checkId(clear, 0, 0);
+            return new StealthPqProfile(clear);
+        } finally { Arrays.fill(clear, (byte) 0); }
+    }
+
+    public synchronized int discoverStealth(StealthPqProfile profile, PqTransaction tx) {
+        if (network != PqNetwork.TEST) throw new IllegalStateException();
+        int found = 0;
+        for (PqTransaction.Output notice : tx.outputs) {
+            if (notice.amount != 0) continue;
+            byte[] ciphertext = StealthPqFrame.SPQ.payload(notice.script());
+            if (ciphertext == null) continue;
+            byte[] id = PqCrypto.keyId(profile.publicKey(ciphertext));
+            PqAddress destination = new PqAddress(network, id, false);
+            if (owns(destination)) continue;
+            for (PqTransaction.Output output : tx.outputs) {
+                if (output.amount > 0 && Arrays.equals(output.script(), destination.script())) {
+                    if (notices.size() >= MAX_NOTICES) throw new IllegalStateException("StealthPQ cache full");
+                    notices.put(PqCodec.hex(id), ciphertext);
+                    found++;
+                    break;
+                }
+            }
+        }
+        return found;
+    }
+
+    public synchronized byte[] serializeNotices() {
+        ByteBuffer data = ByteBuffer.allocate(notices.size() * NOTICE_SIZE);
+        for (Map.Entry<String, byte[]> entry : notices.entrySet()) {
+            data.put(PqCodec.unhex(entry.getKey())).put(entry.getValue());
+        }
+        return data.array();
+    }
+
+    public synchronized void restoreNotices(byte[] bytes) {
+        if (network != PqNetwork.TEST || !notices.isEmpty() || bytes.length % NOTICE_SIZE != 0
+                || bytes.length > MAX_NOTICES * NOTICE_SIZE) throw new IllegalArgumentException("Invalid StealthPQ cache");
+        ByteBuffer data = ByteBuffer.wrap(bytes);
+        while (data.hasRemaining()) {
+            byte[] id = new byte[32], ciphertext = new byte[StealthPqFrame.SPQ.payloadSize];
+            data.get(id).get(ciphertext);
+            if (owns(new PqAddress(network, id, false))) throw new IllegalArgumentException("Duplicate key");
+            notices.put(PqCodec.hex(id), ciphertext);
+        }
+    }
+
     public synchronized byte[] signInput(PqTransaction transaction, int input, byte[] script,
                                           long amount, byte[] unlockKey, boolean postPos) {
         PqAddress address = PqAddress.fromScript(network, script);
         if (!owns(address)) throw new IllegalArgumentException("PQ input is not owned by this account");
         int[] path = paths.get(PqCodec.hex(address.id()));
+        if (path == null) {
+            try (StealthPqProfile profile = openStealth(unlockKey)) {
+                return profile.sign(notices.get(PqCodec.hex(address.id())), address.id(),
+                        transaction.pqSignatureHash(input, script, amount, network, network.activationHeight, postPos), postPos);
+            }
+        }
         byte[] clear = unlock(unlockKey);
         byte[] seed = null;
         try {

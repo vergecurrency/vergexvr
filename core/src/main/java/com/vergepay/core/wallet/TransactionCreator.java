@@ -24,6 +24,9 @@ import org.bitcoinj.core.Transaction;
 import org.bitcoinj.core.TransactionConfidence;
 import org.bitcoinj.core.TransactionInput;
 import org.bitcoinj.core.TransactionOutput;
+import com.vergepay.core.pq.StealthPqFrame;
+import com.vergepay.core.pq.PqNetwork;
+import com.vergepay.core.pq.VergeTransaction;
 import org.bitcoinj.core.VarInt;
 import org.bitcoinj.script.Script;
 import org.bitcoinj.signers.LocalTransactionSigner;
@@ -131,6 +134,13 @@ public class TransactionCreator {
             int numberOfSoftDustOutputs = 0;
             if (req.ensureMinRequiredFee && !req.emptyWallet) { // min fee checking is handled later for emptyWallet
                 for (TransactionOutput output : tx.getOutputs()) {
+                    if (output.getValue().equals(Coin.ZERO) && tx instanceof VergeTransaction
+                            && account.isStealthPqReady()) {
+                        byte[] script = output.getScriptBytes();
+                        if (StealthPqFrame.SPR.payload(script) != null ||
+                                (StealthPqFrame.SPQ.payload(script) != null && StealthPqFrame.SPQ.matches(
+                                        PqNetwork.TEST, ((VergeTransaction) tx).toPqTransaction()))) continue;
+                    }
                     Coin minimum = minimumOutputValue(output);
                     if (minimum.compareTo(minNonDust) > 0 && output.getValue().compareTo(minimum) < 0)
                         throw new org.bitcoinj.core.Wallet.DustySendRequested();

@@ -498,6 +498,11 @@ final public class WalletActivity extends BaseWalletActivity implements
 
     private void processInput(String input) throws CoinURIParseException, AddressMalformedException {
         input = input.trim();
+        if (com.vergepay.wallet.ui.dialogs.StealthPqDialog.isCode(input)) {
+            com.vergepay.wallet.ui.dialogs.StealthPqDialog.open(getSupportFragmentManager(),
+                    getAccount(lastAccountId), input);
+            return;
+        }
         try {
             processUri(input);
         } catch (final CoinURIParseException x) {

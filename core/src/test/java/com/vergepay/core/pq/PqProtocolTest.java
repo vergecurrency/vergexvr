@@ -26,6 +26,19 @@ public class PqProtocolTest {
         return new JSONObject().put("genesis_hash", network.genesisHash).put("verge", pq);
     }
 
+    @Test public void stealthIndexIsOptionalAndBoundToNetwork() {
+        JSONObject response = features(PqNetwork.TEST);
+        assertFalse(PqProtocol.supportsStealthPq(PqNetwork.TEST, response));
+        JSONObject index = new JSONObject().put("version", 1).put("from_height", 1)
+                .put("through_height", 9001).put("max_blocks", 4096).put("page_size", 64);
+        response.getJSONObject("verge").put("stealthpq", index);
+        assertTrue(PqProtocol.supportsStealthPq(PqNetwork.TEST, response));
+        assertFalse(PqProtocol.supportsStealthPq(PqNetwork.MAIN, response));
+        index.put("page_size", "64");
+        assertFalse(PqProtocol.supportsStealthPq(PqNetwork.TEST, response));
+        assertTrue(PqProtocol.supports(PqNetwork.TEST, response));
+    }
+
     @Test public void profilesAreConfirmedNotNegotiatedByServer() {
         for (PqNetwork network : PqNetwork.values()) {
             assertTrue(PqProtocol.supports(network, features(network)));

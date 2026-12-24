@@ -55,7 +55,10 @@ public final class PqCrypto {
 
     public static byte[] signHash(byte[] seed, byte[] digest) {
         if (digest == null || digest.length != 32) throw new IllegalArgumentException("Expected Core transaction digest");
-        MLDSAPrivateKeyParameters key = importSeed(seed);
+        return signWithKey(importSeed(seed), digest);
+    }
+
+    static byte[] signWithKey(MLDSAPrivateKeyParameters key, byte[] digest) {
         MLDSASigner signer = new MLDSASigner();
         try {
             signer.init(true, new ParametersWithContext(new ParametersWithRandom(key, RANDOM),

@@ -51,9 +51,32 @@ public final class PqProtocol {
         }
     }
 
-    private static void integer(JSONObject object, String name, long expected) throws Exception {
-        Object value = object.get(name);
-        if (!(value instanceof Integer || value instanceof Long) || ((Number) value).longValue() != expected) {
+    public static boolean supportsStealthPq(PqNetwork network, JSONObject features) {
+        if (!supports(network, features)) return false;
+        try {
+            JSONObject index = features.getJSONObject("verge").getJSONObject("stealthpq");
+            integer(index, "version", 1);
+            integer(index, "from_height", network.preparationHeight);
+            integer(index, "max_blocks", StealthPqIndex.MAX_BLOCKS);
+            integer(index, "page_size", StealthPqIndex.PAGE_SIZE);
+            // The advertised tip is a snapshot, not a permanent limit on later scans.
+            long tip = number(index, "through_height");
+            return tip >= 0 && tip <= Integer.MAX_VALUE;
+        } catch (Exception invalid) {
+            return false;
+        }
+    }
+
+    static long number(JSONObject object, String name) {
+        Object value = object.opt(name);
+        if (!(value instanceof Integer || value instanceof Long)) {
+            throw new IllegalArgumentException("Expected integer PQ parameter");
+        }
+        return ((Number) value).longValue();
+    }
+
+    private static void integer(JSONObject object, String name, long expected) {
+        if (number(object, name) != expected) {
             throw new IllegalArgumentException("Unsupported PQ parameter");
         }
     }

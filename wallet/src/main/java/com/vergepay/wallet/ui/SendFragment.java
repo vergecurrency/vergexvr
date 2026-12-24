@@ -808,6 +808,10 @@ public class SendFragment extends WalletFragment {
             if (resultCode == Activity.RESULT_OK) {
                 String input = intent.getStringExtra(ScanActivity.INTENT_EXTRA_RESULT);
                 promptToSaveScannedRecipient = false;
+                if (com.vergepay.wallet.ui.dialogs.StealthPqDialog.isCode(input)) {
+                    com.vergepay.wallet.ui.dialogs.StealthPqDialog.open(getParentFragmentManager(), account, input.trim());
+                    return;
+                }
                 if (!processInput(input)) {
                     String error = getResources().getString(R.string.scan_error, input);
                     Toast.makeText(getActivity(), error, Toast.LENGTH_LONG).show();

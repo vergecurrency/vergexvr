@@ -72,6 +72,7 @@ import javax.annotation.Nullable;
 public class WalletPocketProtobufSerializer {
     // Versioned mandatory PQ state. Older apps reject the outer wallet format 4.
     private static final int PQ_STATE_FIELD = 1000;
+    private static final int STEALTH_NOTICES_FIELD = 1001;
     private static final Logger log = LoggerFactory.getLogger(WalletPocketProtobufSerializer.class);
 
     // Used for de-serialization
@@ -113,9 +114,14 @@ public class WalletPocketProtobufSerializer {
         if (pocket.pqKeyChain() != null) {
             byte[] metadata = pocket.pqKeyChain().serialize();
             try {
-                walletBuilder.setUnknownFields(com.google.protobuf.UnknownFieldSet.newBuilder()
+                com.google.protobuf.UnknownFieldSet.Builder fields = com.google.protobuf.UnknownFieldSet.newBuilder()
                         .addField(PQ_STATE_FIELD, com.google.protobuf.UnknownFieldSet.Field.newBuilder()
-                                .addLengthDelimited(ByteString.copyFrom(metadata)).build()).build());
+                                .addLengthDelimited(ByteString.copyFrom(metadata)).build());
+                byte[] notices = pocket.pqKeyChain().serializeNotices();
+                if (notices.length > 0) fields.addField(STEALTH_NOTICES_FIELD,
+                        com.google.protobuf.UnknownFieldSet.Field.newBuilder()
+                                .addLengthDelimited(ByteString.copyFrom(notices)).build());
+                walletBuilder.setUnknownFields(fields.build());
             } finally { java.util.Arrays.fill(metadata, (byte) 0); }
         }
 
@@ -371,6 +377,10 @@ public class WalletPocketProtobufSerializer {
             try {
                 pocket.attachPqKeys(com.vergepay.core.pq.PqKeyChain.parse(stored,
                         com.vergepay.core.pq.PqNetwork.forCoinId(coinType.getId()), pocket.getAccountIndex()));
+                java.util.List<ByteString> notices = walletProto.getUnknownFields()
+                        .getField(STEALTH_NOTICES_FIELD).getLengthDelimitedList();
+                if (notices.size() > 1) throw new IllegalArgumentException("Duplicate StealthPQ metadata");
+                if (!notices.isEmpty()) pocket.pqKeyChain().restoreNotices(notices.get(0).toByteArray());
             } catch (IllegalArgumentException invalid) {
                 throw new UnreadableWalletException("Invalid PQ wallet metadata", invalid);
             } finally { java.util.Arrays.fill(stored, (byte) 0); }

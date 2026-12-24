@@ -178,6 +178,13 @@ public class AddressRequestFragment extends WalletFragment implements PqReceiveD
         previousAddressesLink = view.findViewById(R.id.view_previous_addresses);
         qrView = view.findViewById(R.id.qr_code);
         addressMode = view.findViewById(R.id.request_address_mode);
+        if (showAddress == null && account instanceof WalletPocketHD
+                && com.vergepay.core.pq.PqNetwork.TEST.coinId.equals(type.getId())) {
+            View stealth = view.findViewById(R.id.request_stealth);
+            stealth.setVisibility(View.VISIBLE);
+            stealth.setOnClickListener(button -> com.vergepay.wallet.ui.dialogs.StealthPqDialog
+                    .open(getChildFragmentManager(), account, null));
+        }
         addressMode.setVisibility(showAddress == null && account instanceof WalletPocketHD
                 && com.vergepay.core.pq.PqNetwork.forCoinId(type.getId()) != null ? View.VISIBLE : View.GONE);
         addressMode.setOnCheckedChangeListener((group, checked) -> {

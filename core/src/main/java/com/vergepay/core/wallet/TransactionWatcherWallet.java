@@ -554,6 +554,24 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
         }
     }
 
+    public boolean isStealthPqReady() {
+        lock.lock();
+        try {
+            return com.vergepay.core.pq.PqNetwork.TEST.coinId.equals(getCoinType().getId())
+                    && getLastBlockSeenHeight() >= com.vergepay.core.pq.PqNetwork.TEST.activationHeight
+                    && blockchainConnection instanceof ServerClient
+                    && ((ServerClient) blockchainConnection).supportsStealthPq();
+        } finally { lock.unlock(); }
+    }
+
+    com.vergepay.core.pq.StealthPqClient stealthClient() {
+        lock.lock();
+        try {
+            if (!isStealthPqReady()) throw new IllegalStateException("StealthPQ server unavailable");
+            return ((ServerClient) blockchainConnection).stealthPq(Runnable::run);
+        } finally { lock.unlock(); }
+    }
+
     public boolean isPqServerReady() {
         lock.lock();
         try {
