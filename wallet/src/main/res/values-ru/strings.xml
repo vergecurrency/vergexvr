@@ -342,4 +342,19 @@
     <string name="wrong_pincode">Неверный пин-код</string>
     <string name="touch_fingerprint_label">Отсканируйте палец, чтобы разблокировать приложение</string>
     <string name="remove_app_lock">Удалить блокировку приложения</string>
+    <string name="wallet_activity_heading">Транзакции</string>
+    <string name="wallet_menu">Другие действия</string>
+    <string name="wallet_back">Назад</string>
+    <string name="connection_status_connected_testnet">Подключено к тестовой сети Verge</string>
+    <string name="settings_security">Безопасность и восстановление</string>
+    <string name="settings_receiving">Адреса для получения</string>
+    <string name="settings_tools">Инструменты</string>
+    <string name="pin_hint_digits">Введите 4 цифры для разблокировки</string>
+    <string name="theme_default">Verge Currency (по умолчанию)</string>
+    <string name="restore_choose_length">Сколько слов в вашей фразе восстановления?</string>
+    <string name="restore_length">Слов: %1$d</string>
+    <string name="restore_word_instruction">Введите слова по порядку.</string>
+    <string name="restore_word_label">Слово %1$d</string>
+    <string name="restore_check_word">Проверьте слово %1$d.</string>
+    <string name="restore_length_error">Число слов не соответствует выбранной длине.</string>
 </resources>

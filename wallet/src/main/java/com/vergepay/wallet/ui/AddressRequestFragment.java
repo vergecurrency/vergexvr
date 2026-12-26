@@ -1,10 +1,10 @@
 package com.vergepay.wallet.ui;
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.database.ContentObserver;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Message;
 import androidx.fragment.app.DialogFragment;
@@ -425,13 +425,13 @@ public class AddressRequestFragment extends WalletFragment implements PqReceiveD
         label = resolveLabel(receiveAddress);
         if (label != null) {
             addressLabelView.setText(label);
-            addressLabelView.setTypeface(Typeface.DEFAULT);
+            addressLabelView.setTypeface(ResourcesCompat.getFont(addressLabelView.getContext(), R.font.space_grotesk));
             addressView.setText(receiveAddress.toString());
             addressView.setVisibility(View.VISIBLE);
             addressCopyView.setVisibility(View.VISIBLE);
         } else {
             addressLabelView.setText(getString(R.string.receive_address_label));
-            addressLabelView.setTypeface(Typeface.MONOSPACE);
+            addressLabelView.setTypeface(ResourcesCompat.getFont(addressLabelView.getContext(), R.font.space_grotesk));
             addressView.setText(receiveAddress.toString());
             addressView.setVisibility(View.VISIBLE);
             addressCopyView.setVisibility(View.VISIBLE);

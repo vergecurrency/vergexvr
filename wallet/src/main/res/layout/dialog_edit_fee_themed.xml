@@ -47,10 +47,10 @@
             android:layout_marginRight="6dp"
             android:layout_weight="1"
             android:background="@drawable/intro_action_button_alt_bg"
-            android:elevation="6dp"
-            android:fontFamily="sans-serif-condensed"
+            android:elevation="0dp"
+            android:fontFamily="@font/space_grotesk"
             android:text="@string/button_cancel"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -62,10 +62,10 @@
             android:layout_marginRight="6dp"
             android:layout_weight="1"
             android:background="@drawable/intro_action_button_alt_bg"
-            android:elevation="6dp"
-            android:fontFamily="sans-serif-condensed"
+            android:elevation="0dp"
+            android:fontFamily="@font/space_grotesk"
             android:text="@string/button_default"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -76,11 +76,11 @@
             android:layout_marginLeft="6dp"
             android:layout_weight="1"
             android:background="@drawable/intro_action_button_bg"
-            android:elevation="6dp"
-            android:fontFamily="sans-serif-condensed"
+            android:elevation="0dp"
+            android:fontFamily="@font/space_grotesk"
             android:text="@string/button_ok"
-            android:textAllCaps="true"
-            android:textColor="@color/text_primary"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_button_text"
             android:textSize="14sp" />
     </LinearLayout>
 

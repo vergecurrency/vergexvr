@@ -13,15 +13,24 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@android:color/black"
-        android:layout_marginTop="8dp"
+        android:background="@drawable/panel_bg"
+        android:clipToOutline="true"
         android:padding="0dp">
 
         <WebView
             android:id="@+id/swap_widget_webview"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@android:color/black" />
+            android:background="@color/primary_900" />
+
+        <ProgressBar
+            android:id="@+id/swap_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_gravity="top"
+            android:progressTint="@color/accent"
+            android:progressBackgroundTint="@color/surface_raised" />
     </FrameLayout>
 
 </LinearLayout>

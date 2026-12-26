@@ -278,4 +278,19 @@
     <string name="wrong_pincode">Código PIN errado</string>
     <string name="touch_fingerprint_label">Scaneia a impressão digital para desbloquear</string>
     <string name="remove_app_lock">Remover o bloqueio da app</string>
+    <string name="wallet_activity_heading">Transações</string>
+    <string name="wallet_menu">Mais opções</string>
+    <string name="wallet_back">Voltar</string>
+    <string name="connection_status_connected_testnet">Conectado à rede de testes da Verge</string>
+    <string name="settings_security">Segurança e recuperação</string>
+    <string name="settings_receiving">Endereços de recebimento</string>
+    <string name="settings_tools">Ferramentas</string>
+    <string name="pin_hint_digits">Digite 4 dígitos para desbloquear</string>
+    <string name="theme_default">Verge Currency (padrão)</string>
+    <string name="restore_choose_length">Quantas palavras tem a sua frase de recuperação?</string>
+    <string name="restore_length">%1$d palavras</string>
+    <string name="restore_word_instruction">Digite cada palavra em ordem.</string>
+    <string name="restore_word_label">Palavra %1$d</string>
+    <string name="restore_check_word">Verifique a palavra %1$d.</string>
+    <string name="restore_length_error">O número de palavras não corresponde ao tamanho selecionado.</string>
 </resources>

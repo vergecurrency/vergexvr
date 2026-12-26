@@ -56,11 +56,16 @@
     <string name="scan_qr_code">Scan QR code</string>
     <string name="erase_address">Erase address</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="wallet_title_request">receive</string>
-    <string name="wallet_title_balance">balance</string>
-    <string name="wallet_title_send">send</string>
-    <string name="wallet_title_swap">swap</string>
-    <string name="wallet_title_games">games</string>
+    <string name="wallet_brand" translatable="false"><b>verge</b><font color="#9CA6B3">currency</font><font color="#57E2E5">.</font></string>
+    <string name="wallet_network_testnet" translatable="false">Testnet</string>
+    <string name="wallet_activity_heading">Transactions</string>
+    <string name="wallet_menu">More options</string>
+    <string name="wallet_back">Back</string>
+    <string name="wallet_title_request">Receive</string>
+    <string name="wallet_title_balance">Balance</string>
+    <string name="wallet_title_send">Send</string>
+    <string name="wallet_title_swap">Swap</string>
+    <string name="wallet_title_games">Games</string>
     <string name="wallet_locked_message">Your wallet is locked</string>
     <string name="wallet_is_not_locked_message">Your wallet is not locked</string>
     <string name="unlock_wallet_title">Unlock your wallet</string>
@@ -119,11 +124,11 @@
     <string name="ambiguous_address_message">Please select the correct coin type</string>
     <!-- Balance fragment -->
     <string name="wallet_transactions_coinbase">Mined</string>
-    <string name="history_empty">No Verge (XVG) received yet!\n\nSwipe down to refresh the balance.\n\nSwipe left or right for your receiving address, swipe right to send $XVG!</string>
+    <string name="history_empty">No transactions yet. Tap Receive to share your address, or pull down to refresh.</string>
 <!--    <string name="history_empty">No coins received so far!\n\nYou can get some through an exchange, or trading/selling goods or services.</string>-->
-    <string name="sent_to">sent to</string>
-    <string name="received_with">received with</string>
-    <string name="received_from">received from</string>
+    <string name="sent_to">Sent to</string>
+    <string name="received_with">Received with</string>
+    <string name="received_from">Received from</string>
     <string name="get_tx_info_error">Could not get transaction information</string>
     <string name="disconnected_label">No connection</string>
     <string name="connection_status_network_waiting">Waiting for network</string>
@@ -133,8 +138,9 @@
     <string name="connection_status_connecting_over_tor">Tor ready, connecting to Verge</string>
     <string name="connection_status_syncing_over_tor">Syncing wallet over Tor</string>
     <string name="connection_status_connected_over_tor">Connected to Verge over Tor</string>
-    <string name="connection_status_connecting_testnet">Connecting to local Verge testnet</string>
-    <string name="connection_status_syncing_testnet">Syncing wallet with local Verge testnet</string>
+    <string name="connection_status_connecting_testnet">Connecting to Verge testnet</string>
+    <string name="connection_status_connected_testnet">Connected to Verge testnet</string>
+    <string name="connection_status_syncing_testnet">Syncing wallet with Verge testnet</string>
     <string name="connection_status_reconnecting_over_tor">Wallet loaded, reconnecting</string>
     <string name="wallet_summary_widget_description">Current wallet amount and USD value</string>
     <string name="wallet_summary_empty_amount">No wallet loaded</string>
@@ -351,7 +357,8 @@
     <string name="pref_title_appearance">Appearance</string>
     <string name="pref_title_theme">Theme</string>
     <string name="pref_summary_theme">Choose the wallet color and type style</string>
-    <string name="theme_default">Default (Retrowave)</string>
+    <string name="theme_default">Verge Currency (default)</string>
+    <string name="theme_retrowave" translatable="false">Retrowave</string>
     <string name="theme_arcade">Arcade</string>
     <string name="theme_terminal">80’s Terminal</string>
     <string name="theme_midnight_oled">Midnight OLED</string>
@@ -567,4 +574,14 @@ This disclaimer was amended for the last time on January 1st, 2016.</string>
     <string name="pref_meta_startup_option_glance">Glance</string>
     <string name="pref_meta_startup_option_wallet">Wallet</string>
 
+    <string name="settings_security">Security and recovery</string>
+    <string name="settings_receiving">Receiving addresses</string>
+    <string name="settings_tools">Tools</string>
+    <string name="pin_hint_digits">Enter 4 digits to unlock</string>
+    <string name="restore_choose_length">How many words are in your recovery phrase?</string>
+    <string name="restore_length">%1$d words</string>
+    <string name="restore_word_instruction">Enter each word in order.</string>
+    <string name="restore_word_label">Word %1$d</string>
+    <string name="restore_check_word">Check word %1$d.</string>
+    <string name="restore_length_error">The number of words does not match the selected length.</string>
 </resources>

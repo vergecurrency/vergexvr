@@ -27,7 +27,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         style="@style/NormalText"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="@font/space_grotesk"
         android:textSize="16sp"
         tools:text="Coin name"/>
 </LinearLayout>

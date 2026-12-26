@@ -14,18 +14,19 @@
 
     <ImageView
         android:id="@+id/imageView"
-        android:layout_width="96dp"
-        android:layout_height="wrap_content"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginBottom="14dp"
-        app:srcCompat="@drawable/verge" />
+        android:contentDescription="@null"
+        app:srcCompat="@drawable/verge_symbol" />
 
     <TextView
         android:layout_gravity="center"
         android:text="@string/enter_your_pincode"
         android:textColor="@color/text_primary"
         android:textSize="22sp"
-        android:fontFamily="sans-serif-condensed"
-        android:textAllCaps="true"
+        android:fontFamily="@font/space_grotesk"
+        android:textAllCaps="false"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
@@ -34,12 +35,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="20dp"
-        android:text="Enter 4 digits to unlock"
+        android:text="@string/pin_hint_digits"
         android:textColor="@color/text_secondary"
         android:textSize="14sp" />
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="horizontal"
@@ -48,27 +49,31 @@
         <EditText
             android:id="@+id/pincode_1"
             style="@style/PincodeEditText"
-            android:layout_width="52dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="56dp" />
 
         <EditText
             android:id="@+id/pincode_2"
             style="@style/PincodeEditText"
-            android:layout_width="52dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="56dp"
             android:layout_marginLeft="10dp" />
 
         <EditText
             android:id="@+id/pincode_3"
             style="@style/PincodeEditText"
-            android:layout_width="52dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="56dp"
             android:layout_marginLeft="10dp" />
 
         <EditText
             android:id="@+id/pincode_4"
             style="@style/PincodeEditText"
-            android:layout_width="52dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="56dp"
             android:layout_marginLeft="10dp" />
 

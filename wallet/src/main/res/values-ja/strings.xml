@@ -333,4 +333,19 @@
     <string name="wrong_pincode">間違った暗証番号</string>
     <string name="touch_fingerprint_label">指をスキャンしてアプリのロックを解除</string>
     <string name="remove_app_lock">アプリロックを解除</string>
+    <string name="wallet_activity_heading">取引履歴</string>
+    <string name="wallet_menu">その他のオプション</string>
+    <string name="wallet_back">戻る</string>
+    <string name="connection_status_connected_testnet">Verge テストネットに接続しました</string>
+    <string name="settings_security">セキュリティと復元</string>
+    <string name="settings_receiving">受取アドレス</string>
+    <string name="settings_tools">ツール</string>
+    <string name="pin_hint_digits">4 桁の数字を入力してロックを解除</string>
+    <string name="theme_default">Verge Currency（デフォルト）</string>
+    <string name="restore_choose_length">リカバリーフレーズは何単語ですか？</string>
+    <string name="restore_length">%1$d 単語</string>
+    <string name="restore_word_instruction">単語を順番に入力してください。</string>
+    <string name="restore_word_label">%1$d 番目の単語</string>
+    <string name="restore_check_word">%1$d 番目の単語を確認してください。</string>
+    <string name="restore_length_error">単語数が選択した長さと一致しません。</string>
 </resources>

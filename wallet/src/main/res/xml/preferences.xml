@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <PreferenceCategory android:title="@string/pref_title_appearance">
-        <ListPreference
+    <PreferenceCategory android:layout="@layout/settings_heading"
+        android:title="@string/pref_title_appearance">
+        <ListPreference app:iconSpaceReserved="false"
             android:key="visual_theme"
             android:title="@string/pref_title_theme"
             android:summary="@string/pref_summary_theme"
@@ -11,61 +13,71 @@
             android:entryValues="@array/visual_theme_values" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/pref_title_network_category">
-        <ListPreference
+    <PreferenceCategory android:layout="@layout/settings_heading"
+        android:title="@string/pref_title_network_category">
+        <ListPreference app:iconSpaceReserved="false"
             android:key="verge_network"
             android:title="@string/pref_title_network"
             android:summary="@string/pref_summary_network"
             android:defaultValue="@string/default_network"
             android:entries="@array/verge_network_entries"
             android:entryValues="@array/verge_network_values" />
+
+        <Preference app:iconSpaceReserved="false" android:title="@string/title_activity_transaction_fees" >
+            <intent android:targetPackage="@string/app_package"
+                android:targetClass="com.vergepay.wallet.ui.FeesSettingsActivity" />
+        </Preference>
+
+        <Preference app:iconSpaceReserved="false"
+            android:key="connections"
+            android:title="@string/title_activity_connections"
+            android:summary="@string/pref_summary_connections">
+            <intent android:targetPackage="@string/app_package"
+                android:targetClass="com.vergepay.wallet.ui.ConnectionsActivity" />
+        </Preference>
+
     </PreferenceCategory>
 
-    <Preference android:title="@string/title_activity_transaction_fees" >
-        <intent android:targetPackage="@string/app_package"
-            android:targetClass="com.vergepay.wallet.ui.FeesSettingsActivity" />
-    </Preference>
+    <PreferenceCategory android:layout="@layout/settings_heading"
+        android:title="@string/settings_security">
+        <Preference app:iconSpaceReserved="false" android:title="@string/title_activity_show_seed" >
+            <intent android:targetPackage="@string/app_package"
+                android:targetClass="com.vergepay.wallet.ui.ShowSeedActivity" />
+        </Preference>
 
-    <Preference
-        android:key="connections"
-        android:title="@string/title_activity_connections"
-        android:summary="@string/pref_summary_connections">
-        <intent android:targetPackage="@string/app_package"
-            android:targetClass="com.vergepay.wallet.ui.ConnectionsActivity" />
-    </Preference>
+        <Preference app:iconSpaceReserved="false" android:title="@string/pref_title_restore_wallet" >
+            <intent android:targetPackage="@string/app_package"
+                android:targetClass="com.vergepay.wallet.ui.IntroActivity" />
+        </Preference>
 
-    <Preference android:title="@string/title_activity_show_seed" >
-        <intent android:targetPackage="@string/app_package"
-            android:targetClass="com.vergepay.wallet.ui.ShowSeedActivity" />
-    </Preference>
+        <Preference app:iconSpaceReserved="false" android:title="Applock">
+            <intent android:targetPackage="@string/app_package"
+                android:targetClass="com.vergepay.wallet.ui.ApplockActivity"/>
+        </Preference>
 
-    <Preference android:title="@string/pref_title_restore_wallet" >
-        <intent android:targetPackage="@string/app_package"
-            android:targetClass="com.vergepay.wallet.ui.IntroActivity" />
-    </Preference>
-	
-	<Preference android:title="Applock">
-        <intent android:targetPackage="@string/app_package"
-            android:targetClass="com.vergepay.wallet.ui.ApplockActivity"/>
-    </Preference>
+    </PreferenceCategory>
 
-    <CheckBoxPreference
-        android:key="manual_receiving_addresses"
-        android:title="@string/pref_title_manual_receiving_addresses"
-        android:summary="@string/pref_summary_manual_receiving_addresses"
-        android:defaultValue="true"/>
+    <PreferenceCategory android:layout="@layout/settings_heading"
+        android:title="@string/settings_receiving">
+        <CheckBoxPreference app:iconSpaceReserved="false"
+            android:key="manual_receiving_addresses"
+            android:title="@string/pref_title_manual_receiving_addresses"
+            android:summary="@string/pref_summary_manual_receiving_addresses"
+            android:defaultValue="true"/>
 
-    <CheckBoxPreference
-        android:key="keep_pq_address_static"
-        android:title="@string/pref_title_keep_pq_address_static"
-        android:summary="@string/pref_summary_keep_pq_address_static"
-        android:defaultValue="true"/>
+        <CheckBoxPreference app:iconSpaceReserved="false"
+            android:key="keep_pq_address_static"
+            android:title="@string/pref_title_keep_pq_address_static"
+            android:summary="@string/pref_summary_keep_pq_address_static"
+            android:defaultValue="true"/>
 
-    <PreferenceCategory
+    </PreferenceCategory>
+
+    <PreferenceCategory android:layout="@layout/settings_heading"
         android:key="meta_preferences_category"
         android:title="@string/pref_title_meta_category">
 
-        <ListPreference
+        <ListPreference app:iconSpaceReserved="false"
             android:key="meta_startup_target"
             android:title="@string/pref_title_meta_startup_target"
             android:summary="@string/pref_summary_meta_startup_target"
@@ -74,8 +86,11 @@
             android:entryValues="@array/meta_startup_target_values" />
     </PreferenceCategory>
 
-    <Preference android:title="@string/title_activity_debugging" >
-        <intent android:targetPackage="@string/app_package"
-            android:targetClass="com.vergepay.wallet.ui.DebuggingActivity" />
-    </Preference>
+    <PreferenceCategory android:layout="@layout/settings_heading"
+        android:title="@string/settings_tools">
+        <Preference app:iconSpaceReserved="false" android:title="@string/title_activity_debugging" >
+            <intent android:targetPackage="@string/app_package"
+                android:targetClass="com.vergepay.wallet.ui.DebuggingActivity" />
+        </Preference>
+    </PreferenceCategory>
 </PreferenceScreen>

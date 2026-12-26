@@ -14,21 +14,20 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="4dp"
         android:layout_marginRight="4dp"
-        android:layout_marginBottom="10dp"
         android:background="@drawable/account_nav_bar_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="6dp"
-        android:paddingTop="8dp"
+        android:paddingTop="4dp"
         android:paddingRight="6dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="4dp">
 
         <ImageButton
             android:id="@+id/wrapper_back"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/account_nav_overflow_bg"
-            android:contentDescription="@string/navigation_drawer_open"
+            android:contentDescription="@string/wallet_back"
             android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/abc_ic_ab_back_material" />
@@ -37,15 +36,23 @@
             android:id="@+id/wrapper_title"
             style="@style/NormalText"
             android:layout_width="0dp"
-            android:layout_height="46dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:textStyle="bold"
             android:layout_marginLeft="8dp"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-condensed"
+            android:fontFamily="@font/space_grotesk"
             android:gravity="center_vertical"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="20sp" />
+            android:textSize="23sp" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/stroke_soft" />
 
     <FrameLayout
         android:id="@+id/container"

@@ -335,4 +335,19 @@
     <string name="wrong_pincode">Λάθος κωδικός PIN</string>
     <string name="touch_fingerprint_label">Σαρώστε το δάχτυλό σας για να ξεκλειδώσετε την εφαρμογή</string>
     <string name="remove_app_lock">Αφαιρέστε το κλείδωμα εφαρμογής</string>
+    <string name="wallet_activity_heading">Συναλλαγές</string>
+    <string name="wallet_menu">Περισσότερες επιλογές</string>
+    <string name="wallet_back">Πίσω</string>
+    <string name="connection_status_connected_testnet">Σύνδεση στο δοκιμαστικό δίκτυο Verge ενεργή</string>
+    <string name="settings_security">Ασφάλεια και ανάκτηση</string>
+    <string name="settings_receiving">Διευθύνσεις λήψης</string>
+    <string name="settings_tools">Εργαλεία</string>
+    <string name="pin_hint_digits">Εισαγάγετε 4 ψηφία για ξεκλείδωμα</string>
+    <string name="theme_default">Verge Currency (προεπιλογή)</string>
+    <string name="restore_choose_length">Πόσες λέξεις έχει η φράση ανάκτησης;</string>
+    <string name="restore_length">%1$d λέξεις</string>
+    <string name="restore_word_instruction">Πληκτρολογήστε κάθε λέξη με τη σειρά.</string>
+    <string name="restore_word_label">Λέξη %1$d</string>
+    <string name="restore_check_word">Ελέγξτε τη λέξη %1$d.</string>
+    <string name="restore_length_error">Ο αριθμός των λέξεων δεν ταιριάζει με το επιλεγμένο μήκος.</string>
 </resources>

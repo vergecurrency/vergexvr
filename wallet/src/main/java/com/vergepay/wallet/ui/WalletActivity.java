@@ -109,7 +109,8 @@ final public class WalletActivity extends BaseWalletActivity implements
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_wallet);
-        WindowInsetsHelper.applyPaddingInsets(findViewById(R.id.contents), false, false);
+        WindowInsetsHelper.applyPaddingInsets(findViewById(R.id.contents), true, true);
+        WindowInsetsHelper.applyPaddingInsets(findViewById(R.id.navigation_drawer), true, true);
 		
 		new Lock();
 
@@ -800,6 +801,9 @@ final public class WalletActivity extends BaseWalletActivity implements
     public boolean onAccountMenuItemSelected(int itemId) {
         if (itemId == R.id.action_settings) {
             startActivity(new Intent(WalletActivity.this, SettingsActivity.class));
+            return true;
+        } else if (itemId == R.id.action_scan_qr_code) {
+            startActivityForResult(new Intent(this, ScanActivity.class), REQUEST_CODE_SCAN);
             return true;
         } else if (itemId == R.id.action_refresh_wallet) {
             refreshWallet();

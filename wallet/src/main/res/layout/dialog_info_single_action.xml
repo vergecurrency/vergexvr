@@ -31,11 +31,11 @@
         android:layout_height="54dp"
         android:layout_marginTop="20dp"
         android:background="@drawable/intro_action_button_bg"
-        android:elevation="6dp"
-        android:fontFamily="sans-serif-condensed"
+        android:elevation="0dp"
+        android:fontFamily="@font/space_grotesk"
         android:text="@string/button_ok"
-        android:textAllCaps="true"
-        android:textColor="@color/text_primary"
+        android:textAllCaps="false"
+        android:textColor="@color/primary_button_text"
         android:textSize="16sp" />
 
 </LinearLayout>

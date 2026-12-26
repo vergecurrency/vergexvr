@@ -332,4 +332,19 @@
     <string name="wrong_pincode">错误的密码</string>
     <string name="touch_fingerprint_label">扫描手指解锁应用</string>
     <string name="remove_app_lock">移除应用锁</string>
+    <string name="wallet_activity_heading">交易记录</string>
+    <string name="wallet_menu">更多选项</string>
+    <string name="wallet_back">返回</string>
+    <string name="connection_status_connected_testnet">已连接到 Verge 测试网</string>
+    <string name="settings_security">安全与恢复</string>
+    <string name="settings_receiving">收款地址</string>
+    <string name="settings_tools">工具</string>
+    <string name="pin_hint_digits">输入 4 位数字解锁</string>
+    <string name="theme_default">Verge Currency（默认）</string>
+    <string name="restore_choose_length">您的恢复短语有多少个单词？</string>
+    <string name="restore_length">%1$d 个单词</string>
+    <string name="restore_word_instruction">请按顺序输入每个单词。</string>
+    <string name="restore_word_label">第 %1$d 个单词</string>
+    <string name="restore_check_word">请检查第 %1$d 个单词。</string>
+    <string name="restore_length_error">单词数量与所选长度不符。</string>
 </resources>

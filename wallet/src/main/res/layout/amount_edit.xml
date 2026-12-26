@@ -11,11 +11,20 @@
         <EditText
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/pincode_slot_bg"
+            android:fontFamily="@font/jetbrains_mono"
+            android:minHeight="56dp"
+            android:padding="12dp"
+            android:textSize="18sp"
             android:imeOptions="actionDone"
             android:inputType="number|numberDecimal" />
 
         <TextView
             style="@style/AmountSymbol"
+            android:fontFamily="@font/jetbrains_mono"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/accent"
+            android:textSize="13sp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal|end"

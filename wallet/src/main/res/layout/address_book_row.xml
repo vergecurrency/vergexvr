@@ -23,7 +23,7 @@
         style="@style/SecondaryText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:typeface="monospace"
+        android:fontFamily="@font/jetbrains_mono"
         tools:text="nUdHX BSBY QPJR EXZM BUdu 8ARn WM2m z3XQp" />
 
 </LinearLayout>

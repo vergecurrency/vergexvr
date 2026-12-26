@@ -13,10 +13,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Processing"
-        android:textAllCaps="true"
+        android:textAllCaps="false"
         android:textColor="@color/accent_alt"
         android:textSize="12sp"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="@font/space_grotesk"
         android:letterSpacing="0.16" />
 
     <TextView

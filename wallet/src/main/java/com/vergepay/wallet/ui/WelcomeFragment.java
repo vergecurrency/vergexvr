@@ -1,13 +1,11 @@
 package com.vergepay.wallet.ui;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 
 import com.vergepay.wallet.R;
@@ -21,7 +19,7 @@ import org.slf4j.LoggerFactory;
  */
 public class WelcomeFragment extends Fragment {
     private static final Logger log = LoggerFactory.getLogger(WelcomeFragment.class);
-    private static final long INTRO_ANIMATION_DURATION_MS = 1250L;
+    private static final long INTRO_ANIMATION_DURATION_MS = 450L;
 
     private Listener listener;
     private ImageView introLogo;
@@ -68,63 +66,15 @@ public class WelcomeFragment extends Fragment {
     private void startIntroAnimation() {
         if (introLogo == null) return;
 
-        if (introSmoke != null) {
-            introSmoke.setAlpha(0f);
-            introSmoke.start();
-            introSmoke.animate()
-                    .alpha(0.85f)
-                    .setDuration(900L)
-                    .start();
-        }
-
+        introSmoke.start();
         introLogo.setAlpha(0f);
-        introLogo.setScaleX(0.42f);
-        introLogo.setScaleY(0.42f);
-        introLogo.setRotation(-200f);
-        introLogo.setTranslationY(64f);
+        introLogo.setScaleX(0.96f);
+        introLogo.setScaleY(0.96f);
         introLogo.animate()
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .rotation(0f)
-                .translationY(0f)
-                .setInterpolator(new OvershootInterpolator(1.15f))
                 .setDuration(INTRO_ANIMATION_DURATION_MS)
-                .withEndAction(new Runnable() {
-                    @Override
-                    public void run() {
-                        startPulseAnimation();
-                    }
-                })
-                .start();
-    }
-
-    private void startPulseAnimation() {
-        if (introLogo == null || !isAdded()) return;
-
-        introLogo.animate()
-                .scaleX(1.035f)
-                .scaleY(1.035f)
-                .setDuration(2200L)
-                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
-                .withEndAction(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (introLogo == null || !isAdded()) return;
-                        introLogo.animate()
-                                .scaleX(1f)
-                                .scaleY(1f)
-                                .setDuration(2200L)
-                                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
-                                .withEndAction(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        startPulseAnimation();
-                                    }
-                                })
-                                .start();
-                    }
-                })
                 .start();
     }
 

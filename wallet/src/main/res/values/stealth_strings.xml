@@ -2,7 +2,6 @@
     <string name="stealth_open">StealthPQ · Testnet</string>
     <string name="stealth_invalid">Use a valid Verge testnet StealthPQ code with a testnet account.</string>
     <string name="stealth_receive">First use requires a one-time testnet registration fee. You’ll review it before sending.</string>
-    <string name="stealth_show">Show my StealthPQ code</string>
     <string name="stealth_review_registration">Review registration fee</string>
     <string name="stealth_amount">Testnet amount (XVG)</string>
     <string name="stealth_send">Send testnet XVG to this StealthPQ code:</string>

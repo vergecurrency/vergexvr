@@ -61,7 +61,7 @@ public class IntroSmokeView extends View {
         particle.verticalTravel = 0.46f + random.nextFloat() * 0.28f;
         particle.horizontalDrift = 0.03f + random.nextFloat() * 0.08f;
         particle.alphaScale = 0.08f + random.nextFloat() * 0.12f;
-        particle.color = random.nextBoolean() ? Color.parseColor("#66D9FFF7") : Color.parseColor("#557A3DF0");
+        particle.color = random.nextBoolean() ? Color.parseColor("#6657E2E5") : Color.parseColor("#55EF95CE");
         return particle;
     }
 

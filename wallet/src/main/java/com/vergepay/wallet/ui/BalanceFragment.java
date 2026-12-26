@@ -40,6 +40,7 @@ import com.vergepay.wallet.AddressBookProvider;
 import com.vergepay.wallet.Configuration;
 import com.vergepay.wallet.Constants;
 import com.vergepay.wallet.R;
+import com.vergepay.wallet.NetworkMode;
 import com.vergepay.wallet.WalletApplication;
 import com.vergepay.wallet.ui.summary.WalletSummaryData;
 import com.vergepay.wallet.ui.summary.WalletSummaryRefresh;
@@ -168,17 +169,17 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_balance, container, false);
-        addHeaderAndFooterToList(inflater, container, view);
         transactionRows = view.findViewById(R.id.transaction_rows);
+        View header = addHeaderAndFooterToList(inflater, transactionRows);
         swipeContainer = view.findViewById(R.id.swipeContainer);
-        emptyPocketMessage = view.findViewById(R.id.history_empty);
-        getVergeMessage = view.findViewById(R.id.get_verge);
-        accountBalance = view.findViewById(R.id.account_balance);
-        accountExchangedBalance = view.findViewById(R.id.account_exchanged_balance);
-        connectionLabel = view.findViewById(R.id.connection_label);
-        connectedDot = view.findViewById(R.id.connected_dot);
-        disconnectedDot = view.findViewById(R.id.disconnected_dot);
-        migrateLegacyToPq = view.findViewById(R.id.migrate_legacy_to_pq);
+        emptyPocketMessage = header.findViewById(R.id.history_empty);
+        getVergeMessage = header.findViewById(R.id.get_verge);
+        accountBalance = header.findViewById(R.id.account_balance);
+        accountExchangedBalance = header.findViewById(R.id.account_exchanged_balance);
+        connectionLabel = header.findViewById(R.id.connection_label);
+        connectedDot = header.findViewById(R.id.connected_dot);
+        disconnectedDot = header.findViewById(R.id.disconnected_dot);
+        migrateLegacyToPq = header.findViewById(R.id.migrate_legacy_to_pq);
         migrateLegacyToPq.setOnClickListener(v -> confirmLegacyMigration());
         transactionRows.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
@@ -241,11 +242,9 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
                 R.color.progress_bar_color_4);
     }
 
-    private void addHeaderAndFooterToList(LayoutInflater inflater, ViewGroup container, View view) {
-        ListView list = view.findViewById(R.id.transaction_rows);
-
+    private View addHeaderAndFooterToList(LayoutInflater inflater, ListView list) {
         // Initialize header
-        View header = inflater.inflate(R.layout.fragment_balance_header, null);
+        View header = inflater.inflate(R.layout.fragment_balance_header, list, false);
         list.addHeaderView(header, null, true);
 
         // Set a space in the end of the list
@@ -253,6 +252,7 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         listFooter.setMinimumHeight(
                 getResources().getDimensionPixelSize(R.dimen.activity_vertical_margin));
         list.addFooterView(listFooter);
+        return header;
     }
 
     private void confirmLegacyMigration() {
@@ -357,6 +357,20 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
     private void setConnectivityStatus(final WalletConnectivityStatus connectivity) {
         if (!application.isConnected()) {
             applyConnectivityStatus(R.string.connection_status_network_waiting, false);
+            return;
+        }
+
+        if (NetworkMode.isTestnet()) {
+            switch (connectivity) {
+                case CONNECTED:
+                    applyConnectivityStatus(R.string.connection_status_connected_testnet, true);
+                    break;
+                case LOADING:
+                    applyConnectivityStatus(R.string.connection_status_syncing_testnet, false);
+                    break;
+                default:
+                    applyConnectivityStatus(R.string.connection_status_connecting_testnet, false);
+            }
             return;
         }
 
@@ -699,7 +713,15 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         if (currentBalance != null) {
             String newBalanceStr = GenericUtils.formatCoinValue(type, currentBalance,
                     isFullAmount ? AMOUNT_FULL_PRECISION : AMOUNT_SHORT_PRECISION, AMOUNT_SHIFT);
-            accountBalance.setText(newBalanceStr + " " + type.getSymbol());
+            android.text.SpannableString amount = new android.text.SpannableString(
+                    newBalanceStr + " " + type.getSymbol());
+            amount.setSpan(new android.text.style.RelativeSizeSpan(0.55f),
+                    newBalanceStr.length(), amount.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (!android.text.TextUtils.equals(accountBalance.getText(), amount)) {
+                accountBalance.setText(amount);
+                accountBalance.setAlpha(0.65f);
+                accountBalance.animate().alpha(1f).setDuration(180).start();
+            }
         }
 
         if (currentBalance != null && xvgUsdRate != null && getView() != null) {

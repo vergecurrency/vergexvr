@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The Verge developers. MIT license.
 package com.vergepay.wallet.ui.dialogs;
 
+import androidx.core.content.res.ResourcesCompat;
 import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -12,6 +13,7 @@ import android.os.Looper;
 import android.os.PersistableBundle;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -47,6 +49,7 @@ public final class StealthPqDialog extends DialogFragment {
     private WalletApplication app;
     private WalletPocketHD account;
     private TextView status, code;
+    private View indexProgress;
     private EditText password, amount;
     private Button action, copy;
     private StealthQrView qr;
@@ -56,6 +59,7 @@ public final class StealthPqDialog extends DialogFragment {
     private Thread worker;
     private int generation;
     private boolean registrationAvailable;
+    private boolean autoCheckPending;
 
     public static boolean isCode(String input) {
         if (input == null) return false;
@@ -104,16 +108,19 @@ public final class StealthPqDialog extends DialogFragment {
         int p = Math.round(context.getResources().getDisplayMetrics().density * 18);
         panel.setPadding(p, p / 2, p, 0);
         scroll.addView(panel);
+        indexProgress = LayoutInflater.from(context).inflate(R.layout.stealth_index_progress, panel, false);
+        panel.addView(indexProgress);
         qr = new StealthQrView(context);
         qr.setContentDescription(getString(R.string.stealth_qr_description));
         qr.setVisibility(View.GONE);
         panel.addView(qr);
         status = new TextView(context);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setText(sending() ? R.string.stealth_send : R.string.stealth_receive);
         status.setPadding(0, p / 2, 0, p / 2);
         panel.addView(status);
         code = new TextView(context);
-        code.setTypeface(android.graphics.Typeface.MONOSPACE);
+        code.setTypeface(ResourcesCompat.getFont(code.getContext(), R.font.jetbrains_mono));
         code.setTextSize(13);
         code.setText(recipient);
         code.setSaveEnabled(false);
@@ -138,7 +145,10 @@ public final class StealthPqDialog extends DialogFragment {
         password.setVisibility(account.isEncrypted() ? View.VISIBLE : View.GONE);
         panel.addView(password);
         action = new Button(context);
-        action.setText(sending() ? R.string.stealth_prepare : R.string.stealth_show);
+        autoCheckPending = !sending() && !account.isEncrypted();
+        action.setText(sending() ? R.string.stealth_prepare
+                : account.isEncrypted() ? R.string.unlock_wallet_title : R.string.button_retry);
+        action.setVisibility(autoCheckPending ? View.GONE : View.VISIBLE);
         action.setOnClickListener(v -> {
             if (review == null) prepare();
             else if (sending()) broadcast(review);
@@ -151,9 +161,10 @@ public final class StealthPqDialog extends DialogFragment {
     @Override public void onStart() {
         super.onStart();
         requireDialog().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        if (action != null && !sending() && !account.isEncrypted() && worker == null
-                && review == null && !registrationAvailable && code.getText().length() == 0
-                && action.isEnabled() && action.getVisibility() == View.VISIBLE) prepare();
+        if (autoCheckPending) {
+            autoCheckPending = false;
+            prepare();
+        }
     }
 
     private void copyCode() {
@@ -178,8 +189,18 @@ public final class StealthPqDialog extends DialogFragment {
         return generation == token && isAdded() && getDialog() != null;
     }
 
+    private void setChecking(boolean checking) {
+        indexProgress.setVisibility(checking ? View.VISIBLE : View.GONE);
+        status.setGravity(checking ? Gravity.CENTER_HORIZONTAL : Gravity.START);
+        action.setVisibility(checking ? View.GONE : View.VISIBLE);
+        password.setVisibility(!checking && account.isEncrypted() ? View.VISIBLE : View.GONE);
+    }
+
     private void prepare() {
-        if (!ready()) return;
+        if (!ready()) {
+            action.setVisibility(View.VISIBLE);
+            return;
+        }
         final Value value;
         try {
             String text = amount.getText().toString().trim().replace(',', '.');
@@ -193,9 +214,8 @@ public final class StealthPqDialog extends DialogFragment {
         char[] chars = new char[password.length()];
         password.getText().getChars(0, chars.length, chars, 0);
         password.getText().clear();
-        password.setEnabled(false);
         amount.setEnabled(false);
-        action.setEnabled(false);
+        setChecking(true);
         status.setText(R.string.stealth_searching);
         int token = ++generation;
         String target = recipient;
@@ -211,9 +231,8 @@ public final class StealthPqDialog extends DialogFragment {
                     if (!active(token)) return;
                     worker = null;
                     status.setText(account.isStealthPqReady() ? R.string.stealth_retry : R.string.stealth_unavailable);
-                    password.setEnabled(true);
+                    setChecking(false);
                     amount.setEnabled(true);
-                    action.setEnabled(true);
                 });
             } finally {
                 Arrays.fill(chars, '\0');
@@ -225,8 +244,7 @@ public final class StealthPqDialog extends DialogFragment {
 
     private void prepared(StealthPqWallet result, Value value) {
         worker = null;
-        password.setEnabled(true);
-        action.setEnabled(true);
+        setChecking(false);
         review = result.review;
         if (review != null) {
             String fee = review.fee.toFriendlyString();

@@ -31,7 +31,7 @@
         style="@style/SmallHelpText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:typeface="monospace"
+        android:fontFamily="@font/jetbrains_mono"
         android:layout_below="@+id/address_label"
         android:layout_toRightOf="@id/icon"
         android:layout_toEndOf="@id/icon"

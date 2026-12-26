@@ -1,4 +1,5 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -26,15 +27,19 @@
             <RadioGroup
                 android:id="@+id/request_address_mode"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/panel_bg"
+                android:padding="4dp"
                 android:layout_marginBottom="12dp"
                 android:contentDescription="@string/pq_address_mode"
                 android:orientation="horizontal">
                 <RadioButton android:id="@+id/request_mode_pq"
-                    android:layout_width="0dp" android:layout_height="match_parent"
+                    style="@style/AddressMode"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:text="@string/pq_address" />
                 <RadioButton android:id="@+id/request_mode_legacy"
-                    android:layout_width="0dp" android:layout_height="match_parent"
+                    style="@style/AddressMode"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:text="@string/pq_legacy_address" />
             </RadioGroup>
 
@@ -53,6 +58,8 @@
                 
                 <LinearLayout
                     android:id="@+id/request_address_view"
+                    android:background="@drawable/panel_bg"
+                    android:padding="12dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
@@ -85,20 +92,20 @@
                             android:paddingTop="6dp"
                             android:paddingBottom="6dp"
                             android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:typeface="monospace"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/jetbrains_mono"
                             tools:text="nUdHXBSBYQPJREXZMBUdu8ARnWM2mz3XQp" />
 
                         <ImageView
                             android:id="@+id/request_address_copy"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_marginLeft="8dp"
                             android:background="@drawable/account_nav_overflow_bg"
                             android:contentDescription="@string/action_copy"
-                            android:padding="8dp"
+                            android:padding="12dp"
                             android:src="@drawable/abc_ic_menu_copy_mtrl_am_alpha"
-                            android:tint="@color/text_primary" />
+                            app:tint="@color/accent" />
                     </LinearLayout>
                 </LinearLayout>
             </RelativeLayout>
@@ -125,7 +132,7 @@
                     android:layout_height="wrap_content"
                     android:layout_below="@+id/request_public_key_label"
                     style="@style/NormalText"
-                    android:typeface="monospace"
+                    android:fontFamily="@font/jetbrains_mono"
                     android:textSize="@dimen/receive_address"
                     tools:text="a751ca7296d1b20ea1d33cb10967f2f8\n01cc9ef42fd3a28057a3b72bab98e496" />
 
@@ -168,15 +175,15 @@
 
             <Button
                 android:id="@+id/view_previous_addresses"
-                android:layout_width="220dp"
+                android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/intro_action_button_alt_bg"
-                android:elevation="6dp"
-                android:fontFamily="sans-serif-condensed"
+                android:elevation="0dp"
+                android:fontFamily="@font/space_grotesk"
                 android:text="@string/view_previous_addresses"
-                android:textAllCaps="true"
+                android:textAllCaps="false"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp" />
 

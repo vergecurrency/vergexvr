@@ -35,7 +35,7 @@
                     android:gravity="center_vertical">
                     <TextView
                         android:id="@+id/pay_to_label"
-                        style="@style/SecondaryText"
+                        style="@style/SectionTitleText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentLeft="true"
@@ -57,7 +57,11 @@
                             android:id="@+id/send_to_address"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            style="@style/NormalText"
+                            style="@style/WalletInput"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/pincode_slot_bg"
+                            android:padding="14dp"
+                            android:textSize="15sp"
                             android:imeOptions="actionNext|flagNoExtractUi"
                             android:completionThreshold="1"
                             android:hint="@string/send_coins_fragment_receiving_address_tip"
@@ -126,24 +130,26 @@
 
                     <Button
                         android:id="@+id/scan_qr_code"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="48dp"
                         android:background="@drawable/scan_button_bg"
                         android:contentDescription="@string/scan_qr_code"
-                        android:drawableLeft="@drawable/qr_code"
+                        android:drawableStart="@drawable/qr_code"
+                        android:drawableTint="@color/primary_900"
                         android:drawablePadding="8dp"
-                        android:fontFamily="sans-serif-condensed"
+                        android:fontFamily="@font/space_grotesk"
                         android:paddingLeft="14dp"
                         android:paddingRight="14dp"
-                        android:text="Scan Qr"
-                        android:textAllCaps="true"
+                        android:text="@string/scan_qr_code"
+                        android:textAllCaps="false"
                         android:textColor="@color/primary_900"
                         android:textSize="15sp" />
 
                     <ImageButton
                         android:id="@+id/erase_address"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_marginLeft="12dp"
                         android:background="@drawable/scan_button_bg"
                         android:contentDescription="@string/erase_address"
@@ -179,7 +185,7 @@
                 </LinearLayout>
 
                 <TextView
-                    style="@style/SecondaryText"
+                    style="@style/SectionTitleText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/activity_vertical_margin"
@@ -189,6 +195,7 @@
                     android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     android:baselineAligned="false">
 
                     <com.vergepay.wallet.ui.widget.AmountEditView
@@ -199,6 +206,7 @@
 
                     <com.vergepay.wallet.ui.widget.AmountEditView
                         android:id="@+id/send_local_amount"
+                        android:layout_marginStart="12dp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="0.5" />
@@ -227,11 +235,11 @@
                     android:layout_marginBottom="12dp"
                     android:background="@drawable/send_button_bg"
                     android:enabled="false"
-                    android:fontFamily="sans-serif-condensed"
-                    android:letterSpacing="0.1"
+                    android:fontFamily="@font/space_grotesk"
+                    android:letterSpacing="0"
                     android:text="@string/button_send"
-                    android:textAllCaps="true"
-                    android:textColor="@android:color/white"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primary_button_text"
                     android:textSize="19sp" />
 
                 <Button
@@ -248,7 +256,7 @@
 
                 <TextView
                     android:id="@+id/tx_message_label"
-                    style="@style/SecondaryText"
+                    style="@style/SectionTitleText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/half_standard_margin"

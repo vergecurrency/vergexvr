@@ -1,17 +1,16 @@
 package com.vergepay.wallet.ui;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.os.Message;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentPagerAdapter;
-import androidx.core.view.ViewCompat;
 import androidx.viewpager.widget.ViewPager;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.view.ActionMode;
-import android.view.DisplayCutout;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -20,7 +19,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Gravity;
 import android.view.ContextThemeWrapper;
-import android.view.WindowInsets;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,6 +27,7 @@ import com.vergepay.core.uri.CoinURI;
 import com.vergepay.core.uri.CoinURIParseException;
 import com.vergepay.core.wallet.WalletAccount;
 import com.vergepay.wallet.Constants;
+import com.vergepay.wallet.NetworkMode;
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.WalletApplication;
 import com.vergepay.wallet.util.Keyboard;
@@ -71,8 +70,6 @@ public class AccountFragment extends Fragment {
     private TextView swapNav;
     private TextView gamesNav;
     private ImageButton overflowNav;
-    private View accountNavContainer;
-    private View accountRoot;
     NavigationDrawerFragment mNavigationDrawerFragment;
     @Nullable private WalletAccount account;
     private Listener listener;
@@ -114,8 +111,28 @@ public class AccountFragment extends Fragment {
         swapNav = view.findViewById(R.id.nav_swap);
         gamesNav = view.findViewById(R.id.nav_games);
         overflowNav = view.findViewById(R.id.nav_overflow);
-        accountNavContainer = view.findViewById(R.id.account_nav_container);
-        accountRoot = view.findViewById(R.id.account_root);
+        TextView brand = view.findViewById(R.id.open_accounts);
+        Drawable symbol = requireContext().getDrawable(R.drawable.verge_symbol);
+        int size = getResources().getDimensionPixelSize(R.dimen.brand_symbol_size);
+        symbol.setBounds(0, 0, size, size);
+        brand.setCompoundDrawablesRelative(symbol, null, null, null);
+        brand.setCompoundDrawablePadding(size / 3);
+        brand.setOnClickListener(v -> {
+            androidx.drawerlayout.widget.DrawerLayout drawer = requireActivity().findViewById(R.id.drawer_layout);
+            drawer.openDrawer(androidx.core.view.GravityCompat.START);
+        });
+        TextView network = view.findViewById(R.id.wallet_network);
+        network.setText(NetworkMode.isTestnet() ? R.string.wallet_network_testnet : R.string.pref_network_mainnet);
+        if (NetworkMode.isTestnet()) network.setTextColor(requireContext().getColor(R.color.fg_warning));
+
+        ViewGroup tabs = view.findViewById(R.id.account_tabs);
+        View indicator = view.findViewById(R.id.tab_indicator);
+        tabs.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            ViewGroup.LayoutParams params = indicator.getLayoutParams();
+            params.width = tabs.getWidth() / NUM_OF_SCREENS;
+            indicator.setLayoutParams(params);
+            indicator.setX(tabs.getChildAt(currentScreen).getLeft());
+        });
 
         mNavigationDrawerFragment = (NavigationDrawerFragment)
                 getFragmentManager().findFragmentById(R.id.navigation_drawer);
@@ -169,65 +186,19 @@ public class AccountFragment extends Fragment {
                 }
             }
 
-            @Override public void onPageScrolled(int pos, float posOffset, int posOffsetPixels) { }
+            @Override public void onPageScrolled(int pos, float posOffset, int posOffsetPixels) {
+                View tab = tabs.getChildAt(pos);
+                View next = tabs.getChildAt(pos + 1);
+                float offset = next == null ? 0f : posOffset * (next.getLeft() - tab.getLeft());
+                indicator.setX(tab.getLeft() + offset);
+            }
             @Override public void onPageScrollStateChanged(int state) { }
         });
 
         viewPager.setAdapter(
                 new AppSectionsPagerAdapter(getActivity(), getChildFragmentManager(), account));
 
-        WindowInsetsHelper.applyPaddingInsets(view, false, false);
-        if (isPixelLikeDevice()) {
-            accountRoot.post(new Runnable() {
-                @Override
-                public void run() {
-                    applyPixelSafeTopMargin();
-                }
-            });
-        } else {
-            WindowInsetsHelper.applySystemTopInsetAsPadding(
-                    accountNavContainer,
-                    getResources().getDimensionPixelSize(R.dimen.navbar_non_pixel_top_adjust));
-        }
-
         return view;
-    }
-
-    private boolean isPixelLikeDevice() {
-        String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER.toLowerCase() : "";
-        String model = Build.MODEL != null ? Build.MODEL.toLowerCase() : "";
-        String fingerprint = Build.FINGERPRINT != null ? Build.FINGERPRINT.toLowerCase() : "";
-
-        return manufacturer.contains("google")
-                || model.contains("sdk_gphone")
-                || fingerprint.contains("generic");
-    }
-
-    private void applyPixelSafeTopMargin() {
-        if (accountRoot == null || accountNavContainer == null) return;
-        if (!(accountNavContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
-
-        int resolvedTopInset = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            WindowInsets rootInsets = accountRoot.getRootWindowInsets();
-            if (rootInsets != null) {
-                resolvedTopInset = rootInsets.getSystemWindowInsetTop();
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    DisplayCutout displayCutout = rootInsets.getDisplayCutout();
-                    if (displayCutout != null) {
-                        resolvedTopInset = Math.max(resolvedTopInset, displayCutout.getSafeInsetTop());
-                    }
-                }
-            }
-        }
-
-        ViewGroup.MarginLayoutParams layoutParams =
-                (ViewGroup.MarginLayoutParams) accountNavContainer.getLayoutParams();
-        layoutParams.topMargin = getResources().getDimensionPixelSize(R.dimen.account_nav_default_top_margin)
-                + resolvedTopInset;
-        accountNavContainer.setLayoutParams(layoutParams);
-        accountNavContainer.requestLayout();
     }
 
     @Override
@@ -424,11 +395,13 @@ public class AccountFragment extends Fragment {
     }
 
     private void setNavSelected(TextView view, boolean selected) {
+        view.setSelected(selected);
         view.setBackgroundResource(selected
                 ? R.drawable.account_nav_item_selected_bg
                 : R.drawable.account_nav_item_default_bg);
-        view.setTextColor(getResources().getColor(selected ? R.color.text_primary : R.color.text_secondary));
+        view.setTextColor(getResources().getColor(selected ? R.color.accent : R.color.text_secondary));
         ThemeManager.applyAccountNavStyle(view, selected);
+        view.setCompoundDrawableTintList(ColorStateList.valueOf(view.getCurrentTextColor()));
     }
 
     private void showOverflowMenu(View anchor) {
@@ -443,7 +416,8 @@ public class AccountFragment extends Fragment {
                 break;
             case BALANCE:
                 popup.getMenuInflater().inflate(R.menu.balance, popup.getMenu());
-                popup.getMenu().removeItem(R.id.action_scan_qr_code);
+                popup.getMenu().findItem(R.id.action_sign_verify_message)
+                        .setVisible(account != null && account.getCoinType().canSignVerifyMessages());
                 break;
             case SEND:
                 popup.getMenuInflater().inflate(R.menu.send, popup.getMenu());

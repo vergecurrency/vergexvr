@@ -39,9 +39,9 @@
             android:layout_height="46dp"
             android:layout_marginLeft="8dp"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-condensed"
+            android:fontFamily="@font/space_grotesk"
             android:gravity="center_vertical"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="20sp" />
     </LinearLayout>
@@ -72,9 +72,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="8dp"
-                android:fontFamily="sans-serif-condensed"
+                android:fontFamily="@font/space_grotesk"
                 android:text="@string/connections_status_server_label"
-                android:textAllCaps="true"
+                android:textAllCaps="false"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -100,7 +100,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="8dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/space_grotesk"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>

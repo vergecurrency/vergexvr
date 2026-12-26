@@ -7,15 +7,15 @@
     <dimen name="quarter_standard_margin">4dp</dimen>
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
-    <dimen name="account_nav_default_top_margin">4dp</dimen>
+    <dimen name="brand_symbol_size">26dp</dimen>
 
     <!-- Per the design guidelines, navigation drawers should be between 240dp and 320dp:
          https://developer.android.com/design/patterns/navigation-drawer.html -->
-    <dimen name="navigation_drawer_width">240dp</dimen>
+    <dimen name="navigation_drawer_width">284dp</dimen>
 
     <!-- Generic sizes taken from
          http://www.google.com/design/spec/style/typography.html#typography-standard-styles -->
-    <dimen name="caption">12sp</dimen>
+    <dimen name="caption">13sp</dimen>
 
     <!-- Default elevation -->
     <dimen name="active_elevation">8dp</dimen>
@@ -55,7 +55,7 @@
     <dimen name="overview_amount_margin_top">20dp</dimen>
 
     <!-- Receive fragment -->
-    <dimen name="receive_address">21sp</dimen>
+    <dimen name="receive_address">17sp</dimen>
 
     <!-- Qr codes -->
     <dimen name="qr_code_size">192dp</dimen>
@@ -67,19 +67,19 @@
     <dimen name="tx_message_counter_padding">28dp</dimen>
 
     <!-- Balance fragment -->
-    <dimen name="history_empty">20sp</dimen>
+    <dimen name="history_empty">16sp</dimen>
 
     <!-- generic rows -->
     <dimen name="row_font_icon_margin">8dp</dimen>
     <dimen name="row_font_icon_size">20sp</dimen>
     <dimen name="row_font_icon_bg_size">40dp</dimen>
     <dimen name="row_text_size_header_text">14sp</dimen>
-    <dimen name="row_text_size_amount">22sp</dimen>
-    <dimen name="row_text_size_label">16sp</dimen>
-    <dimen name="row_text_size_date">14sp</dimen>
+    <dimen name="row_text_size_amount">17sp</dimen>
+    <dimen name="row_text_size_label">14sp</dimen>
+    <dimen name="row_text_size_date">12sp</dimen>
     <dimen name="row_padding_vertical">12dp</dimen>
     <dimen name="row_padding_horizontal">@dimen/activity_horizontal_margin</dimen>
-    <dimen name="retro_card_margin_horizontal">12dp</dimen>
+    <dimen name="retro_card_margin_horizontal">16dp</dimen>
     <dimen name="retro_card_margin_vertical">8dp</dimen>
     <dimen name="navbar_cutout_extra_top_pixel">10dp</dimen>
     <dimen name="navbar_non_pixel_top_adjust">-4dp</dimen>

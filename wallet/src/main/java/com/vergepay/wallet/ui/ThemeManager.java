@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.preference.PreferenceManager;
 import android.text.Spannable;
@@ -22,6 +21,7 @@ import com.vergepay.wallet.R;
 public final class ThemeManager {
     public static final String PREFS_KEY_VISUAL_THEME = "visual_theme";
     public static final String THEME_DEFAULT = "default";
+    public static final String THEME_RETROWAVE = "retrowave";
     public static final String THEME_ARCADE = "arcade";
     public static final String THEME_TERMINAL = "terminal";
     public static final String THEME_MIDNIGHT_OLED = "midnight_oled";
@@ -45,7 +45,9 @@ public final class ThemeManager {
     /** Five stops shared by the animated wallet and server status labels. */
     public static int[] getStatusGradientColors(Context context) {
         String theme = getTheme(context);
-        if (THEME_ARCADE.equals(theme)) {
+        if (THEME_RETROWAVE.equals(theme)) {
+            return new int[] {0xFF20DFC8, 0xFFB9ADD8, 0xFFFF89DE, 0xFFB9ADD8, 0xFF20DFC8};
+        } else if (THEME_ARCADE.equals(theme)) {
             return new int[] {0xFF00E5FF, 0xFFDFFF00, 0xFFFF2D95, 0xFFFFB700, 0xFF00E5FF};
         } else if (THEME_TERMINAL.equals(theme)) {
             return new int[] {0xFF46B45C, 0xFF33FF66, 0xFF46B45C, 0xFF33FF66, 0xFF46B45C};
@@ -88,7 +90,8 @@ public final class ThemeManager {
         if (!THEME_ARCADE.equals(theme)) {
             if (hasBackground(view, R.drawable.wallet_screen_bg)) {
                 view.setBackgroundResource(screenBackground(theme));
-            } else if (hasBackground(view, R.drawable.list_card_bg)
+            } else if (hasBackground(view, R.drawable.panel_bg)
+                    || hasBackground(view, R.drawable.list_card_bg)
                     || hasBackground(view, R.drawable.account_nav_bar_bg)
                     || hasBackground(view, R.drawable.account_nav_overflow_bg)) {
                 view.setBackgroundResource(panelBackground(theme));
@@ -101,36 +104,43 @@ public final class ThemeManager {
 
         if (view instanceof TextView) {
             TextView textView = (TextView) view;
-            Typeface family = THEME_MIDNIGHT_OLED.equals(theme) ? Typeface.DEFAULT : Typeface.MONOSPACE;
-            textView.setTypeface(family, textView.getTypeface() != null
-                    ? textView.getTypeface().getStyle() : Typeface.NORMAL);
-
             int color = textView.getCurrentTextColor();
-            if (THEME_TERMINAL.equals(theme)) {
+            Context context = view.getContext();
+            // Preserve the foreground selectors on filled controls and the hero image.
+            if (textView instanceof android.widget.RadioButton
+                    || color == ContextCompat.getColor(context, R.color.primary_900)
+                    || view.getId() == R.id.account_balance
+                    || view.getId() == R.id.account_exchanged_balance
+                    || view.getId() == R.id.status_pill_label) return;
+
+            boolean secondary = color == ContextCompat.getColor(context, R.color.text_secondary)
+                    || color == ContextCompat.getColor(context, R.color.text_muted);
+            if (THEME_RETROWAVE.equals(theme)) {
+                if (secondary) textView.setTextColor(0xFFB9ADD8);
+                else if (color == ContextCompat.getColor(context, R.color.accent)) textView.setTextColor(0xFF20DFC8);
+            } else if (THEME_TERMINAL.equals(theme)) {
                 stripInlineColors(textView);
-                boolean secondary = color == Color.rgb(185, 173, 216)
-                        || color == Color.rgb(137, 125, 167);
                 textView.setTextColor(secondary ? Color.rgb(70, 180, 92) : Color.rgb(51, 255, 102));
             } else if (THEME_GAME_BOY.equals(theme)) {
                 stripInlineColors(textView);
-                boolean secondary = color == Color.rgb(185, 173, 216)
-                        || color == Color.rgb(137, 125, 167);
-                textView.setTextColor(secondary ? Color.rgb(48, 98, 48) : Color.rgb(15, 56, 15));
+                if (textView instanceof android.widget.Button || textView instanceof android.widget.EditText) {
+                    textView.setTextColor(0xFF9BBC0F);
+                } else {
+                    textView.setTextColor(secondary ? Color.rgb(48, 98, 48) : Color.rgb(15, 56, 15));
+                }
             } else if (THEME_MIDNIGHT_OLED.equals(theme)) {
                 stripInlineColors(textView);
-                boolean secondary = color == Color.rgb(185, 173, 216)
-                        || color == Color.rgb(137, 125, 167);
                 textView.setTextColor(secondary ? Color.rgb(142, 142, 147) : Color.WHITE);
             } else if (THEME_ARCADE.equals(theme)) {
-                if (color == Color.rgb(246, 243, 255)) {
+                if (color == ContextCompat.getColor(context, R.color.text_primary)) {
                     textView.setTextColor(Color.rgb(223, 255, 0));
-                } else if (color == Color.rgb(185, 173, 216)) {
+                } else if (color == ContextCompat.getColor(context, R.color.text_secondary)) {
                     textView.setTextColor(Color.rgb(255, 183, 0));
-                } else if (color == Color.rgb(137, 125, 167)) {
+                } else if (color == ContextCompat.getColor(context, R.color.text_muted)) {
                     textView.setTextColor(Color.rgb(105, 240, 174));
-                } else if (color == Color.rgb(32, 223, 200)) {
+                } else if (color == ContextCompat.getColor(context, R.color.accent)) {
                     textView.setTextColor(Color.rgb(0, 229, 255));
-                } else if (color == Color.rgb(122, 61, 240)) {
+                } else if (color == ContextCompat.getColor(context, R.color.send_normal)) {
                     textView.setTextColor(Color.rgb(255, 45, 149));
                 }
             }
@@ -149,7 +159,9 @@ public final class ThemeManager {
         if (THEME_DEFAULT.equals(theme) || THEME_ARCADE.equals(theme)) return;
 
         view.setBackgroundResource(selected ? selectedBackground(theme) : panelBackground(theme));
-        if (THEME_GAME_BOY.equals(theme)) {
+        if (THEME_RETROWAVE.equals(theme)) {
+            view.setTextColor(selected ? 0xFF20DFC8 : 0xFFB9ADD8);
+        } else if (THEME_GAME_BOY.equals(theme)) {
             view.setTextColor(Color.rgb(15, 56, 15));
         } else if (THEME_TERMINAL.equals(theme)) {
             view.setTextColor(Color.rgb(51, 255, 102));
@@ -169,6 +181,7 @@ public final class ThemeManager {
     }
 
     private static int screenBackground(String theme) {
+        if (THEME_RETROWAVE.equals(theme)) return R.drawable.retrowave_screen_bg;
         if (THEME_TERMINAL.equals(theme)) return R.drawable.terminal_screen_bg;
         if (THEME_MIDNIGHT_OLED.equals(theme)) return R.drawable.midnight_oled_screen_bg;
         if (THEME_GAME_BOY.equals(theme)) return R.drawable.game_boy_screen_bg;
@@ -176,6 +189,7 @@ public final class ThemeManager {
     }
 
     private static int panelBackground(String theme) {
+        if (THEME_RETROWAVE.equals(theme)) return R.drawable.retrowave_panel_bg;
         if (THEME_TERMINAL.equals(theme)) return R.drawable.terminal_panel_bg;
         if (THEME_MIDNIGHT_OLED.equals(theme)) return R.drawable.midnight_oled_panel_bg;
         if (THEME_GAME_BOY.equals(theme)) return R.drawable.game_boy_panel_bg;
@@ -183,6 +197,7 @@ public final class ThemeManager {
     }
 
     private static int selectedBackground(String theme) {
+        if (THEME_RETROWAVE.equals(theme)) return R.drawable.retrowave_selected_bg;
         if (THEME_TERMINAL.equals(theme)) return R.drawable.terminal_selected_bg;
         if (THEME_MIDNIGHT_OLED.equals(theme)) return R.drawable.midnight_oled_selected_bg;
         if (THEME_GAME_BOY.equals(theme)) return R.drawable.game_boy_selected_bg;

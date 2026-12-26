@@ -18,9 +18,9 @@ package com.vergepay.wallet.ui;
  */
 
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -139,11 +139,11 @@ public class AddressesListAdapter extends BaseAdapter {
 
         if (label != null) {
             addressLabel.setText(label);
-            addressLabel.setTypeface(Typeface.DEFAULT);
+            addressLabel.setTypeface(ResourcesCompat.getFont(addressLabel.getContext(), R.font.space_grotesk));
             addressRaw.setText(GenericUtils.addressSplitToGroups(address));
         } else {
             addressLabel.setText(GenericUtils.addressSplitToGroups(address));
-            addressLabel.setTypeface(Typeface.MONOSPACE);
+            addressLabel.setTypeface(ResourcesCompat.getFont(addressLabel.getContext(), R.font.jetbrains_mono));
             addressRaw.setVisibility(View.GONE);
         }
 

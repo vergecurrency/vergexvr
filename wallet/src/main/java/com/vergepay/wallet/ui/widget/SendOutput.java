@@ -1,8 +1,8 @@
 package com.vergepay.wallet.ui.widget;
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -99,7 +99,7 @@ public class SendOutput extends LinearLayout {
     private void updateView() {
         if (label != null) {
             addressLabelView.setText(label);
-            addressLabelView.setTypeface(Typeface.DEFAULT);
+            addressLabelView.setTypeface(ResourcesCompat.getFont(addressLabelView.getContext(), R.font.space_grotesk));
             addressLabelView.setVisibility(View.VISIBLE);
             if (address != null) {
                 addressView.setText(GenericUtils.addressSplitToGroups(address));
@@ -109,7 +109,7 @@ public class SendOutput extends LinearLayout {
             }
         } else if (address != null) {
             addressLabelView.setText(GenericUtils.addressSplitToGroups(address));
-            addressLabelView.setTypeface(Typeface.MONOSPACE);
+            addressLabelView.setTypeface(ResourcesCompat.getFont(addressLabelView.getContext(), R.font.jetbrains_mono));
             addressLabelView.setVisibility(View.VISIBLE);
             addressView.setVisibility(View.GONE);
         } else {

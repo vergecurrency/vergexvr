@@ -25,9 +25,9 @@
         android:layout_marginEnd="@dimen/activity_horizontal_margin"
         android:background="@drawable/send_button_bg"
         android:elevation="8dp"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="@font/space_grotesk"
         android:text="@string/button_finish"
-        android:textAllCaps="true"
-        android:textColor="@color/text_primary"
+        android:textAllCaps="false"
+        android:textColor="@color/primary_button_text"
         android:textSize="18sp" />
 </LinearLayout>

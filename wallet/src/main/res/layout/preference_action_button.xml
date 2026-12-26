@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:clickable="false"
         android:focusable="false"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="@font/space_grotesk"
         android:gravity="center"
         android:textAllCaps="false" />
 

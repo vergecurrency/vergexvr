@@ -42,7 +42,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textIsSelectable="true"
-                        android:typeface="monospace"
+                        android:fontFamily="@font/jetbrains_mono"
                         android:layout_marginBottom="@dimen/quarter_standard_margin"
                         tools:text="xpub69NRFqFc4BnWv27US3sLhtiq2F2kbABKWPPynQLBBto9SN7mN3PLZboT74Lnk58Qudmi2hJbiPGVazPMNCsVxvzjJ2onFR23mANKHWy4WgN" />
 

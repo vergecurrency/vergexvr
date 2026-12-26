@@ -12,19 +12,18 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.LinearLayout;
+import androidx.activity.OnBackPressedCallback;
+import androidx.lifecycle.ViewModelProvider;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.MultiAutoCompleteTextView;
 import android.widget.TextView;
 
 import com.vergepay.core.CoreUtils;
 import com.vergepay.wallet.Constants;
 import com.vergepay.wallet.R;
-import com.vergepay.wallet.util.Fonts;
 import com.vergepay.wallet.util.Keyboard;
 
 import org.bitcoinj.crypto.MnemonicCode;
@@ -44,10 +43,18 @@ public class RestoreFragment extends Fragment {
     private static final Logger log = LoggerFactory.getLogger(RestoreFragment.class);
     private static final int REQUEST_CODE_SCAN = 0;
 
-    private MultiAutoCompleteTextView mnemonicTextView;
+    private RecoveryWords draft;
+    private RecoveryWords.Grid grid;
+    private final OnBackPressedCallback chooseLength = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() {
+            Keyboard.hideKeyboard(requireActivity());
+            draft.reset(0);
+            renderEntry(requireView());
+        }
+    };
     @Nullable private String seed;
     private boolean isNewSeed;
-    private TextView errorMnemonicΜessage;
+    private TextView mnemonicError;
     private WelcomeFragment.Listener listener;
     private boolean isSeedProtected = false;
     private EditText bip39Passphrase;
@@ -84,31 +91,14 @@ public class RestoreFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_restore, container, false);
 
-        Fonts.setTypeface(view.findViewById(R.id.coins_icon), Fonts.Font.COINOMI_FONT_ICONS);
-
-        ImageButton scanQrButton = view.findViewById(R.id.scan_qr_code);
-        scanQrButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                handleScan();
-            }
-        });
-
-        // Setup auto complete the mnemonic words
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this.getActivity(),
-                R.layout.item_simple, MnemonicCode.INSTANCE.getWordList());
-        mnemonicTextView = view.findViewById(R.id.seed);
-        mnemonicTextView.setAdapter(adapter);
-        mnemonicTextView.setTokenizer(new SpaceTokenizer() {
-            @Override
-            public void onToken() {
-                clearError(errorMnemonicΜessage);
-            }
-        });
-
-        // Restore message
-        errorMnemonicΜessage = view.findViewById(R.id.restore_message);
-        errorMnemonicΜessage.setVisibility(View.GONE);
+        draft = new ViewModelProvider(this).get(RecoveryWords.class);
+        if (isNewSeed && draft.count == 0) draft.reset(CoreUtils.parseMnemonic(seed).size());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), chooseLength);
+        view.findViewById(R.id.scan_qr_code).setOnClickListener(v -> handleScan());
+        bindLength(view, R.id.restore_length_12, 12);
+        bindLength(view, R.id.restore_length_18, 18);
+        bindLength(view, R.id.restore_length_24, 24);
+        mnemonicError = view.findViewById(R.id.restore_message);
 
         bip39Passphrase = view.findViewById(R.id.bip39_passphrase);
         final View bip39PassphraseTitle = view.findViewById(R.id.bip39_passphrase_title);
@@ -154,7 +144,45 @@ public class RestoreFragment extends Fragment {
         view.findViewById(R.id.button_next).setOnClickListener(getOnNextListener());
         view.findViewById(R.id.button_back).setOnClickListener(getOnBackListener());
 
+        renderEntry(view);
         return view;
+    }
+
+    private void bindLength(View view, int id, int count) {
+        Button button = view.findViewById(id);
+        button.setText(getString(R.string.restore_length, count));
+        button.setOnClickListener(v -> {
+            draft.reset(count);
+            renderEntry(view);
+            grid.startInput();
+        });
+    }
+
+    private void renderEntry(View root) {
+        boolean entering = draft.count > 0;
+        chooseLength.setEnabled(entering && !isNewSeed);
+        root.findViewById(R.id.restore_content).requestFocus();
+        root.findViewById(R.id.coins_icon).setVisibility(entering ? View.GONE : View.VISIBLE);
+        root.findViewById(R.id.restore_lengths).setVisibility(entering ? View.GONE : View.VISIBLE);
+        root.findViewById(R.id.restore_entry).setVisibility(entering ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.button_next).setVisibility(entering ? View.VISIBLE : View.GONE);
+        ((TextView) root.findViewById(R.id.restore_title)).setText(
+                entering ? R.string.seed_title : R.string.restore_wallet);
+        clearError(mnemonicError);
+        LinearLayout container = root.findViewById(R.id.seed);
+        container.removeAllViews();
+        grid = entering ? new RecoveryWords.Grid(draft, container,
+                root.findViewById(R.id.restore_progress), mnemonicError) : null;
+        if (!entering) ((CheckBox) root.findViewById(R.id.use_bip39)).setChecked(false);
+        root.scrollTo(0, 0);
+    }
+
+    @Override public void onDestroyView() {
+        grid = null;
+        mnemonicError = null;
+        bip39Passphrase = null;
+        skipButton = null;
+        super.onDestroyView();
     }
 
     @Override
@@ -188,7 +216,8 @@ public class RestoreFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 log.info("Skipping seed verification.");
-                mnemonicTextView.setText("");
+                draft.reset(draft.count);
+                renderEntry(requireView());
                 SkipDialogFragment skipDialog = SkipDialogFragment.newInstance(seed);
                 skipDialog.show(getFragmentManager(), null);
             }
@@ -199,7 +228,9 @@ public class RestoreFragment extends Fragment {
         return new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (getFragmentManager() != null && getFragmentManager().getBackStackEntryCount() > 0) {
+                if (chooseLength.isEnabled()) {
+                    chooseLength.handleOnBackPressed();
+                } else if (getFragmentManager() != null && getFragmentManager().getBackStackEntryCount() > 0) {
                     getFragmentManager().popBackStack();
                 } else if (getActivity() != null) {
                     getActivity().onBackPressed();
@@ -218,34 +249,31 @@ public class RestoreFragment extends Fragment {
             if (!isNewSeed && isSeedProtected) {
                 args.putString(Constants.ARG_SEED_PASSWORD, bip39Passphrase.getText().toString());
             }
-            args.putString(Constants.ARG_SEED, mnemonicTextView.getText().toString().trim());
+            args.putString(Constants.ARG_SEED, draft.phrase());
             if (listener != null) listener.onSeedVerified(args);
         }
     }
 
     private boolean verifyMnemonic() {
-        log.info("Verifying seed");
-        String seedText = mnemonicTextView.getText().toString().trim();
+        if (grid == null || !grid.checkWords()) return false;
+        String seedText = draft.phrase();
         ArrayList<String> seedWords = CoreUtils.parseMnemonic(seedText);
         boolean isSeedValid = false;
         try {
             MnemonicCode.INSTANCE.check(seedWords);
-            clearError(errorMnemonicΜessage);
+            clearError(mnemonicError);
             isSeedValid = true;
         } catch (MnemonicException.MnemonicChecksumException e) {
-            log.info("Checksum error in seed: {}", e.getMessage());
-            setError(errorMnemonicΜessage, R.string.restore_error_checksum);
+            setError(mnemonicError, R.string.restore_error_checksum);
         } catch (MnemonicException.MnemonicWordException e) {
-            log.info("Unknown words in seed: {}", e.getMessage());
-            setError(errorMnemonicΜessage, R.string.restore_error_words);
+            setError(mnemonicError, R.string.restore_error_words);
         } catch (MnemonicException e) {
-            log.info("Error verifying seed: {}", e.getMessage());
-            setError(errorMnemonicΜessage, R.string.restore_error, e.getMessage());
+            setError(mnemonicError, R.string.restore_error, e.getMessage());
         }
 
         if (isSeedValid && seed != null && !seedText.equals(seed.trim())) {
             log.info("Typed seed does not match the generated one.");
-            setError(errorMnemonicΜessage, R.string.restore_error_mismatch);
+            setError(mnemonicError, R.string.restore_error_mismatch);
             isSeedValid = false;
         }
         return isSeedValid;
@@ -331,43 +359,16 @@ public class RestoreFragment extends Fragment {
     public void onActivityResult(final int requestCode, final int resultCode, final Intent intent) {
         if (requestCode == REQUEST_CODE_SCAN) {
             if (resultCode == Activity.RESULT_OK) {
-                mnemonicTextView.setText(intent.getStringExtra(ScanActivity.INTENT_EXTRA_RESULT));
+                String scanned = intent == null ? null : intent.getStringExtra(ScanActivity.INTENT_EXTRA_RESULT);
+                String[] words = RecoveryWords.split(scanned == null ? "" : scanned);
+                if (!RecoveryWords.supported(words.length) || (isNewSeed && words.length != draft.count)) {
+                    setError(mnemonicError, R.string.restore_length_error);
+                    return;
+                }
+                draft.replace(words);
+                renderEntry(requireView());
                 verifyMnemonic();
             }
         }
-    }
-
-    private abstract static class SpaceTokenizer implements MultiAutoCompleteTextView.Tokenizer {
-        public int findTokenStart(CharSequence text, int cursor) {
-            int i = cursor;
-
-            while (i > 0 && text.charAt(i - 1) != ' ') {
-                i--;
-            }
-
-            return i;
-        }
-
-        public int findTokenEnd(CharSequence text, int cursor) {
-            int i = cursor;
-            int len = text.length();
-
-            while (i < len) {
-                if (text.charAt(i) == ' ') {
-                    return i;
-                } else {
-                    i++;
-                }
-            }
-
-            return len;
-        }
-
-        public CharSequence terminateToken(CharSequence text) {
-            onToken();
-            return text + " ";
-        }
-
-        abstract public void onToken();
     }
 }
