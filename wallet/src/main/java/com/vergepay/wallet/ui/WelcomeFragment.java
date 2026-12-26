@@ -1,6 +1,7 @@
 package com.vergepay.wallet.ui;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
@@ -9,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import com.vergepay.wallet.R;
+import com.vergepay.wallet.WalletApplication;
 import com.vergepay.wallet.ui.widget.IntroSmokeView;
 
 import org.slf4j.Logger;
@@ -41,6 +43,11 @@ public class WelcomeFragment extends Fragment {
 
         view.findViewById(R.id.create_wallet).setOnClickListener(getOnCreateListener());
         view.findViewById(R.id.restore_wallet).setOnClickListener(getOnRestoreListener());
+        View settings = view.findViewById(R.id.welcome_settings);
+        if (((WalletApplication) requireActivity().getApplication()).getWallet() == null) {
+            settings.setVisibility(View.VISIBLE);
+            settings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+        }
 
         return view;
     }

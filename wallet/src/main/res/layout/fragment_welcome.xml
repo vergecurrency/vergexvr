@@ -75,6 +75,18 @@
                 android:textAllCaps="false"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/welcome_settings"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/space_grotesk"
+                android:text="@string/action_settings"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

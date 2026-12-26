@@ -15,13 +15,11 @@
 
     <PreferenceCategory android:layout="@layout/settings_heading"
         android:title="@string/pref_title_network_category">
-        <ListPreference app:iconSpaceReserved="false"
+        <SwitchPreferenceCompat app:iconSpaceReserved="false"
             android:key="verge_network"
             android:title="@string/pref_title_network"
             android:summary="@string/pref_summary_network"
-            android:defaultValue="@string/default_network"
-            android:entries="@array/verge_network_entries"
-            android:entryValues="@array/verge_network_values" />
+            android:persistent="false" />
 
         <Preference app:iconSpaceReserved="false" android:title="@string/title_activity_transaction_fees" >
             <intent android:targetPackage="@string/app_package"

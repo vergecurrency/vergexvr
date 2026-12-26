@@ -133,8 +133,12 @@ and simulated capability readiness, not a real ElectrumX connection or broadcast
 The optional `-e pqScreenshots true` writes public receive-screen captures under
 the target app's external `files/pq-ui-tests` directory.
 
-The normal app remains mainnet-only. Native PQ receiving and spending require
-both mainnet preparation height and a matching server capability response.
+All builds default to mainnet. **Settings → Use testnet** switches networks and
+restarts the app. Each network keeps its own wallet. Settings is also available
+before wallet creation or recovery.
+
+Native PQ receiving and spending require both the network preparation height
+and a matching server capability response.
 A JVM test or successful APK build alone does not establish compatibility with
 a live server. Verify Java-created payments against Core on an isolated test
 chain before deployment. Single-key PQ spending is implemented; paying a PQ

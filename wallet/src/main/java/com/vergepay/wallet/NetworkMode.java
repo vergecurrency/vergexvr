@@ -18,8 +18,7 @@ public final class NetworkMode {
 
     public static void initialize(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        String defaultNetwork = BuildConfig.TESTNET ? TESTNET : MAINNET;
-        testnet = TESTNET.equals(prefs.getString(PREFS_KEY_NETWORK, defaultNetwork));
+        testnet = TESTNET.equals(prefs.getString(PREFS_KEY_NETWORK, MAINNET));
         initialized = true;
     }
 

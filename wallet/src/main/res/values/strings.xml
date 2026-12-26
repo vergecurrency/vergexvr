@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name" translatable="false">Verge</string>
     <string name="app_package" translatable="false">com.vergepay.wallet</string>
-    <string name="default_network" translatable="false">mainnet</string>
     <string name="almost_equal_to" translatable="false">≈</string>
     <string name="action_scan_qr_code">Scan</string>
     <string name="action_share">Share</string>
@@ -152,10 +151,10 @@
     <string name="title_activity_connections">Connections</string>
     <string name="pref_summary_connections">Choose which Verge server the wallet uses and reconnect immediately.</string>
     <string name="pref_title_network_category">Network</string>
-    <string name="pref_title_network">Verge network</string>
-    <string name="pref_summary_network">Mainnet and testnet use separate wallet files, accounts, server lists, and connection settings.</string>
     <string name="pref_network_mainnet">Mainnet</string>
-    <string name="pref_network_testnet">Testnet (VergePQ)</string>
+    <string name="pref_title_network">Use testnet</string>
+    <string name="pref_summary_network">Turn off to use mainnet. Switching networks restarts the app. Each network keeps its own wallet and connections.</string>
+    <string name="network_change_failed">Could not save the network setting. Try again.</string>
     <string name="pref_connection_option_testnet_local">testnet.electrum-verge.cloud:51001</string>
     <string name="connections_status_server_label">Server</string>
     <string name="connections_status_endpoint_state">%1$s - %2$s</string>

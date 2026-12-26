@@ -4,11 +4,13 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Process;
 import android.preference.PreferenceManager;
+import android.widget.Toast;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.NetworkMode;
@@ -22,6 +24,29 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.preferences);
 
+        // Keep the existing string preference so previous explicit selections survive upgrades.
+        SwitchPreferenceCompat networkPreference = findPreference(NetworkMode.PREFS_KEY_NETWORK);
+        networkPreference.setChecked(NetworkMode.isTestnet());
+        networkPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+            String network = Boolean.TRUE.equals(newValue) ? NetworkMode.TESTNET : NetworkMode.MAINNET;
+            if (PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                    .putString(NetworkMode.PREFS_KEY_NETWORK, network).commit()) {
+                restartForNetworkChange();
+            } else {
+                Toast.makeText(requireContext(), R.string.network_change_failed, Toast.LENGTH_LONG).show();
+            }
+            return false;
+        });
+
+        WalletApplication application = (WalletApplication) requireActivity().getApplication();
+        if (application.getWallet() == null) {
+            // Allow switching back to an existing wallet before creating or restoring another.
+            networkPreference.getParent().removePreference(networkPreference);
+            getPreferenceScreen().removeAll();
+            getPreferenceScreen().addPreference(networkPreference);
+            return;
+        }
+
         Preference connectionsPreference = findPreference("connections");
         if (connectionsPreference != null) {
             connectionsPreference.setSummary(R.string.pref_summary_connections);
@@ -33,19 +58,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             themePreference.setOnPreferenceChangeListener((preference, newValue) -> {
                 requireActivity().getWindow().getDecorView().post(requireActivity()::recreate);
                 return true;
-            });
-        }
-
-        ListPreference networkPreference = findPreference(NetworkMode.PREFS_KEY_NETWORK);
-        if (networkPreference != null) {
-            networkPreference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
-            networkPreference.setOnPreferenceChangeListener((preference, newValue) -> {
-                String network = String.valueOf(newValue);
-                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                        .putString(NetworkMode.PREFS_KEY_NETWORK, network)
-                        .commit();
-                restartForNetworkChange();
-                return false;
             });
         }
 
