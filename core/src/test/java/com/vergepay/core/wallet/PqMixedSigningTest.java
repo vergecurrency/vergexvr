@@ -1,6 +1,8 @@
 package com.vergepay.core.wallet;
 
 import com.vergepay.core.coins.VergeMain;
+import com.vergepay.core.coins.VergeTest;
+import com.vergepay.core.pq.PqNetwork;
 import com.vergepay.core.pq.PqTransaction;
 import com.vergepay.core.pq.VergeTransaction;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
@@ -38,6 +40,34 @@ public class PqMixedSigningTest {
         pocket.addUnspentOutput(new OutPointOutput(new TrimmedOutput(VergeMain.get(), value,
                 new Sha256Hash(new byte[32]), 0, pocket.getLegacyReceiveAddress().getOutputScript().getProgram()), false));
         return pocket;
+    }
+
+    @Test public void pqRequiresAnObservedActivationBlockEvenWithACompatibleServer() throws Exception {
+        LocalPocket pocket = fundedLegacyPocket(1_000_000);
+        for (int height : new int[]{-1, PqNetwork.MAIN.preparationHeight - 1,
+                PqNetwork.MAIN.preparationHeight, PqNetwork.MAIN.activationHeight,
+                PqNetwork.MAIN.preparationHeight - 1}) {
+            pocket.setLastBlockSeenHeight(height);
+            assertEquals(height >= PqNetwork.MAIN.preparationHeight, pocket.isPqAvailable());
+            assertFalse(pocket.isStealthPqActivated());
+        }
+    }
+
+    @Test public void testnetRequiresItsOwnPqAndStealthHeightsAndServerSupport() throws Exception {
+        Wallet wallet = new Wallet(String.join(" ", java.util.Collections.nCopies(17, "abandon")) + " agent");
+        WalletPocketHD pocket = new WalletPocketHD(new DeterministicHierarchy(wallet.getMasterKey()).get(
+                VergeTest.get().getBip44Path(0), false, true), VergeTest.get(), null, null);
+        wallet.addAccount(pocket);
+        pocket.setLastBlockSeenHeight(0);
+        assertFalse(pocket.isPqActivated());
+        pocket.setLastBlockSeenHeight(PqNetwork.TEST.preparationHeight);
+        assertTrue(pocket.isPqActivated());
+        assertFalse(pocket.isPqAvailable());
+        pocket.setLastBlockSeenHeight(PqNetwork.TEST.activationHeight - 1);
+        assertFalse(pocket.isStealthPqActivated());
+        pocket.setLastBlockSeenHeight(PqNetwork.TEST.activationHeight);
+        assertTrue(pocket.isStealthPqActivated());
+        assertFalse(pocket.isStealthPqReady());
     }
 
     private BitAddress policyDestination() {

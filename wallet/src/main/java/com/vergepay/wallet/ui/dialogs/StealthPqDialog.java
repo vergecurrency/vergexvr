@@ -85,10 +85,12 @@ public final class StealthPqDialog extends DialogFragment {
         app = (WalletApplication) requireActivity().getApplication();
         String id = requireArguments().getString(Constants.ARG_ACCOUNT_ID);
         WalletAccount candidate = id == null ? null : app.getAccount(id);
-        if (candidate instanceof WalletPocketHD && PqNetwork.TEST.coinId.equals(candidate.getCoinType().getId())) {
-            account = (WalletPocketHD) candidate;
+        if (!(candidate instanceof WalletPocketHD) || !((WalletPocketHD) candidate).isStealthPqActivated()) {
+            return new DialogBuilder(requireContext()).setMessage(R.string.address_error)
+                    .setNegativeButton(android.R.string.cancel, null).create();
         }
-        boolean valid = account != null;
+        account = (WalletPocketHD) candidate;
+        boolean valid = true;
         if (sending()) {
             try (StealthPqRecipient ignored = StealthPqRecipient.decode(PqNetwork.TEST, recipient)) {
                 // Always validate before displaying a scanned code.

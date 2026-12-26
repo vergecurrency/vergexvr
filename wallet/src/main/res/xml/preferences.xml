@@ -65,6 +65,7 @@
 
         <CheckBoxPreference app:iconSpaceReserved="false"
             android:key="keep_pq_address_static"
+            app:isPreferenceVisible="false"
             android:title="@string/pref_title_keep_pq_address_static"
             android:summary="@string/pref_summary_keep_pq_address_static"
             android:defaultValue="true"/>

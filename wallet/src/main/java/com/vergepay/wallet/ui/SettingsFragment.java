@@ -12,14 +12,29 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
+import com.vergepay.core.wallet.WalletAccount;
+import com.vergepay.core.wallet.WalletPocketHD;
+import com.vergepay.wallet.Configuration;
+import com.vergepay.wallet.Constants;
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.NetworkMode;
 import com.vergepay.wallet.WalletApplication;
+import com.vergepay.wallet.util.ThrottlingWalletChangeListener;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @author John L. Jegutanis
  */
 public class SettingsFragment extends PreferenceFragmentCompat {
+    private List<WalletAccount> accounts = Collections.emptyList();
+    private final ThrottlingWalletChangeListener walletListener = new ThrottlingWalletChangeListener() {
+        @Override public void onThrottledWalletChanged() {
+            updatePqPreference();
+        }
+    };
+
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.preferences);
@@ -73,6 +88,33 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         if (startupPreference != null) {
             startupPreference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         }
+    }
+
+    @Override public void onStart() {
+        super.onStart();
+        WalletApplication application = (WalletApplication) requireActivity().getApplication();
+        accounts = application.getAccounts(Constants.DEFAULT_COIN);
+        for (WalletAccount account : accounts) account.addEventListener(walletListener);
+        updatePqPreference();
+    }
+
+    @Override public void onStop() {
+        for (WalletAccount account : accounts) account.removeEventListener(walletListener);
+        accounts = Collections.emptyList();
+        walletListener.removeCallbacks();
+        super.onStop();
+    }
+
+    private void updatePqPreference() {
+        Preference pq = findPreference(Configuration.PREFS_KEY_KEEP_PQ_ADDRESS_STATIC);
+        if (pq == null) return;
+        for (WalletAccount account : accounts) {
+            if (account instanceof WalletPocketHD && ((WalletPocketHD) account).isPqActivated()) {
+                pq.setVisible(true);
+                return;
+            }
+        }
+        pq.setVisible(false);
     }
 
     private void restartForNetworkChange() {

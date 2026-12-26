@@ -55,6 +55,8 @@ import com.vergepay.core.util.ExchangeRate;
 import com.vergepay.core.util.GenericUtils;
 import com.vergepay.core.wallet.AbstractAddress;
 import com.vergepay.core.wallet.WalletAccount;
+import com.vergepay.core.wallet.WalletPocketHD;
+import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.wallet.AddressBookProvider;
 import com.vergepay.wallet.Configuration;
 import com.vergepay.wallet.Constants;
@@ -915,6 +917,11 @@ public class SendFragment extends WalletFragment {
 
         updateSendButtonState();
 
+        if (isInactivePqDestination()) {
+            clearAddress(false);
+            addressError.setText(R.string.address_error);
+            addressError.setVisibility(View.VISIBLE);
+        }
         if (address == null) {
             setVisible(sendToAddressView);
             setGone(sendToStaticAddressView);
@@ -969,7 +976,12 @@ public class SendFragment extends WalletFragment {
     }
 
     private boolean isOutputsValid() {
-        return address != null;
+        return address != null && !isInactivePqDestination();
+    }
+
+    private boolean isInactivePqDestination() {
+        return address instanceof BitAddress && ((BitAddress) address).isPq()
+                && (!(account instanceof WalletPocketHD) || !((WalletPocketHD) account).isPqActivated());
     }
 
     private boolean isAmountValid() {

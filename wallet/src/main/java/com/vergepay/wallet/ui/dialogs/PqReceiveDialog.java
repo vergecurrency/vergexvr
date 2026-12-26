@@ -67,6 +67,10 @@ public final class PqReceiveDialog extends DialogFragment {
 
     @Override public void onStart() {
         super.onStart();
+        if (!account.isPqActivated()) {
+            dismissAllowingStateLoss();
+            return;
+        }
         getDialog().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         ((androidx.appcompat.app.AlertDialog) getDialog()).getButton(android.content.DialogInterface.BUTTON_POSITIVE)
                 .setOnClickListener(view -> prepare());

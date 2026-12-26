@@ -137,8 +137,11 @@ All builds default to mainnet. **Settings → Use testnet** switches networks an
 restarts the app. Each network keeps its own wallet. Settings is also available
 before wallet creation or recovery.
 
-Native PQ receiving and spending require both the network preparation height
-and a matching server capability response.
+PQ controls appear once the wallet observes the network's PQ spending height
+(mainnet block 9,759,120 or testnet block 1). Receiving and spending also require
+a matching server capability response. Mainnet's later PoS transition at
+9,780,000 is separate. StealthPQ remains testnet-only from block 5,000 and
+requires a compatible index.
 A JVM test or successful APK build alone does not establish compatibility with
 a live server. Verify Java-created payments against Core on an isolated test
 chain before deployment. Single-key PQ spending is implemented; paying a PQ

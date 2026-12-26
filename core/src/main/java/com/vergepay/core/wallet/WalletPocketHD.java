@@ -132,9 +132,7 @@ public class WalletPocketHD extends BitWalletBase {
     }
 
     public boolean isPqAvailable() {
-        com.vergepay.core.pq.PqNetwork network = com.vergepay.core.pq.PqNetwork.forCoinId(type.getId());
-        return network != null && getLastBlockSeenHeight() >= 0
-                && (long) getLastBlockSeenHeight() + 1 >= network.preparationHeight && isPqServerReady();
+        return isPqActivated() && isPqServerReady();
     }
 
     /** Returns confirmed/mature legacy funds available for a one-step migration to PQ. */

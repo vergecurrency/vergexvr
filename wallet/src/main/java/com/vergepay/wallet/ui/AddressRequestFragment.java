@@ -20,6 +20,7 @@ import android.widget.RadioGroup;
 import com.vergepay.core.wallet.WalletPocketHD;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.wallet.ui.dialogs.PqReceiveDialog;
+import com.vergepay.wallet.ui.dialogs.StealthPqDialog;
 
 import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.coins.Value;
@@ -78,6 +79,7 @@ public class AddressRequestFragment extends WalletFragment implements PqReceiveD
     private View previousAddressesLink;
     private ImageView qrView;
     private RadioGroup addressMode;
+    private View stealth;
     private Boolean selectedPq;
     private boolean updatingMode;
     String lastQrContent;
@@ -178,15 +180,8 @@ public class AddressRequestFragment extends WalletFragment implements PqReceiveD
         previousAddressesLink = view.findViewById(R.id.view_previous_addresses);
         qrView = view.findViewById(R.id.qr_code);
         addressMode = view.findViewById(R.id.request_address_mode);
-        if (showAddress == null && account instanceof WalletPocketHD
-                && com.vergepay.core.pq.PqNetwork.TEST.coinId.equals(type.getId())) {
-            View stealth = view.findViewById(R.id.request_stealth);
-            stealth.setVisibility(View.VISIBLE);
-            stealth.setOnClickListener(button -> com.vergepay.wallet.ui.dialogs.StealthPqDialog
-                    .open(getChildFragmentManager(), account, null));
-        }
-        addressMode.setVisibility(showAddress == null && account instanceof WalletPocketHD
-                && com.vergepay.core.pq.PqNetwork.forCoinId(type.getId()) != null ? View.VISIBLE : View.GONE);
+        stealth = view.findViewById(R.id.request_stealth);
+        stealth.setOnClickListener(button -> StealthPqDialog.open(getChildFragmentManager(), account, null));
         addressMode.setOnCheckedChangeListener((group, checked) -> {
             if (updatingMode || !(account instanceof WalletPocketHD)) return;
             if (checked == R.id.request_mode_legacy) {
@@ -356,11 +351,14 @@ public class AddressRequestFragment extends WalletFragment implements PqReceiveD
     @Override
     public void updateView() {
         if (isRemoving() || isDetached()) return;
+        WalletPocketHD pocket = account instanceof WalletPocketHD ? (WalletPocketHD) account : null;
+        boolean showModes = showAddress == null && pocket != null && pocket.isPqActivated();
+        addressMode.setVisibility(showModes ? View.VISIBLE : View.GONE);
+        stealth.setVisibility(showModes && pocket.isStealthPqActivated() ? View.VISIBLE : View.GONE);
         receiveAddress = null;
         if (showAddress != null) {
             receiveAddress =  showAddress;
-        } else if (account instanceof WalletPocketHD && addressMode.getVisibility() == View.VISIBLE) {
-            WalletPocketHD pocket = (WalletPocketHD) account;
+        } else if (showModes) {
             boolean pq = selectedPq != null ? selectedPq : pocket.hasPqKeys() && pocket.isPqAvailable();
             updatingMode = true;
             addressMode.check(pq ? R.id.request_mode_pq : R.id.request_mode_legacy);

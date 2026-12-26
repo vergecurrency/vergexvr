@@ -26,6 +26,7 @@
 
             <RadioGroup
                 android:id="@+id/request_address_mode"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/panel_bg"

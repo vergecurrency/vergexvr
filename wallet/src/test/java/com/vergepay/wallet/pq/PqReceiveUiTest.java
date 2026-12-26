@@ -50,7 +50,7 @@ public class PqReceiveUiTest {
         LocalPocket pocket = new LocalPocket(new DeterministicHierarchy(wallet.getMasterKey()).get(
                 VergeMain.get().getBip44Path(0), false, true));
         wallet.addAccount(pocket);
-        pocket.setLastBlockSeenHeight(PqNetwork.MAIN.preparationHeight - 2);
+        pocket.setLastBlockSeenHeight(PqNetwork.MAIN.preparationHeight - 1);
         KeyCrypterScrypt crypter = new KeyCrypterScrypt();
         wallet.encrypt(crypter, crypter.deriveKey(PASSWORD));
         BitAddress legacy = pocket.getLegacyReceiveAddress();
@@ -97,13 +97,16 @@ public class PqReceiveUiTest {
             });
             AddressRequestFragment receive = created[0];
             onUi(() -> {
-                assertFalse(receive.requireView().findViewById(R.id.request_mode_pq).isEnabled());
+                assertEquals(View.GONE, receive.requireView().findViewById(R.id.request_address_mode).getVisibility());
+                assertEquals(View.GONE, receive.requireView().findViewById(R.id.request_stealth).getVisibility());
                 assertEquals(legacy.toString(), address(receive));
             });
             screenshot("receive-before-activation");
             pocket.setLastBlockSeenHeight(PqNetwork.MAIN.preparationHeight);
             onUi(() -> {
                 receive.updateView();
+                assertEquals(View.VISIBLE, receive.requireView().findViewById(R.id.request_address_mode).getVisibility());
+                assertEquals(View.GONE, receive.requireView().findViewById(R.id.request_stealth).getVisibility());
                 assertTrue(receive.requireView().findViewById(R.id.request_mode_pq).isEnabled());
                 receive.requireView().findViewById(R.id.request_mode_pq).performClick();
                 receive.getChildFragmentManager().executePendingTransactions();
@@ -154,8 +157,10 @@ public class PqReceiveUiTest {
                 assertFalse(receive.requireView().findViewById(R.id.request_mode_pq).isEnabled());
             });
             screenshot("receive-pq-unavailable");
+            pocket.setLastBlockSeenHeight(PqNetwork.MAIN.preparationHeight - 1);
             onUi(() -> {
-                receive.requireView().findViewById(R.id.request_mode_legacy).performClick();
+                receive.updateView();
+                assertEquals(View.GONE, receive.requireView().findViewById(R.id.request_address_mode).getVisibility());
                 assertEquals(legacy.toString(), address(receive));
             });
         } finally {

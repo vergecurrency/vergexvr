@@ -101,7 +101,7 @@ public class TransactionCreator {
                 for (TransactionOutput output : tx.getOutputs()) {
                     byte[] script = output.getScriptBytes();
                     if (script.length == 35 && (script[0] == 0x53 || script[0] == 0x54)
-                            && ((long) height + 1 < network.preparationHeight || !account.isPqServerReady())) {
+                            && (!account.isPqActivated() || !account.isPqServerReady())) {
                         throw new IllegalStateException("PQ payments require an active PQ network and compatible server");
                     }
                 }

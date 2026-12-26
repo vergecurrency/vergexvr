@@ -22,6 +22,7 @@ import com.vergepay.core.network.ServerClient.HistoryTx;
 import com.vergepay.core.network.ServerClient.UnspentTx;
 import com.vergepay.core.network.interfaces.BlockchainConnection;
 import com.vergepay.core.network.interfaces.TransactionEventListener;
+import com.vergepay.core.pq.PqNetwork;
 import com.vergepay.core.util.BitAddressUtils;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.core.wallet.families.bitcoin.BitBlockchainConnection;
@@ -554,11 +555,21 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
         }
     }
 
+    /** Use the observed chain tip, never the predicted height of the next block. */
+    public boolean isPqActivated() {
+        PqNetwork network = PqNetwork.forCoinId(getCoinType().getId());
+        return network != null && getLastBlockSeenHeight() >= network.preparationHeight;
+    }
+
+    public boolean isStealthPqActivated() {
+        return PqNetwork.TEST.coinId.equals(getCoinType().getId())
+                && getLastBlockSeenHeight() >= PqNetwork.TEST.activationHeight;
+    }
+
     public boolean isStealthPqReady() {
         lock.lock();
         try {
-            return com.vergepay.core.pq.PqNetwork.TEST.coinId.equals(getCoinType().getId())
-                    && getLastBlockSeenHeight() >= com.vergepay.core.pq.PqNetwork.TEST.activationHeight
+            return isStealthPqActivated()
                     && blockchainConnection instanceof ServerClient
                     && ((ServerClient) blockchainConnection).supportsStealthPq();
         } finally { lock.unlock(); }
