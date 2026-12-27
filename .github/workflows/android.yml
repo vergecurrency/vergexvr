@@ -3,16 +3,45 @@ name: Android Building
 on:
   push:
     branches: [ "master" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "master" ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to build and attach APKs to
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
+    if: github.event.deleted != true && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
     steps:
+      - name: Check manual release tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "$RELEASE_TAG" != v?* ]] || ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
+            echo "Enter an existing version tag, such as v27.1." >&2
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          persist-credentials: false
+
+      - name: Record source commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         
       - name: Set up JDK 25
         uses: actions/setup-java@v5
@@ -32,15 +61,71 @@ jobs:
         with:
           name: vergexvr
           path: ./wallet/build/outputs/apk/standard/release/*.apk
+          if-no-files-found: error
 
       - name: Upload Meta APK
         uses: actions/upload-artifact@v4
         with:
           name: vergexvr-meta
           path: ./wallet/build/outputs/apk/meta/release/*.apk
+          if-no-files-found: error
 
       - name: Upload Wearables Meta APK
         uses: actions/upload-artifact@v4
         with:
           name: vergexvr-wearables-meta
           path: ./wearablesMeta/build/outputs/apk/release/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'tag')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: android-release-${{ inputs.release_tag || github.ref_name }}
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+      SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
+    steps:
+      - name: Download APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vergexvr*
+          path: release-assets
+
+      - name: Attach unsigned APKs to the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag_ref=$(jq -rn --arg ref "refs/tags/$RELEASE_TAG" '$ref | @uri')
+          current_sha=$(gh api "repos/$GH_REPO/commits/$tag_ref" --jq .sha)
+          if [[ "$current_sha" != "$SOURCE_SHA" ]]; then
+            echo "The release tag no longer points to the commit that was built." >&2
+            exit 1
+          fi
+
+          shopt -s nullglob
+          apks=()
+          for artifact in vergexvr vergexvr-meta vergexvr-wearables-meta; do
+            files=("release-assets/$artifact/"*.apk)
+            if (( ${#files[@]} != 1 )); then
+              echo "Expected one APK in $artifact, found ${#files[@]}." >&2
+              exit 1
+            fi
+            apks+=("${files[0]}")
+          done
+
+          if existing=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'); then
+            for apk in "${apks[@]}"; do
+              if ! grep -Fxq -- "${apk##*/}" <<< "$existing"; then
+                gh release upload "$RELEASE_TAG" "$apk"
+              fi
+            done
+          else
+            gh release create "$RELEASE_TAG" "${apks[@]}" --verify-tag --generate-notes
+          fi
