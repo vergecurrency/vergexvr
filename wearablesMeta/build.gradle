@@ -2,8 +2,8 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdk {
-        version = release(36) {
-            it.minorApiLevel = 1
+        version = release(37) {
+            it.minorApiLevel = 2
         }
     }
 
@@ -38,16 +38,12 @@ android {
     }
 
     namespace 'com.vergepay.wearablesmeta'
-    lint {
-        abortOnError false
-        checkReleaseBuilds false
-    }
 }
 
 dependencies {
     implementation project(':core')
     implementation 'androidx.appcompat:appcompat:1.8.0'
-    implementation 'androidx.core:core:1.18.0'
+    implementation 'androidx.core:core:1.19.1'
 }
 
 configurations.configureEach {

@@ -1,5 +1,6 @@
 package com.vergepay.wallet.service;
 
+import androidx.core.content.ContextCompat;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.BroadcastReceiver;
@@ -335,11 +336,14 @@ public class CoinServiceImpl extends Service implements CoinService {
                 }
             }
         };
-        registerReceiver(torStatusReceiver, new IntentFilter(Constants.ACTION_TOR_STATUS),
-                Context.RECEIVER_NOT_EXPORTED);
+        ContextCompat.registerReceiver(this, torStatusReceiver, new IntentFilter(Constants.ACTION_TOR_STATUS),
+                ContextCompat.RECEIVER_NOT_EXPORTED);
         registerWalletSummaryListener();
         WalletSummaryRefresh.refreshAll(application);
         application.startTor();
+        if (application.isTorReady()) {
+            connectAccountsAfterTorReady();
+        }
     }
 
     private void registerWalletSummaryListener() {

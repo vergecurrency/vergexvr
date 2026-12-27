@@ -23,7 +23,6 @@ import android.graphics.drawable.Drawable;
 import androidx.appcompat.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.vergepay.wallet.R;
@@ -36,7 +35,6 @@ import javax.annotation.Nullable;
  */
 public class DialogBuilder extends AlertDialog.Builder {
     private final View customTitle;
-    private final ImageView iconView;
     private final TextView titleView;
 
     public static DialogBuilder warn(final Context context, final int titleResId) {
@@ -49,8 +47,7 @@ public class DialogBuilder extends AlertDialog.Builder {
     public DialogBuilder(final Context context) {
         super(context, R.style.AppAlertDialogTheme);
 
-        this.customTitle = LayoutInflater.from(context).inflate(R.layout.dialog_title, null);
-        this.iconView = customTitle.findViewById(android.R.id.icon);
+        this.customTitle = LayoutInflater.from(context).inflate(R.layout.dialog_title, new android.widget.FrameLayout(context), false);
         this.titleView = customTitle.findViewById(android.R.id.title);
     }
 
@@ -58,8 +55,9 @@ public class DialogBuilder extends AlertDialog.Builder {
     public DialogBuilder setIcon(final Drawable icon) {
         if (icon != null) {
             setCustomTitle(customTitle);
-            iconView.setImageDrawable(icon);
-            iconView.setVisibility(View.VISIBLE);
+            int size = Math.round(28 * getContext().getResources().getDisplayMetrics().density);
+            icon.setBounds(0, 0, size, size);
+            titleView.setCompoundDrawablesRelative(icon, null, null, null);
         }
 
         return this;
@@ -67,13 +65,8 @@ public class DialogBuilder extends AlertDialog.Builder {
 
     @Override
     public DialogBuilder setIcon(final int iconResId) {
-        if (iconResId != 0) {
-            setCustomTitle(customTitle);
-            iconView.setImageResource(iconResId);
-            iconView.setVisibility(View.VISIBLE);
-        }
-
-        return this;
+        return iconResId == 0 ? this : setIcon(
+                androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(), iconResId));
     }
 
     @Override

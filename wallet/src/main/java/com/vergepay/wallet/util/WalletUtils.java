@@ -19,7 +19,6 @@ package com.vergepay.wallet.util;
 
 
 import android.graphics.Typeface;
-import android.os.Build;
 import android.text.Spannable;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
@@ -27,7 +26,6 @@ import android.text.style.StyleSpan;
 import com.vergepay.core.coins.CoinID;
 import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.coins.families.NxtFamily;
-import com.vergepay.core.util.Currencies;
 import com.vergepay.core.wallet.AbstractAddress;
 import com.vergepay.core.wallet.AbstractTransaction;
 import com.vergepay.core.wallet.AbstractTransaction.AbstractOutput;
@@ -147,14 +145,10 @@ public class WalletUtils {
     public static String getCurrencyName(String code) {
         String currencyName = null;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            try {
-                Currency currency = Currency.getInstance(code);
-                currencyName = currency.getDisplayName(Locale.getDefault());
-            } catch (final IllegalArgumentException x) { /* ignore */ }
-        } else {
-            currencyName = Currencies.CURRENCY_NAMES.get(code);
-        }
+        try {
+            Currency currency = Currency.getInstance(code);
+            currencyName = currency.getDisplayName(Locale.getDefault());
+        } catch (final IllegalArgumentException x) { /* ignore */ }
 
         // Try cryptocurrency codes
         if (currencyName == null) {

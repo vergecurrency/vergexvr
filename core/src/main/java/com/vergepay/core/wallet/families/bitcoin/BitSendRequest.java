@@ -34,8 +34,8 @@ public class BitSendRequest extends SendRequest<BitTransaction> {
 
         BitSendRequest req = new BitSendRequest(destination.getType());
 
-        Transaction tx = new Transaction(req.type);
-        tx.addOutput(amount.toCoin(), destination);
+        Transaction tx = com.vergepay.core.pq.VergeTransaction.create(req.type);
+        tx.addOutput(amount.toCoin(), destination.getOutputScript());
         req.tx = new BitTransaction(tx);
 
         return req;
@@ -47,8 +47,8 @@ public class BitSendRequest extends SendRequest<BitTransaction> {
 
         BitSendRequest req = new BitSendRequest(destination.getType());
 
-        Transaction tx = new Transaction(req.type);
-        tx.addOutput(Coin.ZERO, destination);
+        Transaction tx = com.vergepay.core.pq.VergeTransaction.create(req.type);
+        tx.addOutput(Coin.ZERO, destination.getOutputScript());
         req.tx = new BitTransaction(tx);
         req.emptyWallet = true;
 

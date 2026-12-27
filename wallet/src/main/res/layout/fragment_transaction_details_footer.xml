@@ -7,23 +7,23 @@
     android:paddingTop="@dimen/half_standard_margin"
     android:paddingBottom="@dimen/activity_vertical_margin"
     android:paddingEnd="@dimen/activity_horizontal_margin"
-    android:paddingLeft="@dimen/activity_horizontal_margin"
-    android:paddingRight="@dimen/activity_horizontal_margin"
     android:paddingStart="@dimen/activity_horizontal_margin">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/SecondaryText"
+        style="@style/SectionTitleText"
         android:text="@string/transaction_id_label"/>
 
     <TextView
         android:id="@+id/tx_id"
         style="@style/NormalText"
+        android:layout_marginTop="5dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textIsSelectable="true"
-        android:typeface="monospace"
+        android:fontFamily="@font/jetbrains_mono"
+        android:textSize="14sp"
         tools:text="d11e6246c976ccf1d565192cd9b5592b0e4c0c6e01c220f0a75e13dfb93fcb83" />
 
     <TextView
@@ -31,7 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingTop="@dimen/activity_vertical_margin"
-        style="@style/SecondaryText"
+        style="@style/SectionTitleText"
         android:visibility="gone"
         tools:visibility="visible"
         tools:text="@string/tx_message_public"/>
@@ -39,6 +39,7 @@
     <TextView
         android:id="@+id/tx_message"
         style="@style/NormalText"
+        android:layout_marginTop="5dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textIsSelectable="true"

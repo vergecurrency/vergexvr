@@ -18,9 +18,9 @@ package com.vergepay.wallet.ui;
  */
 
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,7 +33,6 @@ import com.vergepay.core.wallet.AbstractWallet;
 import com.vergepay.wallet.AddressBookProvider;
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.util.Fonts;
-import com.vergepay.wallet.util.WalletUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -122,7 +121,7 @@ public class AddressesListAdapter extends BaseAdapter {
     @Override
     public View getView(final int position, View row, final ViewGroup parent) {
         if (row == null) {
-            row = inflater.inflate(R.layout.address_row, null);
+            row = inflater.inflate(R.layout.address_row, parent, false);
         }
 
         final AbstractAddress address = getItem(position);
@@ -139,11 +138,11 @@ public class AddressesListAdapter extends BaseAdapter {
 
         if (label != null) {
             addressLabel.setText(label);
-            addressLabel.setTypeface(Typeface.DEFAULT);
+            addressLabel.setTypeface(ResourcesCompat.getFont(addressLabel.getContext(), R.font.space_grotesk));
             addressRaw.setText(GenericUtils.addressSplitToGroups(address));
         } else {
             addressLabel.setText(GenericUtils.addressSplitToGroups(address));
-            addressLabel.setTypeface(Typeface.MONOSPACE);
+            addressLabel.setTypeface(ResourcesCompat.getFont(addressLabel.getContext(), R.font.jetbrains_mono));
             addressRaw.setVisibility(View.GONE);
         }
 

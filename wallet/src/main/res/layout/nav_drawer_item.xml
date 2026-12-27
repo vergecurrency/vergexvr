@@ -10,24 +10,22 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp"
     android:paddingStart="@dimen/half_standard_margin"
-    android:paddingLeft="@dimen/half_standard_margin"
-    android:paddingEnd="@dimen/half_standard_margin"
-    android:paddingRight="@dimen/half_standard_margin" >
+    android:paddingEnd="@dimen/half_standard_margin" >
 
     <ImageView
+        android:contentDescription="@null"
         android:id="@+id/item_icon"
         android:layout_width="@dimen/generic_icon_size"
         android:layout_height="@dimen/generic_icon_size"
-        android:layout_marginRight="@dimen/half_standard_margin"
         android:layout_marginEnd="@dimen/half_standard_margin"
-        android:src="@drawable/ic_launcher"/>
+        android:src="@mipmap/ic_launcher"/>
 
     <TextView
         android:id="@+id/item_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         style="@style/NormalText"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="@font/space_grotesk"
         android:textSize="16sp"
         tools:text="Coin name"/>
 </LinearLayout>

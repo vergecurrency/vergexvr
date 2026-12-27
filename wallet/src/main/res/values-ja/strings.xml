@@ -8,7 +8,6 @@
 	<string name="button_execute">Execute</string>
 	<string name="yes">はい</string>
 	<string name="no">いいえ</string>
-	<string name="action_get_verge">コインを買う</string>
 	<string name="wallet_is_not_locked_message">Your wallet is not locked</string>
 	<string name="override_wallet_warning_title">Override existing wallet?</string>
     <string name="override_new_wallet_warning_message">If you create a new wallet, your existing wallet will be lost unless you backed up your <i>recovery phrase</i>.</string>
@@ -107,7 +106,6 @@
     <string name="trade">両替</string>
     <string name="receive">受け取る</string>
     <!-- Welcome fragment -->
-    <string name="welcome_text">TORdroidウォレットへようこそ</string>
     <string name="create_wallet">新しいウォレットを作成する</string>
     <string name="restore_wallet">ウォレットを復旧する</string>
     <!-- Intro -->
@@ -119,7 +117,6 @@
     <string name="seed_regenerate_title">タッチして新しい復元フレーズを生成する</string>
     <string name="backed_up_seed">私は復元フレーズを安全な場所に保管しました</string>
     <!-- Restore fragment -->
-    <string name="restore_info">復元フレーズを入力してください：</string>
     <string name="restore_seed_protected">この復元フレーズにはパスワードがかかっています (BIP39)</string>
     <string name="restore_skip_title">検証のスキップ</string>
     <string name="restore_skip_info1">復元フレーズが以下のものに合致するか確認してください：</string>
@@ -176,7 +173,9 @@
     <string name="set_password1">パスワードを入力してください</string>
     <string name="set_password2">パスワードをもう一度入力してください</string>
     <string name="password_too_common_error">パスワード \"%1$s\" は一般的なため、安全ではありません。</string>
-    <string name="password_too_short_error">パスワードが短すぎます。最低でも %1$d 文字以上にしてください。</string>
+    <plurals name="password_too_short_error">
+        <item quantity="other">パスワードが短すぎます。最低でも %1$d 文字以上にしてください。</item>
+    </plurals>
     <string name="passwords_mismatch">パスワードが一致しません</string>
     <string name="password_error">パスワードに関するエラーを検知したため、処理を継続できません。</string>
     <string name="password_skip_warn">パスワードを設定しないと、認証なしでウォレットにアクセスできるようになります。</string>
@@ -205,8 +204,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">TORdroidについて</string>
-    <string name="app_name_long">TORdroid for Android</string>
+    <string name="title_activity_about">Android と Meta VR 向け Verge VXR について</string>
     <string name="about_licence">オープンソース・プロジェクト\nhttps://github.com/TORdroid/coinomi-android\nソースコードはGNU General Public License 3のもとでライセンスされています</string>
     <string name="about_credits_translations">翻訳提供者:</string>
     <string name="about_credits_bitcoinj">Bitcoinjライブラリを使用しています\nhttp://bitcoinj.github.io/</string>
@@ -255,7 +253,6 @@
     <!-- Settings -->
     <string name="title_activity_settings">設定</string>
     <string name="pref_title_restore_wallet">ウォレットを復旧する</string>
-    <string name="pref_title_exchange_rates">為替レート</string>
     <string name="pref_title_manual_receiving_addresses">手動の受け取りアドレス</string>
     <string name="pref_summary_manual_receiving_addresses">トランザクションごとに自動的に新しいアドレスを作成しない</string>
     <!-- Show Seed -->
@@ -324,13 +321,29 @@
     <string name="account_public_key_warning">公開鍵を共有すると、共有した相手があなたの残高やトランザクション履歴を閲覧できるようになります。</string>
     <string name="about_credits_github">このプロジェクトは https://github.com/vergecurrency/tordroid</string>
     <string name="use_pincode_only">PIN コードのみを使用する</string>
-    <string name="use_fingerprint_pincode">指紋 + 暗証番号を使用</string>
-    <string name="app_lock_description">アプリロックを使用すると、PIN コードまたは指紋 (携帯電話にある場合) を使用してウォレットを保護できます。後で [設定] メニューでアプリのロックを追加できます</string>
-    <string name="error_no_fingerprints">指紋アプリ ロックを使用するには、Android のセキュリティ設定で少なくとも 1 つの指紋を追加してください</string>
-    <string name="add_fingerprint_label">指紋センサーをタップして、指紋アプリ ロックを追加します</string>
+    <string name="use_fingerprint_pincode">生体認証と PIN を使用</string>
+    <string name="app_lock_description">PIN でウォレットを保護します。指紋など、安全性の高い生体認証も併用できます。後から設定で変更できます。</string>
+    <string name="error_no_fingerprints">先に Android の設定で安全性の高い生体認証を登録してください。</string>
+    <string name="add_fingerprint_label">アプリのロックに使う生体認証を確認</string>
     <string name="enter_your_pincode">暗証番号を入力してください</string>
-    <string name="finger_not_recognized">指が認識されない</string>
     <string name="wrong_pincode">間違った暗証番号</string>
-    <string name="touch_fingerprint_label">指をスキャンしてアプリのロックを解除</string>
+    <string name="touch_fingerprint_label">Verge のロックを解除</string>
     <string name="remove_app_lock">アプリロックを解除</string>
+    <string name="wallet_activity_heading">取引履歴</string>
+    <string name="wallet_menu">その他のオプション</string>
+    <string name="wallet_back">戻る</string>
+    <string name="connection_status_connected_testnet">Verge テストネットに接続しました</string>
+    <string name="settings_security">セキュリティと復元</string>
+    <string name="settings_receiving">受取アドレス</string>
+    <string name="settings_tools">ツール</string>
+    <string name="pin_hint_digits">4 桁の数字を入力してロックを解除</string>
+    <string name="theme_default">Verge Currency（デフォルト）</string>
+    <string name="restore_choose_length">リカバリーフレーズは何単語ですか？</string>
+    <plurals name="restore_length">
+        <item quantity="other">%1$d 単語</item>
+    </plurals>
+    <string name="restore_word_instruction">単語を順番に入力してください。</string>
+    <string name="restore_word_label">%1$d 番目の単語</string>
+    <string name="restore_check_word">%1$d 番目の単語を確認してください。</string>
+    <string name="restore_length_error">単語数が選択した長さと一致しません。</string>
 </resources>

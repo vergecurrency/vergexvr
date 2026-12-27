@@ -4,7 +4,6 @@
     android:initialLayout="@layout/wallet_summary_widget"
     android:minHeight="84dp"
     android:minWidth="200dp"
-    android:previewLayout="@layout/wallet_summary_widget"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />

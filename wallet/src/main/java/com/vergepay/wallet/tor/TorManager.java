@@ -1,5 +1,6 @@
 package com.vergepay.wallet.tor;
 
+import androidx.core.content.ContextCompat;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -132,11 +133,7 @@ public class TorManager {
             IntentFilter filter = new IntentFilter();
             filter.addAction(TorService.ACTION_STATUS);
             filter.addAction(TorService.ACTION_ERROR);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.registerReceiver(torServiceReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-            } else {
-                context.registerReceiver(torServiceReceiver, filter);
-            }
+            ContextCompat.registerReceiver(context, torServiceReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
             receiverRegistered = true;
         }
     }

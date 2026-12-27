@@ -189,7 +189,7 @@ public final class CurrencyCalculatorLink {
         } else {
             localAmountView.setEnabled(false);
             localAmountView.setHint(null);
-            localAmountView.setVisibility(View.INVISIBLE);
+            localAmountView.setVisibility(View.GONE);
             coinAmountView.setHint(null);
         }
     }

@@ -30,13 +30,12 @@ final class WindowInsetsHelper {
             }
         }
 
-        // Some edge-to-edge configurations report consumed (zero) insets even while the
-        // status bar remains visible. Keep wrapper headers below it on those devices.
+        // A parent may have consumed the status bar inset before it reached the header.
         if (topInset == 0) {
-            int statusBarHeightId = view.getResources().getIdentifier(
-                    "status_bar_height", "dimen", "android");
-            if (statusBarHeightId != 0) {
-                topInset = view.getResources().getDimensionPixelSize(statusBarHeightId);
+            WindowInsetsCompat root = ViewCompat.getRootWindowInsets(view);
+            if (root != null) {
+                topInset = root.getInsets(WindowInsetsCompat.Type.statusBars()
+                        | WindowInsetsCompat.Type.displayCutout()).top;
             }
         }
 

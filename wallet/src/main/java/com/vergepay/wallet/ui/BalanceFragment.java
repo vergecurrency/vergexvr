@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import androidx.core.content.ContextCompat;
@@ -33,14 +32,18 @@ import com.vergepay.core.util.GenericUtils;
 import com.vergepay.core.wallet.AbstractTransaction;
 import com.vergepay.core.wallet.AbstractWallet;
 import com.vergepay.core.wallet.WalletAccount;
+import com.vergepay.core.wallet.WalletPocketHD;
 import com.vergepay.core.wallet.WalletConnectivityStatus;
+import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.wallet.AddressBookProvider;
 import com.vergepay.wallet.Configuration;
 import com.vergepay.wallet.Constants;
 import com.vergepay.wallet.R;
+import com.vergepay.wallet.NetworkMode;
 import com.vergepay.wallet.WalletApplication;
 import com.vergepay.wallet.ui.summary.WalletSummaryData;
 import com.vergepay.wallet.ui.summary.WalletSummaryRefresh;
+import com.vergepay.wallet.ui.dialogs.PqReceiveDialog;
 import com.vergepay.wallet.ui.widget.SwipeRefreshLayout;
 import com.vergepay.wallet.util.NetworkUtils;
 import com.vergepay.wallet.util.ThrottlingWalletChangeListener;
@@ -73,7 +76,8 @@ import android.view.animation.LinearInterpolator;
  * Use the {@link BalanceFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class BalanceFragment extends WalletFragment implements LoaderCallbacks<List<AbstractTransaction>> {
+public class BalanceFragment extends WalletFragment implements LoaderCallbacks<List<AbstractTransaction>>,
+        PqReceiveDialog.Listener {
     private static final Logger log = LoggerFactory.getLogger(BalanceFragment.class);
 
     private static final int WALLET_CHANGED = 0;
@@ -110,6 +114,7 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
     private TextView accountBalance;
     private TextView accountExchangedBalance;
     private TextView connectionLabel;
+    private View migrateLegacyToPq;
     private ImageView connectedDot;
     private ImageView disconnectedDot;
     private TransactionsListAdapter adapter;
@@ -163,16 +168,18 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_balance, container, false);
-        addHeaderAndFooterToList(inflater, container, view);
         transactionRows = view.findViewById(R.id.transaction_rows);
+        View header = addHeaderAndFooterToList(inflater, transactionRows);
         swipeContainer = view.findViewById(R.id.swipeContainer);
-        emptyPocketMessage = view.findViewById(R.id.history_empty);
-        getVergeMessage = view.findViewById(R.id.get_verge);
-        accountBalance = view.findViewById(R.id.account_balance);
-        accountExchangedBalance = view.findViewById(R.id.account_exchanged_balance);
-        connectionLabel = view.findViewById(R.id.connection_label);
-        connectedDot = view.findViewById(R.id.connected_dot);
-        disconnectedDot = view.findViewById(R.id.disconnected_dot);
+        emptyPocketMessage = header.findViewById(R.id.history_empty);
+        getVergeMessage = header.findViewById(R.id.get_verge);
+        accountBalance = header.findViewById(R.id.account_balance);
+        accountExchangedBalance = header.findViewById(R.id.account_exchanged_balance);
+        connectionLabel = header.findViewById(R.id.connection_label);
+        connectedDot = header.findViewById(R.id.connected_dot);
+        disconnectedDot = header.findViewById(R.id.disconnected_dot);
+        migrateLegacyToPq = header.findViewById(R.id.migrate_legacy_to_pq);
+        migrateLegacyToPq.setOnClickListener(v -> confirmLegacyMigration());
         transactionRows.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(android.widget.AdapterView<?> parent, View itemView, int position, long id) {
@@ -234,11 +241,9 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
                 R.color.progress_bar_color_4);
     }
 
-    private void addHeaderAndFooterToList(LayoutInflater inflater, ViewGroup container, View view) {
-        ListView list = view.findViewById(R.id.transaction_rows);
-
+    private View addHeaderAndFooterToList(LayoutInflater inflater, ListView list) {
         // Initialize header
-        View header = inflater.inflate(R.layout.fragment_balance_header, null);
+        View header = inflater.inflate(R.layout.fragment_balance_header, list, false);
         list.addHeaderView(header, null, true);
 
         // Set a space in the end of the list
@@ -246,6 +251,34 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         listFooter.setMinimumHeight(
                 getResources().getDimensionPixelSize(R.dimen.activity_vertical_margin));
         list.addFooterView(listFooter);
+        return header;
+    }
+
+    private void confirmLegacyMigration() {
+        if (!(pocket instanceof WalletPocketHD) || !((WalletPocketHD) pocket).isPqAvailable()) {
+            Toast.makeText(requireContext(), R.string.pq_migration_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pq_migration_title)
+                .setMessage(R.string.pq_migration_message)
+                .setNegativeButton(R.string.button_cancel, null)
+                .setPositiveButton(R.string.button_ok, (dialog, which) -> {
+                    if (getChildFragmentManager().findFragmentByTag("pq_migration") == null) {
+                        PqReceiveDialog.create(accountId, false, true)
+                                .show(getChildFragmentManager(), "pq_migration");
+                    }
+                }).show();
+    }
+
+    @Override public void onPqAddressReady(BitAddress address, boolean migration) {
+        if (!migration || !isAdded()) return;
+        Intent intent = new Intent(requireContext(), SignTransactionActivity.class);
+        intent.putExtra(Constants.ARG_ACCOUNT_ID, accountId);
+        intent.putExtra(Constants.ARG_SEND_TO_ADDRESS, address);
+        intent.putExtra(Constants.ARG_EMPTY_WALLET, true);
+        intent.putExtra(Constants.ARG_MIGRATE_LEGACY_TO_PQ, true);
+        startActivity(intent);
     }
 
     private void setupConnectivityStatus() {
@@ -323,6 +356,20 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
     private void setConnectivityStatus(final WalletConnectivityStatus connectivity) {
         if (!application.isConnected()) {
             applyConnectivityStatus(R.string.connection_status_network_waiting, false);
+            return;
+        }
+
+        if (NetworkMode.isTestnet()) {
+            switch (connectivity) {
+                case CONNECTED:
+                    applyConnectivityStatus(R.string.connection_status_connected_testnet, true);
+                    break;
+                case LOADING:
+                    applyConnectivityStatus(R.string.connection_status_syncing_testnet, false);
+                    break;
+                default:
+                    applyConnectivityStatus(R.string.connection_status_connecting_testnet, false);
+            }
             return;
         }
 
@@ -450,11 +497,7 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         };
 
         IntentFilter filter = new IntentFilter(Constants.ACTION_TOR_STATUS);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requireContext().registerReceiver(torStatusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            requireContext().registerReceiver(torStatusReceiver, filter);
-        }
+        ContextCompat.registerReceiver(requireContext(), torStatusReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private void unregisterTorStatusReceiver() {
@@ -665,13 +708,21 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         if (currentBalance != null) {
             String newBalanceStr = GenericUtils.formatCoinValue(type, currentBalance,
                     isFullAmount ? AMOUNT_FULL_PRECISION : AMOUNT_SHORT_PRECISION, AMOUNT_SHIFT);
-            accountBalance.setText(newBalanceStr + " " + type.getSymbol());
+            android.text.SpannableString amount = new android.text.SpannableString(
+                    newBalanceStr + " " + type.getSymbol());
+            amount.setSpan(new android.text.style.RelativeSizeSpan(0.55f),
+                    newBalanceStr.length(), amount.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (!android.text.TextUtils.equals(accountBalance.getText(), amount)) {
+                accountBalance.setText(amount);
+                accountBalance.setAlpha(0.65f);
+                accountBalance.animate().alpha(1f).setDuration(180).start();
+            }
         }
 
         if (currentBalance != null && xvgUsdRate != null && getView() != null) {
             try {
                 Value fiatAmount = new ExchangeRateBase(type.oneCoin(), xvgUsdRate).convert(type, currentBalance);
-                accountExchangedBalance.setText("$" + GenericUtils.formatFiatValue(fiatAmount) + " USD");
+                accountExchangedBalance.setText(getString(R.string.balance_usd, GenericUtils.formatFiatValue(fiatAmount)));
                 accountExchangedBalance.setVisibility(View.VISIBLE);
             } catch (Exception e) {
                 accountExchangedBalance.setText("");
@@ -683,6 +734,12 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         }
 
         swipeContainer.setRefreshing(pocket.isLoading());
+
+        if (migrateLegacyToPq != null && pocket instanceof WalletPocketHD) {
+            WalletPocketHD hd = (WalletPocketHD) pocket;
+            migrateLegacyToPq.setVisibility(hd.isPqAvailable()
+                    && hd.getLegacySpendableBalance().signum() > 0 ? View.VISIBLE : View.GONE);
+        }
 
         if (adapter != null) adapter.clearLabelCache();
     }

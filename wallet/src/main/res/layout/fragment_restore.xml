@@ -1,157 +1,213 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.vergepay.wallet.ui.RestoreFragment">
+    android:background="@drawable/intro_screen_bg"
+    android:fillViewport="true">
 
-    <ScrollView
+    <LinearLayout
+        android:id="@+id/restore_content"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <ImageView
+            android:id="@+id/coins_icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/hero_panel_bg"
+            style="@style/ClippedPanel"
+            android:contentDescription="@null"
+            android:maxHeight="220dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/verge_retrowave_hero" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/activity_vertical_margin"
-            android:paddingLeft="@dimen/activity_horizontal_margin"
-            android:paddingRight="@dimen/activity_horizontal_margin"
-            android:paddingTop="@dimen/activity_vertical_margin">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/coins_icon"
-                style="@style/FontIconBig"
-                android:layout_width="@dimen/font_icon_bg_size"
-                android:layout_height="@dimen/font_icon_bg_size"
-                android:layout_marginBottom="@dimen/activity_vertical_margin"
-                android:layout_gravity="center_horizontal"
-                android:gravity="center"
-                android:text="@string/font_icon_backup_wallet"
-                tools:text="Ψ"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
+                android:id="@+id/restore_title"
+                style="@style/PageTitleText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
+                android:gravity="start"
+                android:text="@string/restore_wallet"
+                android:textSize="28sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/restore_info"
-                    android:textAppearance="?android:attr/textAppearanceMedium" />
+            <ImageButton
+                android:id="@+id/scan_qr_code"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/scan_button_bg"
+                android:contentDescription="@string/scan_qr_code"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/qr_code" />
+        </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/restore_lengths"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-                <MultiAutoCompleteTextView
-                    android:id="@+id/seed"
-                    style="@style/NormalText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/panel_bg"
-                    android:minHeight="120dp"
-                    android:padding="16dp"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted"
-                    android:inputType="textMultiLine|textNoSuggestions" />
+            <TextView
+                style="@style/NormalText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="18dp"
+                android:gravity="start"
+                android:text="@string/restore_choose_length"
+                android:textColor="@color/text_secondary"
+                android:textSize="17sp" />
 
-                    <ImageButton
-                        android:id="@+id/scan_qr_code"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:layout_marginLeft="10dp"
-                        android:background="@drawable/scan_button_bg"
-                        android:contentDescription="@string/scan_qr_code"
-                        android:padding="10dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/qr_code" />
+            <Button
+                android:id="@+id/restore_length_12"
+                style="@style/RestoreLength"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
-                </LinearLayout>
+            <Button
+                android:id="@+id/restore_length_18"
+                style="@style/RestoreLength"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
 
-                <TextView
-                    android:id="@+id/restore_message"
-                    style="@style/ErrorText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/restore_error_checksum" />
+            <Button
+                android:id="@+id/restore_length_24"
+                style="@style/RestoreLength"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+        </LinearLayout>
 
-                <CheckBox
-                    android:id="@+id/use_bip39"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/half_standard_margin"
-                    android:text="@string/restore_seed_protected" />
-
-                <TextView
-                    android:id="@+id/bip39_info"
-                    style="@style/NormalText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/password_wallet_recovery" />
-
-                <TextView
-                    android:id="@+id/bip39_passphrase_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/standard_margin"
-                    android:text="@string/set_bip39_passphrase"
-                    android:textAppearance="?android:attr/textAppearanceMedium" />
-
-                <EditText
-                    android:id="@+id/bip39_passphrase"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/panel_bg"
-                    android:ems="10"
-                    android:inputType="textNoSuggestions"
-                    android:padding="14dp"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted" />
-            </LinearLayout>
+        <LinearLayout
+            android:id="@+id/restore_entry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:layout_marginBottom="96dp"
-                android:orientation="vertical">
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    style="@style/NormalText"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="2">
+                    android:layout_weight="1"
+                    android:gravity="start"
+                    android:text="@string/restore_word_instruction"
+                    android:textColor="@color/text_secondary" />
 
-                    <Button
-                        android:id="@+id/button_back"
-                        style="@style/IntroFooterSecondaryButton"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:text="@string/button_back" />
-
-                    <Button
-                        android:id="@+id/seed_entry_skip"
-                        style="@style/IntroFooterGhostButton"
-                        android:layout_width="0dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:text="@string/button_skip" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/button_next"
-                    style="@style/IntroFooterPrimaryButton"
-                    android:layout_width="match_parent"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/button_next" />
+                <TextView
+                    android:id="@+id/restore_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:textColor="@color/accent" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/seed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="noExcludeDescendants"
+                android:layoutDirection="ltr"
+                android:orientation="vertical" />
+
+            <CheckBox
+                android:id="@+id/use_bip39"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/half_standard_margin"
+                android:text="@string/restore_seed_protected" />
+
+            <TextView
+                android:id="@+id/bip39_info"
+                style="@style/NormalText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/password_wallet_recovery" />
+
+            <TextView
+                android:labelFor="@+id/bip39_passphrase"
+                android:id="@+id/bip39_passphrase_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/standard_margin"
+                android:text="@string/set_bip39_passphrase"
+                android:textAppearance="?android:attr/textAppearanceMedium" />
+
+            <EditText
+                android:id="@+id/bip39_passphrase"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/panel_bg"
+                android:ems="10"
+                android:inputType="textNoSuggestions"
+                android:saveEnabled="false"
+                android:importantForAutofill="no"
+                android:imeOptions="flagNoPersonalizedLearning"
+                android:padding="14dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted" />
         </LinearLayout>
-    </ScrollView>
-</FrameLayout>
+
+        <TextView
+            android:id="@+id/restore_message"
+            style="@style/ErrorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/button_next"
+            style="@style/IntroFooterPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:text="@string/button_next"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/button_back"
+                style="@style/IntroFooterSecondaryButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/button_back" />
+
+            <Button
+                android:id="@+id/seed_entry_skip"
+                style="@style/IntroFooterGhostButton"
+                android:layout_width="0dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/button_skip"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

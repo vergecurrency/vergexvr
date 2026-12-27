@@ -55,8 +55,8 @@ public class PayWithDialog extends DialogFragment {
     @Override @NonNull
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         final WalletApplication app = (WalletApplication) getActivity().getApplication();
-        final LayoutInflater inflater = LayoutInflater.from(getActivity());
-        final View view = inflater.inflate(R.layout.select_pay_with, null);
+        final LayoutInflater inflater = getLayoutInflater();
+        final View view = inflater.inflate(R.layout.select_pay_with, new android.widget.FrameLayout(requireContext()), false);
 
         final CoinURI uri;
         final CoinType type;

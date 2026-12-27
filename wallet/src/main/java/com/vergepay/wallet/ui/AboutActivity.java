@@ -2,6 +2,7 @@ package com.vergepay.wallet.ui;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.view.Window;
 import android.widget.TextView;
@@ -17,6 +18,9 @@ public class AboutActivity extends BaseWalletActivity {
 
         setContentView(R.layout.activity_about);
         setupWrapperHeader();
+
+        TextView stealthPqCredit = findViewById(R.id.about_credits_stealthpq);
+        stealthPqCredit.setMovementMethod(LinkMovementMethod.getInstance());
 
         TextView version = findViewById(R.id.about_version);
         if (getWalletApplication().packageInfo() != null) {

@@ -11,40 +11,48 @@
         android:id="@+id/wrapper_nav_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="4dp"
-        android:layout_marginRight="4dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
         android:background="@drawable/account_nav_bar_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="6dp"
-        android:paddingTop="8dp"
-        android:paddingRight="6dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="6dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="4dp">
 
         <ImageButton
             android:id="@+id/wrapper_back"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/account_nav_overflow_bg"
-            android:contentDescription="@string/navigation_drawer_open"
+            android:contentDescription="@string/wallet_back"
             android:padding="10dp"
             android:scaleType="centerInside"
-            android:src="@drawable/abc_ic_ab_back_material" />
+            android:src="@drawable/ic_wallet_back" />
 
         <TextView
             android:id="@+id/wrapper_title"
             style="@style/NormalText"
+            android:breakStrategy="balanced"
             android:layout_width="0dp"
-            android:layout_height="46dp"
-            android:layout_marginLeft="8dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:textStyle="bold"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-condensed"
+            android:fontFamily="@font/space_grotesk"
             android:gravity="center_vertical"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="20sp" />
+            android:textSize="23sp" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/stroke_soft" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -60,9 +68,7 @@
             android:paddingBottom="@dimen/activity_vertical_margin"
             android:paddingTop="@dimen/activity_vertical_margin"
             android:paddingStart="@dimen/activity_horizontal_margin"
-            android:paddingLeft="@dimen/activity_horizontal_margin"
-            android:paddingEnd="@dimen/activity_horizontal_margin"
-            android:paddingRight="@dimen/activity_horizontal_margin">
+            android:paddingEnd="@dimen/activity_horizontal_margin">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -84,7 +90,6 @@
                     style="@style/NormalText"
                     tools:text="X.Y.Z"
                     android:layout_below="@+id/textView"
-                    android:layout_alignLeft="@+id/textView"
                     android:layout_alignStart="@+id/textView" />
             </RelativeLayout>
 
@@ -117,7 +122,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/NormalText"
-                    android:paddingRight="8dp"
+                    android:paddingStart="0dp"
                     android:paddingEnd="8dp"
                     android:text="@string/font_icon_language"
                     tools:text="A#"/>
@@ -159,6 +164,14 @@
                 android:autoLink="web"
                 android:paddingTop="16dp"
                 android:text="@string/about_credits_electrum" />
+
+            <TextView
+                android:id="@+id/about_credits_stealthpq"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/NormalText"
+                android:paddingTop="16dp"
+                android:text="@string/about_credits_stealthpq" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -216,6 +229,7 @@
                 android:text="@string/about_credits_exchange_rates" />
 
             <ImageView
+                android:contentDescription="@null"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"

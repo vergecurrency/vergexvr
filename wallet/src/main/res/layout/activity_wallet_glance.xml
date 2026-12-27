@@ -5,9 +5,9 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@android:color/transparent"
-    android:paddingLeft="8dp"
+    android:paddingStart="8dp"
     android:paddingTop="8dp"
-    android:paddingRight="8dp"
+    android:paddingEnd="8dp"
     android:paddingBottom="8dp">
 
     <LinearLayout
@@ -20,16 +20,16 @@
         android:focusable="true"
         android:gravity="end"
         android:orientation="vertical"
-        android:paddingLeft="24dp"
+        android:paddingStart="24dp"
         android:paddingTop="18dp"
-        android:paddingRight="24dp"
+        android:paddingEnd="24dp"
         android:paddingBottom="18dp">
 
         <TextView
             android:id="@+id/wallet_glance_amount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/orbitron_medium"
+            android:fontFamily="@font/space_grotesk"
             android:gravity="end"
             android:includeFontPadding="false"
             android:letterSpacing="-0.04"
@@ -46,7 +46,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/space_grotesk"
             android:gravity="end"
             android:shadowColor="#CC000000"
             android:shadowDx="0"

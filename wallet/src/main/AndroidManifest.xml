@@ -10,10 +10,6 @@
     <uses-sdk tools:overrideLibrary="org.torproject.jni" />
 
     <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.NFC"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -55,9 +51,19 @@
         android:smallScreens="true"
         android:xlargeScreens="true"/>
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+
     <application
         android:name="com.vergepay.wallet.WalletApplication"
         android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:supportsRtl="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -65,7 +71,6 @@
         android:theme="@style/AppTheme">
         <activity
             android:name="com.vergepay.wallet.ui.WalletActivity"
-            android:label="@string/app_name"
             android:theme="@style/AppTheme"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
@@ -88,6 +93,10 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="com.vergepay.wallet.ui.TestnetSetupActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name="com.vergepay.wallet.ui.IntroActivity"
             android:theme="@style/AppThemeNoTitleBar"
             android:windowSoftInputMode="adjustResize">
@@ -104,7 +113,6 @@
         </activity>
         <activity
             android:name="com.vergepay.wallet.ui.ScanActivity"
-            android:screenOrientation="sensor"
             android:stateNotNeeded="true"
             android:theme="@style/AppThemeNoTitleBar"
             android:windowSoftInputMode="stateAlwaysHidden"/>
@@ -154,6 +162,14 @@
                 android:name="androidx.core.app.NavUtils.PARENT_ACTIVITY"
                 android:value="com.vergepay.wallet.ui.WalletActivity"/>
         </activity>
+
+        <activity
+            android:name="com.vergepay.wallet.ui.NetworkRestartActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":network_restart"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity
             android:name="com.vergepay.wallet.ui.ConnectionsActivity"
             android:parentActivityName="com.vergepay.wallet.ui.SettingsActivity"
@@ -241,19 +257,19 @@
 
         <provider
             android:name="com.vergepay.wallet.ExchangeRatesProvider"
-            android:authorities="com.vergepay.wallet.exchange_rates"
+            android:authorities="${applicationId}.exchange_rates"
             android:exported="false"/>
         <provider
             android:name="com.vergepay.wallet.AddressBookProvider"
-            android:authorities="com.vergepay.wallet.address_book"
+            android:authorities="${applicationId}.address_book"
             android:exported="false"/>
         <provider
             android:name=".ExchangeHistoryProvider"
-            android:authorities="com.vergepay.wallet.exchange_history"
+            android:authorities="${applicationId}.exchange_history"
             android:exported="false"/>
         <provider
             android:name="com.vergepay.wallet.ui.summary.WalletSummaryProvider"
-            android:authorities="com.vergepay.wallet.wallet_summary"
+            android:authorities="${applicationId}.wallet_summary"
             android:exported="true"
             android:readPermission="com.vergepay.wallet.permission.READ_WALLET_SUMMARY" />
 

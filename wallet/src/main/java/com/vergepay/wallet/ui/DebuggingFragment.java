@@ -24,9 +24,8 @@ import org.bitcoinj.wallet.Protos;
 import org.spongycastle.crypto.params.KeyParameter;
 import org.spongycastle.util.encoders.Hex;
 
-import java.io.UnsupportedEncodingException;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
-import java.text.Normalizer;
 import java.util.Arrays;
 
 import javax.annotation.Nullable;
@@ -120,19 +119,25 @@ public class DebuggingFragment extends Fragment {
 
     private void maybeStartPasswordTestTask() {
         if (passwordTestTask == null) {
-            passwordTestTask = new PasswordTestTask();
+            Dialogs.ProgressDialogFragment.show(getFragmentManager(),
+                    getString(R.string.seed_working), PROCESSING_DIALOG_TAG);
+            passwordTestTask = new PasswordTestTask(this);
             passwordTestTask.execute();
         }
     }
 
-    private class PasswordTestTask extends AsyncTask<Void, Void, Void> {
-        UnlockResult result = new UnlockResult();
+    private static final class PasswordTestTask extends AsyncTask<Void, Void, Void> {
+        private final WeakReference<DebuggingFragment> owner;
+        private final Wallet wallet;
+        private final CharSequence password;
 
-        @Override
-        protected void onPreExecute() {
-            Dialogs.ProgressDialogFragment.show(getFragmentManager(),
-                    getString(R.string.seed_working), PROCESSING_DIALOG_TAG);
+        PasswordTestTask(DebuggingFragment fragment) {
+            owner = new WeakReference<>(fragment);
+            wallet = fragment.wallet;
+            password = fragment.password == null ? null : fragment.password.toString();
         }
+
+        private UnlockResult result = new UnlockResult();
 
         @Override
         protected Void doInBackground(Void... params) {
@@ -159,33 +164,40 @@ public class DebuggingFragment extends Fragment {
             }
         }
 
-        protected void onPostExecute(Void aVoid) {
-            passwordTestTask = null;
-            if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), PROCESSING_DIALOG_TAG)) return;
-
-            String yes = getString(R.string.yes);
-            String no = getString(R.string.no);
-
-            String message = getString(R.string.debugging_test_wallet_password_results,
-                    result.isUnlockSuccess ? yes : no, result.inputFingerprint, result.keyFingerprint);
-            if (result.scryptParams != null) {
-                Protos.ScryptParameters sp = result.scryptParams;
-                message += "\n\nScrypt:" +
-                        "\nS = " + Hex.toHexString(sp.getSalt().toByteArray()) +
-                        "\nN = " + sp.getN() +
-                        "\nP = " + sp.getP() +
-                        "\nR = " + sp.getR();
-            }
-            if (result.error != null) {
-                message += "\n\n" + result.error;
-            }
-            DialogBuilder.warn(getActivity(), R.string.debugging_test_wallet_password)
-                    .setMessage(message)
-                    .setPositiveButton(R.string.button_ok, null).create().show();
+        @Override
+        protected void onPostExecute(Void unused) {
+            DebuggingFragment fragment = owner.get();
+            if (fragment != null) fragment.onPasswordTested(result);
         }
     }
 
-    private String getFingerprint(byte[] b) {
+    private void onPasswordTested(UnlockResult result) {
+        passwordTestTask = null;
+        password = null;
+        if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), PROCESSING_DIALOG_TAG)) return;
+
+        String yes = getString(R.string.yes);
+        String no = getString(R.string.no);
+
+        String message = getString(R.string.debugging_test_wallet_password_results,
+                result.isUnlockSuccess ? yes : no, result.inputFingerprint, result.keyFingerprint);
+        if (result.scryptParams != null) {
+            Protos.ScryptParameters sp = result.scryptParams;
+            message += "\n\nScrypt:" +
+                    "\nS = " + Hex.toHexString(sp.getSalt().toByteArray()) +
+                    "\nN = " + sp.getN() +
+                    "\nP = " + sp.getP() +
+                    "\nR = " + sp.getR();
+        }
+        if (result.error != null) {
+            message += "\n\n" + result.error;
+        }
+        DialogBuilder.warn(getActivity(), R.string.debugging_test_wallet_password)
+                .setMessage(message)
+                .setPositiveButton(R.string.button_ok, null).create().show();
+    }
+
+    private static String getFingerprint(byte[] b) {
         String inputFingerprint;
         inputFingerprint = Hex.toHexString(Arrays.copyOf(Sha256Hash.create(b).getBytes(), 4));
         return inputFingerprint;

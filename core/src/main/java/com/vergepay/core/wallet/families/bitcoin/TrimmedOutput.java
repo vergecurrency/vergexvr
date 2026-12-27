@@ -10,7 +10,7 @@ import org.bitcoinj.core.TransactionOutput;
 /**
  * @author John L. Jegutanis
  */
-public class TrimmedOutput extends TransactionOutput {
+public class TrimmedOutput extends com.vergepay.core.pq.VergeTransactionOutput {
     final Sha256Hash txHash; // Is null if attached to a transaction
     final long index;
 

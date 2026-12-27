@@ -50,8 +50,8 @@ public class ConfirmAddCoinUnlockWalletDialog extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         final CoinType type = (CoinType) getArguments().getSerializable(ADD_COIN);
         final boolean askPassword = getArguments().getBoolean(ASK_PASSWORD);
-        final LayoutInflater inflater = LayoutInflater.from(getActivity());
-        final View view = inflater.inflate(R.layout.add_account_dialog, null);
+        final LayoutInflater inflater = getLayoutInflater();
+        final View view = inflater.inflate(R.layout.add_account_dialog, new android.widget.FrameLayout(requireContext()), false);
         final TextView passwordMessage = view.findViewById(R.id.password_message);
         final EditText password = view.findViewById(R.id.password);
         final EditText description = view.findViewById(R.id.edit_account_description);

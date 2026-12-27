@@ -2,6 +2,7 @@
 <resources>
     <string-array name="visual_theme_entries">
         <item>@string/theme_default</item>
+        <item>@string/theme_retrowave</item>
         <item>@string/theme_arcade</item>
         <item>@string/theme_terminal</item>
         <item>@string/theme_midnight_oled</item>
@@ -10,6 +11,7 @@
 
     <string-array name="visual_theme_values">
         <item>default</item>
+        <item>retrowave</item>
         <item>arcade</item>
         <item>terminal</item>
         <item>midnight_oled</item>

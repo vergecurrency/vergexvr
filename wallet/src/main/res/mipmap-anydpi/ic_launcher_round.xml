@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:gravity="fill"
-    android:src="@drawable/ic_launcher" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#32053A" android:pathData="M54,1A53,53 0,1 1,54,107A53,53 0,1 1,54,1Z" />
+    <path
+        android:fillColor="#35BCDB"
+        android:pathData="M26,24H35L54,68L73,24H82L54,87Z M44,24H64L54,47Z" />
+</vector>

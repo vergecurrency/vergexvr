@@ -1,10 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:insetLeft="0dp"
-    android:insetTop="0dp"
-    android:insetRight="0dp"
-    android:insetBottom="0dp">
-    <bitmap
-        android:gravity="fill"
-        android:src="@drawable/ic_launcher" />
-</inset>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#35BCDB"
+        android:pathData="M26,24H35L54,68L73,24H82L54,87Z M44,24H64L54,47Z" />
+</vector>

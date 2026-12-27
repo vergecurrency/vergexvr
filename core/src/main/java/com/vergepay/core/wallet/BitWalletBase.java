@@ -46,7 +46,7 @@ import javax.annotation.Nullable;
  *
  *
  */
-abstract public class BitWalletBase extends TransactionWatcherWallet implements KeyBag {
+abstract public class BitWalletBase extends TransactionWatcherWallet implements KeyBag, com.vergepay.core.pq.PqKeyBag {
     private static final Logger log = LoggerFactory.getLogger(BitWalletBase.class);
 
     private final TransactionCreator transactionCreator;
@@ -99,11 +99,16 @@ abstract public class BitWalletBase extends TransactionWatcherWallet implements 
 
     @Override
     public boolean isAddressMine(AbstractAddress address) {
+        if (address instanceof BitAddress && ((BitAddress) address).isPq()) {
+            return address.getType().equals(type) && isPqAddressMine(((BitAddress) address).getPqAddress());
+        }
         return address != null && address.getType().equals(type) &&
                 (isP2SHAddress(address) ?
                         isPayToScriptHashMine(getHash160(address)) :
                         isPubKeyHashMine(getHash160(address)));
     }
+
+    @Override public boolean isPqAddressMine(com.vergepay.core.pq.PqAddress address) { return false; }
 
     @Override
     public void signMessage(SignedMessage unsignedMessage, @Nullable KeyParameter aesKey) {
@@ -113,6 +118,10 @@ abstract public class BitWalletBase extends TransactionWatcherWallet implements 
             ECKey key;
             try {
                 BitAddress address = BitAddress.from(type, unsignedMessage.getAddress());
+                if (address.isPq()) {
+                    unsignedMessage.status = SignedMessage.Status.AddressMalformed;
+                    return;
+                }
                 key = findKeyFromPubHash(address.getHash160());
             } catch (AddressMalformedException e) {
                 unsignedMessage.status = SignedMessage.Status.AddressMalformed;
@@ -143,7 +152,12 @@ abstract public class BitWalletBase extends TransactionWatcherWallet implements 
         try {
             ECKey pubKey = ECKey.signedMessageToKey(
                     type.getSignedMessageHeader(), signedMessage.message, signedMessage.signature);
-            byte[] expectedPubKeyHash = BitAddress.from(type, signedMessage.address).getHash160();
+            BitAddress address = BitAddress.from(type, signedMessage.address);
+            if (address.isPq()) {
+                signedMessage.status = SignedMessage.Status.InvalidSigningAddress;
+                return;
+            }
+            byte[] expectedPubKeyHash = address.getHash160();
             if (Arrays.equals(expectedPubKeyHash, pubKey.getPubKeyHash())) {
                 signedMessage.status = SignedMessage.Status.VerifiedOK;
             } else {
@@ -216,13 +230,11 @@ abstract public class BitWalletBase extends TransactionWatcherWallet implements 
      * @throws IllegalArgumentException if you try and complete the same SendRequest twice
      */
     public void completeTransaction(BitSendRequest req) throws WalletAccountException {
-        lock.lock();
         try {
+            // TransactionCreator locks mutation itself; PQ preparation persists before taking that lock.
             transactionCreator.completeTx(req);
         } catch (InsufficientMoneyException e) {
             throw new WalletAccountException(e);
-        } finally {
-            lock.unlock();
         }
     }
 

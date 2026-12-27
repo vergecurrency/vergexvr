@@ -8,7 +8,6 @@ import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
 import androidx.fragment.app.DialogFragment;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -71,8 +70,8 @@ public class CreateNewAddressDialog extends DialogFragment {
         if (account != null && account instanceof WalletPocketHD) {
             final WalletPocketHD pocketHD = (WalletPocketHD) account;
             if (pocketHD.canCreateFreshReceiveAddress()) {
-                final LayoutInflater inflater = LayoutInflater.from(getActivity());
-                final View view = inflater.inflate(R.layout.new_address_dialog, null);
+                final LayoutInflater inflater = getLayoutInflater();
+                final View view = inflater.inflate(R.layout.new_address_dialog, new android.widget.FrameLayout(requireContext()), false);
                 final TextView viewLabel = view.findViewById(R.id.new_address_label);
 
                 final DialogBuilder builder = new DialogBuilder(getActivity());

@@ -16,6 +16,9 @@
         android:name="android.permission.BLUETOOTH"
         tools:node="remove" />
     <uses-permission
+        android:name="android.permission.USE_BIOMETRIC"
+        tools:node="remove" />
+    <uses-permission
         android:name="android.permission.USE_FINGERPRINT"
         tools:node="remove" />
     <uses-permission
@@ -34,9 +37,11 @@
         tools:node="remove" />
     <uses-feature
         android:name="android.hardware.nfc"
+        android:required="false"
         tools:node="remove" />
     <uses-feature
         android:name="android.hardware.camera.flash"
+        android:required="false"
         tools:node="remove" />
     <uses-feature
         android:name="android.hardware.bluetooth"
@@ -52,6 +57,7 @@
         <!-- Meta-only manifest entries belong here so the main app build stays unchanged. -->
         <activity
             android:name="com.vergepay.wallet.ui.WalletActivity"
+            android:exported="true"
             android:screenOrientation="landscape"
             tools:replace="android:screenOrientation">
             <intent-filter tools:node="removeAll" />

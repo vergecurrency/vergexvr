@@ -68,8 +68,8 @@ public class SelectCoinTypeDialog extends DialogFragment {
             possibleTypes = new ArrayList<>(0);
         }
 
-        final LayoutInflater inflater = LayoutInflater.from(getActivity());
-        final View view = inflater.inflate(R.layout.select_coin_for_address, null);
+        final LayoutInflater inflater = getLayoutInflater();
+        final View view = inflater.inflate(R.layout.select_coin_for_address, new android.widget.FrameLayout(requireContext()), false);
         ViewGroup container = view.findViewById(R.id.pay_as_layout);
         int paddingBottom = getResources().getDimensionPixelSize(R.dimen.activity_vertical_margin);
 

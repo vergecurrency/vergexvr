@@ -9,8 +9,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingBottom="@dimen/activity_vertical_margin"
-        android:paddingLeft="@dimen/activity_horizontal_margin"
-        android:paddingRight="@dimen/activity_horizontal_margin"
+        android:paddingStart="@dimen/activity_horizontal_margin"
+        android:paddingEnd="@dimen/activity_horizontal_margin"
         android:paddingTop="@dimen/activity_vertical_margin">
 
         <TextView
@@ -53,6 +53,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:labelFor="@+id/password"
                 android:id="@+id/enter_password_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -60,6 +61,7 @@
                 android:textAppearance="?android:attr/textAppearanceMedium" />
 
             <EditText
+                android:importantForAutofill="no"
                 android:id="@+id/password"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -72,11 +74,11 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/send_button_bg"
-                android:fontFamily="sans-serif-condensed"
-                android:letterSpacing="0.1"
+                android:fontFamily="@font/space_grotesk"
+                android:letterSpacing="0"
                 android:text="@string/button_confirm"
-                android:textAllCaps="true"
-                android:textColor="@android:color/white"
+                android:textAllCaps="false"
+                android:textColor="@color/primary_button_text"
                 android:textSize="19sp" />
 
             <FrameLayout

@@ -1,10 +1,10 @@
 package com.vergepay.wallet.ui;
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.database.ContentObserver;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Message;
 import androidx.fragment.app.DialogFragment;
@@ -16,6 +16,11 @@ import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.RadioGroup;
+import com.vergepay.core.wallet.WalletPocketHD;
+import com.vergepay.core.wallet.families.bitcoin.BitAddress;
+import com.vergepay.wallet.ui.dialogs.PqReceiveDialog;
+import com.vergepay.wallet.ui.dialogs.StealthPqDialog;
 
 import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.coins.Value;
@@ -23,7 +28,6 @@ import com.vergepay.core.coins.families.BitFamily;
 import com.vergepay.core.coins.families.NxtFamily;
 import com.vergepay.core.exceptions.UnsupportedCoinTypeException;
 import com.vergepay.core.uri.CoinURI;
-import com.vergepay.core.util.GenericUtils;
 import com.vergepay.core.wallet.AbstractAddress;
 import com.vergepay.core.wallet.WalletAccount;
 import com.vergepay.wallet.AddressBookProvider;
@@ -48,7 +52,7 @@ import static com.vergepay.core.Preconditions.checkNotNull;
 /**
  *
  */
-public class AddressRequestFragment extends WalletFragment {
+public class AddressRequestFragment extends WalletFragment implements PqReceiveDialog.Listener {
     private static final Logger log = LoggerFactory.getLogger(AddressRequestFragment.class);
 
     private static final int UPDATE_VIEW = 0;
@@ -73,6 +77,10 @@ public class AddressRequestFragment extends WalletFragment {
     private View requestAmountRow;
     private View previousAddressesLink;
     private ImageView qrView;
+    private RadioGroup addressMode;
+    private View stealth;
+    private Boolean selectedPq;
+    private boolean updatingMode;
     String lastQrContent;
     ContentResolver resolver;
 
@@ -152,6 +160,9 @@ public class AddressRequestFragment extends WalletFragment {
             return;
         }
         type = account.getCoinType();
+        if (savedInstanceState != null && savedInstanceState.containsKey("pq_mode")) {
+            selectedPq = savedInstanceState.getBoolean("pq_mode");
+        }
     }
 
     @Override
@@ -167,6 +178,20 @@ public class AddressRequestFragment extends WalletFragment {
         requestAmountRow = view.findViewById(R.id.request_amount_row);
         previousAddressesLink = view.findViewById(R.id.view_previous_addresses);
         qrView = view.findViewById(R.id.qr_code);
+        addressMode = view.findViewById(R.id.request_address_mode);
+        stealth = view.findViewById(R.id.request_stealth);
+        stealth.setOnClickListener(button -> StealthPqDialog.open(getChildFragmentManager(), account, null));
+        addressMode.setOnCheckedChangeListener((group, checked) -> {
+            if (updatingMode || !(account instanceof WalletPocketHD)) return;
+            if (checked == R.id.request_mode_legacy) {
+                selectedPq = false;
+                updateView();
+            }
+        });
+        addressMode.findViewById(R.id.request_mode_pq).setOnClickListener(button -> {
+            updateView();
+            showPqAddressDialog(false);
+        });
 
         sendCoinAmountView.resetType(type, true);
         sendCoinAmountView.setListener(amountsListener);
@@ -244,26 +269,32 @@ public class AddressRequestFragment extends WalletFragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_share:
-                UiUtils.share(getActivity(), getUri());
-                return true;
-            case R.id.action_nearby_share:
-                UiUtils.shareNearby(getActivity(), getUri());
-                return true;
-            case R.id.action_copy:
-                UiUtils.copy(getActivity(), getUri());
-                return true;
-            case R.id.action_new_address:
-                showNewAddressDialog();
-                return true;
-            case R.id.action_edit_label:
-                EditAddressBookEntryFragment.edit(getFragmentManager(), type, receiveAddress);
-                return true;
-            default:
-                // Not one of ours. Perform default menu processing
-                return super.onOptionsItemSelected(item);
+        if (receiveAddress == null && item.getItemId() != R.id.action_new_address) {
+            Toast.makeText(getContext(), R.string.pq_unavailable, Toast.LENGTH_LONG).show();
+            return true;
         }
+        int id = item.getItemId();
+        if (id == R.id.action_share) {
+            UiUtils.share(getActivity(), getUri());
+            return true;
+        }
+        if (id == R.id.action_nearby_share) {
+            UiUtils.shareNearby(getActivity(), getUri());
+            return true;
+        }
+        if (id == R.id.action_copy) {
+            UiUtils.copy(getActivity(), getUri());
+            return true;
+        }
+        if (id == R.id.action_new_address) {
+            showNewAddressDialog();
+            return true;
+        }
+        if (id == R.id.action_edit_label) {
+            EditAddressBookEntryFragment.edit(getFragmentManager(), type, receiveAddress);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -280,20 +311,75 @@ public class AddressRequestFragment extends WalletFragment {
 
     private void showNewAddressDialog() {
         if (!isVisible() || !isResumed()) return;
+        if (receiveAddress instanceof BitAddress && ((BitAddress) receiveAddress).isPq()) {
+            WalletApplication application = (WalletApplication) requireActivity().getApplication();
+            if (application.getConfiguration().keepPqAddressStatic()) {
+                Toast.makeText(requireContext(), R.string.pq_static_address_enabled, Toast.LENGTH_LONG).show();
+                return;
+            }
+            showPqAddressDialog(true);
+            return;
+        }
         Dialogs.dismissAllowingStateLoss(getFragmentManager(), NEW_ADDRESS_TAG);
         DialogFragment dialog = CreateNewAddressDialog.getInstance(account);
         dialog.show(getFragmentManager(), NEW_ADDRESS_TAG);
     }
 
+    private void showPqAddressDialog(boolean fresh) {
+        if (!(account instanceof WalletPocketHD) || !((WalletPocketHD) account).isPqAvailable()) {
+            Toast.makeText(getContext(), R.string.pq_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (getChildFragmentManager().findFragmentByTag("pq_receive") == null) {
+            PqReceiveDialog.create(accountId, fresh).show(getChildFragmentManager(), "pq_receive");
+        }
+    }
+
+    public void onPqAddressReady(BitAddress address) {
+        selectedPq = true;
+        updateView();
+    }
+
+    @Override public void onPqAddressReady(BitAddress address, boolean migration) {
+        onPqAddressReady(address);
+    }
+
+    @Override public void onSaveInstanceState(@Nonnull Bundle state) {
+        if (selectedPq != null) state.putBoolean("pq_mode", selectedPq);
+        super.onSaveInstanceState(state);
+    }
+
     @Override
     public void updateView() {
         if (isRemoving() || isDetached()) return;
+        WalletPocketHD pocket = account instanceof WalletPocketHD ? (WalletPocketHD) account : null;
+        boolean showModes = showAddress == null && pocket != null && pocket.isPqActivated();
+        addressMode.setVisibility(showModes ? View.VISIBLE : View.GONE);
+        stealth.setVisibility(showModes && pocket.isStealthPqActivated() ? View.VISIBLE : View.GONE);
         receiveAddress = null;
         if (showAddress != null) {
             receiveAddress =  showAddress;
+        } else if (showModes) {
+            boolean pq = selectedPq != null ? selectedPq : pocket.hasPqKeys() && pocket.isPqAvailable();
+            updatingMode = true;
+            addressMode.check(pq ? R.id.request_mode_pq : R.id.request_mode_legacy);
+            addressMode.findViewById(R.id.request_mode_pq).setEnabled(pocket.isPqAvailable());
+            updatingMode = false;
+            try {
+                if (pq && !pocket.isPqAvailable()) throw new IllegalStateException("PQ connection unavailable");
+                receiveAddress = pq ? pocket.getCurrentPqReceiveAddress() : pocket.getLegacyReceiveAddress();
+            } catch (IllegalStateException unavailable) {
+                addressLabelView.setText(pocket.isPqAvailable() ? R.string.pq_discovery_locked : R.string.pq_unavailable);
+                addressView.setText("");
+                addressCopyView.setVisibility(View.GONE);
+                qrView.setVisibility(View.INVISIBLE);
+                lastQrContent = null;
+                return;
+            }
         } else {
             receiveAddress = account.getReceiveAddress();
         }
+        qrView.setVisibility(View.VISIBLE);
 
         // Don't show previous addresses link if we are showing a specific address
         if (showAddress == null && account.hasUsedAddresses()) {
@@ -338,13 +424,13 @@ public class AddressRequestFragment extends WalletFragment {
         label = resolveLabel(receiveAddress);
         if (label != null) {
             addressLabelView.setText(label);
-            addressLabelView.setTypeface(Typeface.DEFAULT);
+            addressLabelView.setTypeface(ResourcesCompat.getFont(addressLabelView.getContext(), R.font.space_grotesk));
             addressView.setText(receiveAddress.toString());
             addressView.setVisibility(View.VISIBLE);
             addressCopyView.setVisibility(View.VISIBLE);
         } else {
             addressLabelView.setText(getString(R.string.receive_address_label));
-            addressLabelView.setTypeface(Typeface.MONOSPACE);
+            addressLabelView.setTypeface(ResourcesCompat.getFont(addressLabelView.getContext(), R.font.space_grotesk));
             addressView.setText(receiveAddress.toString());
             addressView.setVisibility(View.VISIBLE);
             addressCopyView.setVisibility(View.VISIBLE);

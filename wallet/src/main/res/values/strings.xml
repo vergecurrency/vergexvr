@@ -14,7 +14,6 @@
     <string name="action_about">About</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_sign_verify_message">Sign/verify message</string>
-    <string name="action_get_verge">Get Verge</string>
     <string name="action_account_details">Account details</string>
     <string name="action_exchange_history">Exchange history</string>
     <string name="action_new_address">New address</string>
@@ -48,18 +47,22 @@
     <string name="button_agree">Agree</string>
     <string name="button_disagree">Disagree</string>
     <string name="button_execute">Execute</string>
-    <string name="button_install">Install</string>
     <string name="button_exit">Exit</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="scan_qr_code">Scan QR code</string>
     <string name="erase_address">Erase address</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="wallet_title_request">receive</string>
-    <string name="wallet_title_balance">balance</string>
-    <string name="wallet_title_send">send</string>
-    <string name="wallet_title_swap">swap</string>
-    <string name="wallet_title_games">games</string>
+    <string name="wallet_brand" translatable="false"><b>verge</b><font color="#9CA6B3">currency</font><font color="#57E2E5">.</font></string>
+    <string name="wallet_network_testnet" translatable="false">Testnet</string>
+    <string name="wallet_activity_heading">Transactions</string>
+    <string name="wallet_menu">More options</string>
+    <string name="wallet_back">Back</string>
+    <string name="wallet_title_request">Receive</string>
+    <string name="wallet_title_balance">Balance</string>
+    <string name="wallet_title_send">Send</string>
+    <string name="wallet_title_swap">Swap</string>
+    <string name="wallet_title_games">Games</string>
     <string name="wallet_locked_message">Your wallet is locked</string>
     <string name="wallet_is_not_locked_message">Your wallet is not locked</string>
     <string name="unlock_wallet_title">Unlock your wallet</string>
@@ -77,8 +80,7 @@
     <string name="trade">Exchange</string>
     <string name="receive">Receive</string>
     <!-- Welcome fragment -->
-    <string name="welcome_title">VergeXVR</string>
-    <string name="welcome_text">Welcome to TORdroid</string>
+    <string name="welcome_title" translatable="false">VergeXVR</string>
     <string name="create_wallet">Create a new wallet</string>
     <string name="restore_wallet">Restore a wallet</string>
     <!-- Intro -->
@@ -93,7 +95,6 @@
     <string name="seed_regenerate_title">Touch to generate a new recovery phrase</string>
     <string name="backed_up_seed">I have safely stored my recovery phrase</string>
     <!-- Restore fragment -->
-    <string name="restore_info">Please enter your recovery seedphrase words, or scan a private key QR code using the QR icon.</string>
     <string name="restore_seed_protected">Use a BIP39 passphrase</string>
     <string name="restore_skip_title">Skipping verification</string>
     <string name="restore_skip_info1">Please make sure that your recovery phrase matches the following:</string>
@@ -108,21 +109,17 @@
     <string name="wallet_update_message">A new version of TORdroid is available, it contains new features and fixes.</string>
     <string name="pay_with">Send with</string>
     <string name="exchange_and_pay_title">Exchange and send</string>
-    <string name="page_label_receive_xvg">Receive $XVG</string>
-    <string name="page_label_send_xvg">Send $XVG</string>
-    <string name="page_label_swap">Swap</string>
-    <string name="page_label_games">Games</string>
     <!-- PayToDialog-->
     <!-- Ambiguous address means that the wallet cannot deduce the correct address coin type -->
     <string name="ambiguous_address_title">Ambiguous address</string>
     <string name="ambiguous_address_message">Please select the correct coin type</string>
     <!-- Balance fragment -->
     <string name="wallet_transactions_coinbase">Mined</string>
-    <string name="history_empty">No Verge (XVG) received yet!\n\nSwipe down to refresh the balance.\n\nSwipe left or right for your receiving address, swipe right to send $XVG!</string>
+    <string name="history_empty">No transactions yet. Tap Receive to share your address, or pull down to refresh.</string>
 <!--    <string name="history_empty">No coins received so far!\n\nYou can get some through an exchange, or trading/selling goods or services.</string>-->
-    <string name="sent_to">sent to</string>
-    <string name="received_with">received with</string>
-    <string name="received_from">received from</string>
+    <string name="sent_to">Sent to</string>
+    <string name="received_with">Received with</string>
+    <string name="received_from">Received from</string>
     <string name="get_tx_info_error">Could not get transaction information</string>
     <string name="disconnected_label">No connection</string>
     <string name="connection_status_network_waiting">Waiting for network</string>
@@ -132,6 +129,9 @@
     <string name="connection_status_connecting_over_tor">Tor ready, connecting to Verge</string>
     <string name="connection_status_syncing_over_tor">Syncing wallet over Tor</string>
     <string name="connection_status_connected_over_tor">Connected to Verge over Tor</string>
+    <string name="connection_status_connecting_testnet">Connecting to Verge testnet</string>
+    <string name="connection_status_connected_testnet">Connected to Verge testnet</string>
+    <string name="connection_status_syncing_testnet">Syncing wallet with Verge testnet</string>
     <string name="connection_status_reconnecting_over_tor">Wallet loaded, reconnecting</string>
     <string name="wallet_summary_widget_description">Current wallet amount and USD value</string>
     <string name="wallet_summary_empty_amount">No wallet loaded</string>
@@ -142,18 +142,26 @@
     <string name="get_tx_broadcast_error">Transaction broadcast error</string>
     <string name="title_activity_connections">Connections</string>
     <string name="pref_summary_connections">Choose which Verge server the wallet uses and reconnect immediately.</string>
+    <string name="pref_title_network_category">Network</string>
+    <string name="pref_network_mainnet">Mainnet</string>
+    <string name="pref_title_network">Use testnet</string>
+    <string name="pref_summary_network">Switching restarts the app. A new testnet wallet uses your mainnet recovery phrase. Balances and connections stay separate.</string>
+    <string name="testnet_setup_info">Your testnet wallet will use your mainnet recovery phrase and the same wallet password, if set. You won’t need to enter your recovery words.</string>
+    <string name="testnet_setup_failed">Could not set up the testnet wallet. Try again or return to mainnet.</string>
+    <string name="testnet_back_to_mainnet">Back to mainnet</string>
+    <string name="network_change_failed">Could not save the network setting. Try again.</string>
+    <string name="pref_connection_option_testnet_local" translatable="false">testnet.electrum-verge.cloud:51001</string>
     <string name="connections_status_server_label">Server</string>
-    <string name="connections_status_endpoint_state">%1$s - %2$s</string>
+    <string name="connections_status_endpoint_state" translatable="false">%1$s - %2$s</string>
     <string name="pref_title_saved_connections">Saved servers</string>
     <string name="pref_summary_saved_connections">Verge randomizes across this saved server pool on startup and falls through the rest immediately if one fails.</string>
     <string name="pref_title_verge_connection_profile">Verge server</string>
-    <string name="pref_summary_verge_connection_profile">Pick a specific Verge server. All connections are routed through Tor.</string>
-    <string name="pref_connection_option_legacy_onion">7eagtn6nsmlyjhjv647ejj4j4orgb2cotoc5dl73qpamhvbvioao4zad.onion:50001</string>
-    <string name="pref_connection_option_electrum_cloud">electrum-verge.cloud:50001</string>
-    <string name="pref_connection_option_electrum_cloud_ssl">electrum-verge.cloud:50002</string>
-    <string name="pref_connection_option_electrumx_cloud">electrumx-verge.cloud:50001</string>
-    <string name="pref_connection_option_electrumx_cloud_ssl">electrumx-verge.cloud:50002</string>
-    <string name="pref_connection_option_electrumx_onion_host1">j24ru5qhxuzw3iq6kxhwpxdg4ulzipziflbxsysmo6znsv4i4vaiqmid.onion:50001</string>
+    <string name="pref_connection_option_legacy_onion" translatable="false">7eagtn6nsmlyjhjv647ejj4j4orgb2cotoc5dl73qpamhvbvioao4zad.onion:50001</string>
+    <string name="pref_connection_option_electrum_cloud" translatable="false">electrum-verge.cloud:50001</string>
+    <string name="pref_connection_option_electrum_cloud_ssl" translatable="false">electrum-verge.cloud:50002</string>
+    <string name="pref_connection_option_electrumx_cloud" translatable="false">electrumx-verge.cloud:50001</string>
+    <string name="pref_connection_option_electrumx_cloud_ssl" translatable="false">electrumx-verge.cloud:50002</string>
+    <string name="pref_connection_option_electrumx_onion_host1" translatable="false">j24ru5qhxuzw3iq6kxhwpxdg4ulzipziflbxsysmo6znsv4i4vaiqmid.onion:50001</string>
     <string name="pref_connection_selected">Selected</string>
     <string name="pref_connection_connected">Connected now</string>
     <string name="pref_connection_connecting">Connecting now</string>
@@ -161,18 +169,17 @@
     <string name="connections_status_trying_saved_servers">Trying saved servers</string>
     <string name="pref_title_add_custom_connection_dialog">Add custom server</string>
     <string name="pref_title_add_custom_connection_button">+ Custom Server</string>
-    <string name="pref_summary_add_custom_connection">Enter a host and port to add another Verge server to the list.</string>
     <string name="connection_host_hint">Server host</string>
     <string name="connection_port_hint">Port</string>
     <string name="connection_protocol_hint">Server type</string>
     <string name="connection_protocol_summary">Choose Electrum for legacy servers and ElectrumX for modern ElectrumX backends.</string>
-    <string name="connection_protocol_electrum">Electrum</string>
-    <string name="connection_protocol_electrumx">ElectrumX</string>
+    <string name="connection_protocol_electrum" translatable="false">Electrum</string>
+    <string name="connection_protocol_electrumx" translatable="false">ElectrumX</string>
     <string name="connection_protocol_auto">Auto</string>
     <string name="connection_transport_hint">Transport</string>
     <string name="connection_transport_summary">Choose TCP for plain Electrum over Tor or SSL for TLS over Tor.</string>
-    <string name="connection_transport_tcp">TCP</string>
-    <string name="connection_transport_ssl">SSL</string>
+    <string name="connection_transport_tcp" translatable="false">TCP</string>
+    <string name="connection_transport_ssl" translatable="false">SSL</string>
     <string name="connection_error_host_required">Enter a server host.</string>
     <string name="connection_error_port_invalid">Enter a valid port between 1 and 65535.</string>
     <!-- Receive fragment -->
@@ -184,7 +191,7 @@
     <!-- Send Activity -->
     <string name="send_coins_activity_title">Send coins</string>
     <!-- Send fragment -->
-    <string name="send_coins_fragment_receiving_address_tip">Enter an XVG address or a web3 name, ex: DQuGAFQy6R47Nj1UNYjKpYZvTS9QvAsyQN or sunerok.wallet</string>
+    <string name="send_coins_fragment_receiving_address_tip">Enter an XVG address or a web3 name, such as sunerok.wallet</string>
     <string name="send_coins_error_network">Could not connect to the coin network</string>
     <string name="send_coins_error_dust">The sending amount is too small and will be rejected by the network</string>
     <!-- Here the %1$s is a detailed error message -->
@@ -197,9 +204,9 @@
     <string name="send_add_contact">Add contact</string>
     <string name="send_edit_contact">Edit contact</string>
     <string name="send_use_contact">Use contact</string>
-    <string name="send_contact_use_arrow">→</string>
+    <string name="send_contact_use_arrow" translatable="false">→</string>
     <string name="send_resolved_domain_label">Sending to web3 address:</string>
-    <string name="send_resolved_domain_check">✓</string>
+    <string name="send_resolved_domain_check" translatable="false">✓</string>
     <string name="contact_name_required">Enter a contact name.</string>
     <string name="contact_address_required">Enter a contact address.</string>
     <string name="save_scanned_address_title">Save scanned address?</string>
@@ -229,7 +236,10 @@
     <!-- Here the \"%1$s\" is the "password"-->
     <string name="password_too_common_error">Password \"%1$s\" is too common to be safely used.</string>
     <!-- The %1$d is a number of characters, usually 10 characters -->
-    <string name="password_too_short_error">Password is too short, minimum %1$d characters.</string>
+    <plurals name="password_too_short_error">
+        <item quantity="one">Password is too short. Minimum length is %1$d character.</item>
+        <item quantity="other">Password is too short, minimum %1$d characters.</item>
+    </plurals>
     <string name="passwords_mismatch">Passwords don\'t match</string>
     <string name="password_error">Could not proceed, password errors detected.</string>
     <string name="password_skip_warn">Are you sure you want to Skip making a password?</string>
@@ -269,13 +279,14 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">About Verge Android</string>
-    <string name="app_name_long">Verge Android</string>
+    <string name="title_activity_about">About Verge VXR for Android and Meta VR</string>
+    <string name="app_name_long" translatable="false">Verge VXR</string>
     <string name="about_licence">based on Coinomi and Mycellium with added security and privacy measures.</string>
     <string name="about_credits_translations">Translations provided by:</string>
     <string name="about_credits_translations_credits" translatable="false">Tamara Castellano (Italian)\nJorge Nicolas Karmis (Spanish)\nGeorge Kimionis (Greek)\n@visvirial (Japanese)\nДенис Рейн (Russian, Ukrainian)</string>
     <string name="about_credits_bitcoinj">Uses Bitcoinj library</string>
     <string name="about_credits_electrum">Uses Electrum server software </string>
+    <string name="about_credits_stealthpq" translatable="false"><a href="https://github.com/justinvforvendetta/stealthpq">StealthPQ</a>\nCopyright © 2026 <a href="https://github.com/justinvforvendetta">Justin Valo</a></string>
 	<string name="about_credits_github">Verge XVR created by Sunerok, feel free to open an issue or contribute to the source code here: https://github.com/vergecurrency/vergexvr</string>
     <string name="about_credits_swat69">Special thanks to swat69</string>
     <string name="about_credits_schildbach">Influenced by Andreas Schildbach\nhttps://github.com/schildbach/bitcoin-wallet/</string>
@@ -316,7 +327,7 @@
     <string name="status_unknown">Transaction status unknown</string>
     <!-- Exchange Rates -->
     <string name="title_activity_exchange_rates">Exchange rates</string>
-    <string name="title_activity_tetris">Tetris</string>
+    <string name="title_activity_tetris" translatable="false">Tetris</string>
     <!-- %1$s is the symbol of a fiat currency e.g. Set EUR as a ... -->
     <string name="set_local_currency">Set %1$s as a local currency</string>
     <string name="exchange_rates_loading">Loading exchange rates</string>
@@ -342,15 +353,18 @@
     <string name="pref_title_appearance">Appearance</string>
     <string name="pref_title_theme">Theme</string>
     <string name="pref_summary_theme">Choose the wallet color and type style</string>
-    <string name="theme_default">Default (Retrowave)</string>
-    <string name="theme_arcade">Arcade</string>
-    <string name="theme_terminal">80’s Terminal</string>
-    <string name="theme_midnight_oled">Midnight OLED</string>
-    <string name="theme_game_boy">Game Boy</string>
+    <string name="theme_default">Verge Currency (default)</string>
+    <string name="theme_retrowave" translatable="false">Retrowave</string>
+    <string name="theme_arcade" translatable="false">Arcade</string>
+    <string name="theme_terminal" translatable="false">80’s Terminal</string>
+    <string name="theme_midnight_oled" translatable="false">Midnight OLED</string>
+    <string name="theme_game_boy" translatable="false">Game Boy</string>
     <string name="pref_title_restore_wallet">Restore or Create New Wallet</string>
-    <string name="pref_title_exchange_rates">Exchange rates</string>
     <string name="pref_title_manual_receiving_addresses">Static receiving addresses</string>
     <string name="pref_summary_manual_receiving_addresses">Do not automatically create a new address for every transaction.</string>
+    <string name="pref_title_keep_pq_address_static">Keep PQ receive address static</string>
+    <string name="pref_summary_keep_pq_address_static">Reuse your current post-quantum receive address. Turn this off to allow generating fresh PQ addresses from the same recovery phrase.</string>
+    <string name="pq_static_address_enabled">Your PQ receive address is set to remain static. Turn off “Keep PQ receive address static” in Settings to generate a new one.</string>
     <!-- Show Seed -->
     <string name="title_activity_show_seed">Show recovery phrase</string>
     <string name="seed_not_available_title">No recovery phrase found</string>
@@ -509,21 +523,25 @@ The user of the wallet agrees to arbitrate any dispute arising from or in connec
 This disclaimer was amended for the last time on January 1st, 2016.</string>
 
 	<string name="use_pincode_only">Use pincode only</string>
-    <string name="use_fingerprint_pincode">Use fingerprint + pincode</string>
+    <string name="use_fingerprint_pincode">Use biometrics and PIN</string>
     <string name="skip_button_label">Skip</string>
-    <string name="app_lock_description">App lock allows you to secure your wallet using PIN-code or fingerprint (if it\'s present on your phone). You can add app lock later in Settings menu</string>
-    <string name="error_no_fingerprints">In order to use fingerprint app lock, please add atleast one fingerprint at Android Security settings</string>
-    <string name="add_fingerprint_label">Touch your fingerprint sensor to add fingerprint app lock</string>
+    <string name="app_lock_description">Lock the wallet with a PIN and optionally use strong biometrics, such as a fingerprint. You can also set this up later in Settings.</string>
+    <string name="error_no_fingerprints">Set up a strong biometric in Android settings first.</string>
+    <string name="add_fingerprint_label">Confirm biometrics for app lock</string>
     <string name="enter_your_pincode">Enter your pincode</string>
-    <string name="finger_not_recognized">Finger is not recognized</string>
     <string name="wrong_pincode">Wrong pincode</string>
-	<string name="touch_fingerprint_label">Scan your finger to unlock app</string>
+	<string name="touch_fingerprint_label">Unlock Verge</string>
     <string name="remove_app_lock">Remove app lock</string>
     <string name="https_vergecurrency_com_get_verge" translatable="false">https://vergecurrency.com/get-verge/</string>
+    <string name="pq_migration_button">Move legacy balance to PQ</string>
+    <string name="pq_migration_title">Move legacy balance to PQ?</string>
+    <string name="pq_migration_message">This creates a transaction that spends only your legacy-address funds to your own post-quantum address. The network fee is deducted from the amount. Your PQ funds are never included. You will review the exact transaction before signing.</string>
+    <string name="pq_migration_prepare_title">Prepare PQ migration</string>
+    <string name="pq_migration_unavailable">Connect to a PQ-compatible server before migrating.</string>
 
     <string name="games_hero_title">Games</string>
     <string name="games_hero_subtitle">Take a break without leaving the wallet. Tetris is the first built-in game option.</string>
-    <string name="games_tetris_title">Tetris</string>
+    <string name="games_tetris_title" translatable="false">Tetris</string>
     <string name="games_tetris_description">Classic block stacking with score, lines, levels, next-piece preview, and fast-drop controls.</string>
     <string name="games_tetris_button">Play Tetris</string>
     <string name="games_reference_note">Reference inspiration: LyapunovJingci/Tetris on GitHub.</string>
@@ -543,11 +561,26 @@ This disclaimer was amended for the last time on January 1st, 2016.</string>
     <string name="tetris_right_button">Right</string>
     <string name="tetris_game_over_title">Game over</string>
     <string name="tetris_game_over_message">Final score: %1$d</string>
-    <string name="pref_title_meta_category">Meta</string>
+    <string name="pref_title_meta_category" translatable="false">Meta</string>
     <string name="pref_title_meta_startup_target">Start On Device Boot</string>
     <string name="pref_summary_meta_startup_target">Choose what opens automatically on supported Meta devices after startup.</string>
     <string name="pref_meta_startup_option_off">Off</string>
-    <string name="pref_meta_startup_option_glance">Glance</string>
+    <string name="pref_meta_startup_option_glance" translatable="false">Glance</string>
     <string name="pref_meta_startup_option_wallet">Wallet</string>
 
+    <string name="settings_security">Security and recovery</string>
+    <string name="settings_receiving">Receiving addresses</string>
+    <string name="settings_tools">Tools</string>
+    <string name="pin_hint_digits">Enter 4 digits to unlock</string>
+    <string name="restore_choose_length">How many words are in your recovery phrase?</string>
+    <plurals name="restore_length">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+    <string name="restore_word_instruction">Enter each word in order.</string>
+    <string name="restore_word_label">Word %1$d</string>
+    <string name="restore_check_word">Check word %1$d.</string>
+    <string name="restore_length_error">The number of words does not match the selected length.</string>
+    <string name="balance_usd" translatable="false">$%1$s USD</string>
+    <string name="pin_digit_placeholder" translatable="false">–</string>
 </resources>

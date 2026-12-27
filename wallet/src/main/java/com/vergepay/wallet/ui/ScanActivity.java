@@ -18,7 +18,6 @@ package com.vergepay.wallet.ui;
 
 
 import static android.Manifest.permission.CAMERA;
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 
@@ -42,7 +41,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.core.content.ContextCompat;
 import android.view.KeyEvent;
-import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.TextureView;
@@ -209,6 +207,7 @@ public final class ScanActivity extends FragmentActivity
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == Constants.PERMISSIONS_REQUEST_CAMERA) {
             if (!hasCameraPermission())
                 showErrorToast();
@@ -249,13 +248,6 @@ public final class ScanActivity extends FragmentActivity
     @Override
     public void surfaceChanged(final SurfaceHolder holder, final int format, final int width, final int height)
     {
-    }
-
-    @Override
-    public void onBackPressed()
-    {
-        setResult(RESULT_CANCELED);
-        finish();
     }
 
     @Override

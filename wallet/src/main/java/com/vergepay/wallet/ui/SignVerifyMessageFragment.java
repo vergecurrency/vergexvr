@@ -1,5 +1,7 @@
 package com.vergepay.wallet.ui;
 
+import java.lang.ref.WeakReference;
+
 import android.content.Context;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
@@ -13,7 +15,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import com.vergepay.core.coins.CoinType;
-import com.vergepay.core.wallet.AbstractAddress;
 import com.vergepay.core.wallet.SignedMessage;
 import com.vergepay.core.wallet.WalletAccount;
 import com.vergepay.wallet.Constants;
@@ -229,14 +230,27 @@ public class SignVerifyMessageFragment extends Fragment {
             } else {
                 signedMessage = new SignedMessage(address, message, signature);
             }
-            signVerifyMessageTask = new SignVerifyMessageTask(account, sign, password) {
-                @Override
-                protected void onPostExecute(SignedMessage message) {
-                    showSignVerifyStatus(message);
-                    signVerifyMessageTask = null;
-                }
-            };
+            signVerifyMessageTask = new MessageTask(this, sign, password);
             signVerifyMessageTask.execute(signedMessage);
+        }
+    }
+
+    private static final class MessageTask extends SignVerifyMessageTask {
+        private final WeakReference<SignVerifyMessageFragment> owner;
+
+        MessageTask(SignVerifyMessageFragment fragment, boolean sign, CharSequence password) {
+            super(fragment.account, sign, password == null ? null : password.toString());
+            owner = new WeakReference<>(fragment);
+        }
+
+        @Override
+        protected void onPostExecute(SignedMessage message) {
+            SignVerifyMessageFragment fragment = owner.get();
+            if (fragment == null) return;
+            fragment.signVerifyMessageTask = null;
+            if (fragment.isAdded() && fragment.getView() != null) {
+                fragment.showSignVerifyStatus(message);
+            }
         }
     }
 

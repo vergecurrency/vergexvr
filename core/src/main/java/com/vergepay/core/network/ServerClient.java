@@ -14,6 +14,9 @@ import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.exceptions.AddressMalformedException;
 import com.vergepay.core.network.interfaces.ConnectionEventListener;
 import com.vergepay.core.network.interfaces.TransactionEventListener;
+import com.vergepay.core.pq.PqNetwork;
+import com.vergepay.core.pq.PqProtocol;
+import com.vergepay.core.pq.StealthPqClient;
 import com.vergepay.core.wallet.AbstractAddress;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.core.wallet.families.bitcoin.BitBlockchainConnection;
@@ -79,7 +82,7 @@ public class ServerClient implements BitBlockchainConnection {
     // TODO, only one is supported at the moment. Change when accounts are supported.
     private final transient CopyOnWriteArrayList<ListenerRegistration<ConnectionEventListener>> eventListeners;
     private ServerAddress lastServerAddress;
-    private StratumClient stratumClient;
+    private volatile StratumClient stratumClient;
     private long retrySeconds = 0;
     private long reconnectAt = 0;
     private final Runnable connectionCheckTask = new Runnable() {
@@ -98,6 +101,8 @@ public class ServerClient implements BitBlockchainConnection {
     private boolean connectionBroadcasted;
     @Nullable private ServerAddress.Protocol activeProtocol;
     private final HashMap<String, AbstractAddress> subscribedScriptHashes = new HashMap<>();
+    private volatile boolean pqSupported;
+    private volatile StratumClient stealthPqTransport;
 
     public ServerClient(CoinAddress coinAddress, ConnectivityHelper connectivityHelper) {
         this.connectivityHelper = connectivityHelper;
@@ -140,6 +145,8 @@ public class ServerClient implements BitBlockchainConnection {
         activeProtocol = getInitialProtocol(lastServerAddress);
         protocolNegotiated = activeProtocol == ServerAddress.Protocol.LEGACY_ELECTRUM;
         connectionBroadcasted = false;
+        pqSupported = false;
+        stealthPqTransport = null;
         subscribedScriptHashes.clear();
         stratumClient = new StratumClient(lastServerAddress);
         stratumClient.addListener(serviceListener, Threading.USER_THREAD);
@@ -206,7 +213,8 @@ public class ServerClient implements BitBlockchainConnection {
     }
 
     private boolean hasLiveTransport() {
-        return stratumClient != null && stratumClient.isConnected() && stratumClient.isRunning();
+        StratumClient client = stratumClient;
+        return client != null && client.isConnected() && client.isRunning();
     }
 
     private void detectProtocol() {
@@ -378,6 +386,59 @@ public class ServerClient implements BitBlockchainConnection {
     }
 
     private void onNegotiatedConnectionReady() {
+        final StratumClient requestedClient = stratumClient;
+        final PqNetwork network = PqNetwork.forCoinId(type.getId());
+        if (network != null && usesElectrumXProtocol()) {
+            ListenableFuture<ResultMessage> features = Futures.withTimeout(
+                    requestedClient.call(new CallMessage("server.features", (List) null)),
+                    5, TimeUnit.SECONDS, connectionExec);
+            Futures.addCallback(features, new FutureCallback<ResultMessage>() {
+                @Override public void onSuccess(@Nullable ResultMessage result) {
+                    if (stratumClient != requestedClient || !hasLiveTransport()) return;
+                    try {
+                        JSONObject info = result == null ? null : result.getResult().optJSONObject(0);
+                        pqSupported = PqProtocol.supports(network, info);
+                        stealthPqTransport = pqSupported && PqProtocol.supportsStealthPq(network, info)
+                                ? requestedClient : null;
+                    } catch (Exception invalid) {
+                        pqSupported = false;
+                        stealthPqTransport = null;
+                    }
+                    finishConnectionReady();
+                }
+                @Override public void onFailure(Throwable failure) {
+                    if (stratumClient != requestedClient || !hasLiveTransport()) return;
+                    pqSupported = false;
+                    stealthPqTransport = null;
+                    finishConnectionReady();
+                }
+            }, Threading.USER_THREAD);
+        } else {
+            finishConnectionReady();
+        }
+    }
+
+    public boolean supportsPq() { return pqSupported && isActivelyConnected(); }
+
+    public boolean supportsStealthPq() {
+        return supportsPq() && stealthPqTransport != null && stealthPqTransport == stratumClient;
+    }
+
+    /** Bind discovery to the exact server that advertised it, including across reconnects. */
+    public StealthPqClient stealthPq(Executor worker) {
+        final StratumClient transport = stealthPqTransport;
+        checkState(transport != null && transport == stratumClient && supportsStealthPq());
+        return new StealthPqClient(PqNetwork.forCoinId(type.getId()), call -> {
+            if (transport != stratumClient || !supportsStealthPq()) throw new IOException("StealthPQ disconnected");
+            ResultMessage reply = Futures.withTimeout(transport.call(call), 15, TimeUnit.SECONDS, connectionExec).get();
+            if (transport != stratumClient || !supportsStealthPq() || reply == null || !reply.isNull("error")) {
+                throw new IOException("StealthPQ request failed or server changed");
+            }
+            return reply.opt("result");
+        }, worker);
+    }
+
+    private void finishConnectionReady() {
         log.info("{} client connected to {}", type.getName(), lastServerAddress);
         connectionBroadcasted = true;
         broadcastOnConnection();
@@ -552,6 +613,9 @@ public class ServerClient implements BitBlockchainConnection {
 
     private BlockHeader parseRawBlockHeader(String hexHeader, int height) {
         byte[] headerBytes = Utils.HEX.decode(hexHeader);
+        if (com.vergepay.core.pq.PqNetwork.forCoinId(type.getId()) != null) {
+            com.vergepay.core.pq.PqProtocol.checkHeader(headerBytes);
+        }
         if (headerBytes.length < 72) {
             throw new IllegalArgumentException("Unexpected raw block header length: " + headerBytes.length);
         }
@@ -567,7 +631,7 @@ public class ServerClient implements BitBlockchainConnection {
 
     private String toScriptHash(AbstractAddress address) throws AddressMalformedException {
         BitAddress bitAddress = BitAddress.from(address);
-        byte[] scriptBytes = ScriptBuilder.createOutputScript(bitAddress).getProgram();
+        byte[] scriptBytes = bitAddress.getOutputScript().getProgram();
         byte[] digest;
         try {
             digest = MessageDigest.getInstance("SHA-256").digest(scriptBytes);

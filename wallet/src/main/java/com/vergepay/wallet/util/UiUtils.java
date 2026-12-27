@@ -9,7 +9,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.os.Build;
 import androidx.fragment.app.FragmentManager;
 import androidx.core.app.ShareCompat;
 import androidx.appcompat.app.AppCompatActivity;
@@ -131,13 +130,8 @@ public class UiUtils {
         Object clipboardService = context.getSystemService(Context.CLIPBOARD_SERVICE);
 
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB) {
-                ClipboardManager clipboard = (ClipboardManager) clipboardService;
-                clipboard.setPrimaryClip(ClipData.newPlainText("simple text", string));
-            } else {
-                android.text.ClipboardManager clipboard = (android.text.ClipboardManager) clipboardService;
-                clipboard.setText(string);
-            }
+            ClipboardManager clipboard = (ClipboardManager) clipboardService;
+            clipboard.setPrimaryClip(ClipData.newPlainText("simple text", string));
             Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             // Should not normally happen
@@ -221,15 +215,16 @@ public class UiUtils {
 
         @Override
         public boolean onActionItemClicked(ActionMode mode, MenuItem menuItem) {
-            switch (menuItem.getItemId()) {
-                case R.id.action_edit_label:
-                    EditAddressBookEntryFragment.edit(fragmentManager, address);
-                    mode.finish();
-                    return true;
-                case R.id.action_copy:
-                    UiUtils.copy(context, CoinURI.convertToCoinURI(address));
-                    mode.finish();
-                    return true;
+            int id = menuItem.getItemId();
+            if (id == R.id.action_edit_label) {
+                EditAddressBookEntryFragment.edit(fragmentManager, address);
+                mode.finish();
+                return true;
+            }
+            if (id == R.id.action_copy) {
+                UiUtils.copy(context, CoinURI.convertToCoinURI(address));
+                mode.finish();
+                return true;
             }
 
             return false;
@@ -261,15 +256,16 @@ public class UiUtils {
 
         @Override
         public boolean onActionItemClicked(ActionMode mode, MenuItem menuItem) {
-            switch (menuItem.getItemId()) {
-                case R.id.action_share:
-                    UiUtils.share(activity, string);
-                    mode.finish();
-                    return true;
-                case R.id.action_copy:
-                    UiUtils.copy(activity, string);
-                    mode.finish();
-                    return true;
+            int id = menuItem.getItemId();
+            if (id == R.id.action_share) {
+                UiUtils.share(activity, string);
+                mode.finish();
+                return true;
+            }
+            if (id == R.id.action_copy) {
+                UiUtils.copy(activity, string);
+                mode.finish();
+                return true;
             }
 
             return false;
@@ -303,37 +299,39 @@ public class UiUtils {
 
         @Override
         public boolean onActionItemClicked(ActionMode mode, MenuItem menuItem) {
-            switch (menuItem.getItemId()) {
-                case R.id.action_edit_description:
-                    EditAccountFragment.edit(fragmentManager, account);
-                    mode.finish();
-                    return true;
-                case R.id.action_account_details:
-                    Intent intent = new Intent(activity, AccountDetailsActivity.class);
-                    intent.putExtra(Constants.ARG_ACCOUNT_ID, account.getId());
-                    activity.startActivity(intent);
-                    mode.finish();
-                    return true;
-                case R.id.action_delete:
-                    new AlertDialog.Builder(activity)
-                            .setTitle(activity.getString(R.string.edit_account_delete_title,
-                                    account.getDescriptionOrCoinName()))
-                            .setMessage(R.string.edit_account_delete_description)
-                            .setNegativeButton(R.string.button_cancel, null)
-                            .setPositiveButton(R.string.button_ok, new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which) {
-                                    Wallet wallet = account.getWallet();
-                                    wallet.deleteAccount(account.getId());
-                                    if (activity instanceof EditAccountFragment.Listener) {
-                                        ((EditAccountFragment.Listener) activity)
-                                                .onAccountModified(account);
-                                    }
+            int id = menuItem.getItemId();
+            if (id == R.id.action_edit_description) {
+                EditAccountFragment.edit(fragmentManager, account);
+                mode.finish();
+                return true;
+            }
+            if (id == R.id.action_account_details) {
+                Intent intent = new Intent(activity, AccountDetailsActivity.class);
+                intent.putExtra(Constants.ARG_ACCOUNT_ID, account.getId());
+                activity.startActivity(intent);
+                mode.finish();
+                return true;
+            }
+            if (id == R.id.action_delete) {
+                new AlertDialog.Builder(activity)
+                        .setTitle(activity.getString(R.string.edit_account_delete_title,
+                                account.getDescriptionOrCoinName()))
+                        .setMessage(R.string.edit_account_delete_description)
+                        .setNegativeButton(R.string.button_cancel, null)
+                        .setPositiveButton(R.string.button_ok, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                Wallet wallet = account.getWallet();
+                                wallet.deleteAccount(account.getId());
+                                if (activity instanceof EditAccountFragment.Listener) {
+                                    ((EditAccountFragment.Listener) activity)
+                                            .onAccountModified(account);
                                 }
-                            })
-                            .create().show();
-                    mode.finish();
-                    return true;
+                            }
+                        })
+                        .create().show();
+                mode.finish();
+                return true;
             }
 
             return false;

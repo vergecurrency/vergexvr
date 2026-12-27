@@ -1,9 +1,9 @@
 package com.vergepay.wallet.ui;
 
 import android.annotation.SuppressLint;
-import android.graphics.Color;
+import android.webkit.WebChromeClient;
+import android.widget.ProgressBar;
 import android.graphics.Bitmap;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -33,14 +33,20 @@ public class SwapWidgetFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_swap_widget, container, false);
         webView = view.findViewById(R.id.swap_widget_webview);
-        webView.setBackgroundColor(Color.BLACK);
+        webView.setBackgroundColor(requireContext().getColor(R.color.primary_900));
+        ProgressBar progress = view.findViewById(R.id.swap_progress);
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView browser, int percent) {
+                progress.setProgress(percent);
+                progress.setVisibility(percent >= 100 ? View.GONE : View.VISIBLE);
+            }
+        });
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setLoadWithOverviewMode(true);
         webView.getSettings().setUseWideViewPort(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            webView.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        }
+        webView.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -78,6 +84,7 @@ public class SwapWidgetFragment extends Fragment {
     @Override
     public void onDestroyView() {
         if (webView != null) {
+            webView.setWebChromeClient(null);
             webView.stopLoading();
             webView.loadUrl("about:blank");
             webView.destroy();

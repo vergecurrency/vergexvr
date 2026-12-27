@@ -18,10 +18,10 @@ package com.vergepay.wallet.ui;
  */
 
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -191,7 +191,7 @@ public class TransactionsListAdapter extends BaseAdapter {
 
         if (type == VIEW_TYPE_TRANSACTION) {
             if (row == null)
-                row = inflater.inflate(R.layout.transaction_row, null);
+                row = inflater.inflate(R.layout.transaction_row, parent, false);
 
             final AbstractTransaction tx = getItem(position);
             bindView(row, tx);
@@ -226,7 +226,11 @@ public class TransactionsListAdapter extends BaseAdapter {
         final TextView rowLabel = row.findViewById(R.id.transaction_row_label);
         final TextView rowAddress = row.findViewById(R.id.transaction_row_address);
         final CurrencyTextView rowValue = row.findViewById(R.id.transaction_row_value);
+        rowValue.setHorizontallyScrolling(false);
 
+        // ListView reuses rows, including rows previously bound to dead transactions.
+        rowLabel.setPaintFlags(rowLabel.getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+        rowValue.setPaintFlags(rowValue.getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         // confidence
         if (confidenceType == ConfidenceType.PENDING) {
             rowLabel.setTextColor(colorInsignificant);
@@ -237,20 +241,24 @@ public class TransactionsListAdapter extends BaseAdapter {
         } else if (confidenceType == ConfidenceType.BUILDING) {
             rowLabel.setTextColor(colorSignificant);
             rowValue.setTextColor(colorSignificant);
-            rowDirectionText.setTextColor(colorLessSignificant);
-            rowDirectionFontIcon.setTextColor(colorLessSignificant);
+            rowDirectionText.setTextColor(colorSignificant);
+            rowLabel.setTextColor(colorLessSignificant);
             if (value.isNegative()) {
                 rowDirectionFontIcon.setBackgroundResource(R.drawable.transaction_row_circle_bg_send);
-                rowDirectionText.setTextColor(colorError);
-                rowValue.setTextColor(colorError);
+                int outgoing = androidx.core.content.ContextCompat.getColor(context, R.color.send_normal);
+                rowDirectionFontIcon.setTextColor(outgoing);
+                rowValue.setTextColor(outgoing);
             } else {
                 rowDirectionFontIcon.setBackgroundResource(R.drawable.transaction_row_circle_bg_receive);
-                rowDirectionText.setTextColor(colorOk);
+                rowDirectionFontIcon.setTextColor(colorOk);
                 rowValue.setTextColor(colorOk);
             }
         } else if (confidenceType == ConfidenceType.DEAD) {
             rowLabel.setTextColor(colorSignificant);
             rowValue.setTextColor(colorSignificant);
+            rowDirectionFontIcon.setBackgroundResource(R.drawable.transaction_row_circle_bg_pending);
+            rowDirectionText.setTextColor(colorError);
+            rowDirectionFontIcon.setTextColor(colorError);
             Fonts.strikeThrough(rowLabel);
             Fonts.strikeThrough(rowValue);
         } else {
@@ -345,7 +353,8 @@ public class TransactionsListAdapter extends BaseAdapter {
             rowLabel.setText("???"); // should not happen
         }
         rowAddress.setVisibility(View.GONE);
-        rowLabel.setTypeface(address != null ? Typeface.MONOSPACE : Typeface.DEFAULT);
+        rowLabel.setTypeface(ResourcesCompat.getFont(context,
+                label == null ? R.font.jetbrains_mono : R.font.space_grotesk));
 
         // value
         rowValue.setAlwaysSigned(true);

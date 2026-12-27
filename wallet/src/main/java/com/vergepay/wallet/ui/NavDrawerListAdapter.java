@@ -1,7 +1,6 @@
 package com.vergepay.wallet.ui;
 
 import android.content.Context;
-import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -68,10 +67,10 @@ public class NavDrawerListAdapter extends BaseAdapter {
         if (row == null) {
             switch (item.itemType) {
                 case ITEM_SEPARATOR:
-                    row = inflater.inflate(R.layout.nav_drawer_separator, null);
+                    row = inflater.inflate(R.layout.nav_drawer_separator, parent, false);
                     break;
                 case ITEM_SECTION_TITLE:
-                    row = inflater.inflate(R.layout.nav_drawer_section_title, null);
+                    row = inflater.inflate(R.layout.nav_drawer_section_title, parent, false);
                     break;
                 case ITEM_COIN:
                 case ITEM_OVERVIEW:
@@ -114,8 +113,6 @@ public class NavDrawerListAdapter extends BaseAdapter {
         view.setClickable(false);
         view.setFocusable(false);
         view.setContentDescription("");
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
+        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 }

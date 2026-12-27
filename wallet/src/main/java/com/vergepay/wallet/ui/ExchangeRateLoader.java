@@ -36,7 +36,6 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 public final class ExchangeRateLoader extends CursorLoader implements OnSharedPreferenceChangeListener {
     private final Configuration config;
     private final String packageName;
-    private final Context context;
     private String localCurrency;
 
     public ExchangeRateLoader(final Context context, final Configuration config,
@@ -47,7 +46,6 @@ public final class ExchangeRateLoader extends CursorLoader implements OnSharedPr
 
         this.config = config;
         this.packageName = context.getPackageName();
-        this.context = context;
         this.localCurrency = localSymbol;
     }
 
@@ -58,7 +56,6 @@ public final class ExchangeRateLoader extends CursorLoader implements OnSharedPr
 
         this.config = config;
         this.packageName = context.getPackageName();
-        this.context = context;
         this.localCurrency = localSymbol;
     }
 
@@ -73,7 +70,7 @@ public final class ExchangeRateLoader extends CursorLoader implements OnSharedPr
         final IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         intentFilter.addAction(Intent.ACTION_TIME_TICK);
-        context.registerReceiver(broadcastReceiver, intentFilter);
+        getContext().registerReceiver(broadcastReceiver, intentFilter);
 
         forceLoad();
     }
@@ -82,7 +79,7 @@ public final class ExchangeRateLoader extends CursorLoader implements OnSharedPr
     protected void onStopLoading() {
         config.unregisterOnSharedPreferenceChangeListener(this);
         try {
-            context.unregisterReceiver(broadcastReceiver);
+            getContext().unregisterReceiver(broadcastReceiver);
         } catch (IllegalArgumentException e) { /* ignore */ }
         super.onStopLoading();
     }

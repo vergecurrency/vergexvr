@@ -40,7 +40,7 @@ final class RetroStatusToast {
             return;
         }
 
-        final View view = LayoutInflater.from(context).inflate(R.layout.toast_retro_status, null);
+        final View view = LayoutInflater.from(context).inflate(R.layout.toast_retro_status, new android.widget.FrameLayout(context), false);
         final TextView titleView = view.findViewById(R.id.toast_title);
         final TextView messageView = view.findViewById(R.id.toast_message);
 

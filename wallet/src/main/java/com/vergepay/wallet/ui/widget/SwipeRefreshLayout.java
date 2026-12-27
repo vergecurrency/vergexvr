@@ -22,7 +22,6 @@ import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import androidx.core.view.MotionEventCompat;
-import androidx.core.view.ViewCompat;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -35,7 +34,6 @@ import android.view.animation.Animation;
 import android.view.animation.Animation.AnimationListener;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Transformation;
-import android.widget.AbsListView;
 
 
 /**
@@ -366,18 +364,7 @@ public class SwipeRefreshLayout extends ViewGroup {
      *         scroll up. Override this if the child view is a custom view.
      */
     public boolean canChildScrollUp() {
-        if (android.os.Build.VERSION.SDK_INT < 14) {
-            if (mTarget instanceof AbsListView) {
-                final AbsListView absListView = (AbsListView) mTarget;
-                return absListView.getChildCount() > 0
-                        && (absListView.getFirstVisiblePosition() > 0 || absListView.getChildAt(0)
-                        .getTop() < absListView.getPaddingTop());
-            } else {
-                return mTarget.getScrollY() > 0;
-            }
-        } else {
-            return ViewCompat.canScrollVertically(mTarget, -1);
-        }
+        return mTarget.canScrollVertically(-1);
     }
 
     @Override
@@ -429,6 +416,9 @@ public class SwipeRefreshLayout extends ViewGroup {
 
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (action == MotionEvent.ACTION_UP && !mIsBeingDragged && isClickable()) {
+                    performClick();
+                }
                 mIsBeingDragged = false;
                 mCurrPercentage = 0;
                 mActivePointerId = INVALID_POINTER;
@@ -515,6 +505,9 @@ public class SwipeRefreshLayout extends ViewGroup {
 
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (action == MotionEvent.ACTION_UP && !mIsBeingDragged && isClickable()) {
+                    performClick();
+                }
                 mIsBeingDragged = false;
                 mCurrPercentage = 0;
                 mActivePointerId = INVALID_POINTER;
@@ -522,6 +515,11 @@ public class SwipeRefreshLayout extends ViewGroup {
         }
 
         return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
     }
 
     private void startRefresh() {

@@ -8,7 +8,6 @@
     <string name="action_sweep_wallet">Varrer carteira</string>
     <string name="action_settings">Definições</string>
     <string name="action_about">Sobre</string>
-    <string name="action_get_verge">Comprar Moedas</string>
     <string name="action_refresh">Atualizar</string>
     <string name="action_sign_verify_message">Assinar/Verificar mensagem</string>
     <string name="action_account_details">Detalhes da conta</string>
@@ -60,7 +59,6 @@
     <string name="send">Enviar</string>
     <string name="trade">Cambiar</string>
     <string name="receive">Receber</string>
-    <string name="welcome_text">Bem-vindo à carteira Verge TORdroid</string>
     <string name="create_wallet">Criar uma nova carteira</string>
     <string name="restore_wallet">Restaurar uma carteira</string>
     <string name="override_wallet_warning_title">Substituir carteira existente?</string>
@@ -73,7 +71,6 @@
     <string name="seed_title">A tua frase de recuperação</string>
     <string name="seed_regenerate_title">Toca para gerar uma nova frase de recuperação</string>
     <string name="backed_up_seed">Eu guardei em segurança a minha frase de recuperação</string>
-    <string name="restore_info">Por favor digita a tua frase de recuperação:</string>
     <string name="restore_seed_protected">Usa uma frase BIP39</string>
     <string name="restore_skip_title">Saltar verificação</string>
     <string name="restore_skip_info1">Certifica-te de que a tua frase de recuperação corresponda ao seguinte:</string>
@@ -124,7 +121,10 @@
     <string name="set_password1">Digita a tua password</string>
     <string name="set_password2">Digita novamente a tua password</string>
     <string name="password_too_common_error">A password \"%1$s\" é muito comum para ser usada com segurança.</string>
-    <string name="password_too_short_error">A password é muito curta, mínimo de %1$d caracteres.</string>
+    <plurals name="password_too_short_error">
+        <item quantity="one">A palavra-passe deve ter pelo menos %1$d caráter.</item>
+        <item quantity="other">A password é muito curta, mínimo de %1$d caracteres.</item>
+    </plurals>
     <string name="passwords_mismatch">As passwords não coincidem</string>
     <string name="password_error">Não foi possível continuar, erros de password detetados.</string>
     <string name="password_skip_warn">Ao não definir uma password, a tua carteira pode ser acedida sem autorização.</string>
@@ -144,8 +144,7 @@
     <string name="tx_already_broadcast">Dinheiro já enviado</string>
     <string name="trade_expired">Cambio expirou</string>
     <string name="tx_confirm_timer_message">Confirma esta transação nos próximos %1$s</string>
-    <string name="title_activity_about">Sobre o TORdroid</string>
-    <string name="app_name_long">Verge TORdroid para Android</string>
+    <string name="title_activity_about">Sobre o Verge VXR para Android e Meta VR</string>
     <string name="about_licence">baseado em Coinomi e Mycellium com medidas adicionais de segurança e privacidade.</string>
     <string name="about_credits_translations">Traduções fornecidas por:</string>
     <string name="about_credits_bitcoinj">Utiliza a biblioteca Bitcoinj</string>
@@ -188,7 +187,6 @@
     <string name="edit_account_delete_description">Isso remove a conta da carteira, mas ainda é possível adicioná-la novamente e recuperar as moedas.</string>
     <string name="title_activity_settings">Definições</string>
     <string name="pref_title_restore_wallet">Restaurar ou criar nova carteira</string>
-    <string name="pref_title_exchange_rates">Taxas de câmbio</string>
     <string name="pref_title_manual_receiving_addresses">Endereços de recebimento estáticos</string>
     <string name="pref_summary_manual_receiving_addresses">Não criar automaticamente um novo endereço para cada transação.</string>
     <string name="title_activity_show_seed">Mostrar frase de recuperação</string>
@@ -269,13 +267,30 @@
     <string name="tx_fees_per_transaction">por transação</string>
     <string name="terms_of_service_title">Termos do serviço</string>
     <string name="use_pincode_only">Usar apenas código PIN</string>
-    <string name="use_fingerprint_pincode">Usar impressão digital + código PIN</string>
-    <string name="app_lock_description">O bloqueio de aplicações permite que protejas a tua carteira usando código PIN ou impressão digital (se estiver presente no teu telefone). Podes adicionar o bloqueio de aplicações mais tarde no menu Configurações</string>
-    <string name="error_no_fingerprints">Para usar o bloqueio da aplicação de impressão digital, adicione pelo menos uma impressão digital nas configurações de segurança do Android</string>
-    <string name="add_fingerprint_label">Toca no teu sensor de impressão digital para adicionar o bloqueio da aplicação de impressão digital</string>
+    <string name="use_fingerprint_pincode">Usar biometria e PIN</string>
+    <string name="app_lock_description">Proteja a carteira com um PIN e, se desejar, com biometria forte, como a impressão digital. Também pode configurar esta opção mais tarde nas Definições.</string>
+    <string name="error_no_fingerprints">Configure primeiro a biometria forte nas definições do Android.</string>
+    <string name="add_fingerprint_label">Confirme a biometria para bloquear a aplicação</string>
     <string name="enter_your_pincode">Digita o código PIN</string>
-    <string name="finger_not_recognized">A impressão digital não é reconhecida</string>
     <string name="wrong_pincode">Código PIN errado</string>
-    <string name="touch_fingerprint_label">Scaneia a impressão digital para desbloquear</string>
+    <string name="touch_fingerprint_label">Desbloquear Verge</string>
     <string name="remove_app_lock">Remover o bloqueio da app</string>
+    <string name="wallet_activity_heading">Transações</string>
+    <string name="wallet_menu">Mais opções</string>
+    <string name="wallet_back">Voltar</string>
+    <string name="connection_status_connected_testnet">Conectado à rede de testes da Verge</string>
+    <string name="settings_security">Segurança e recuperação</string>
+    <string name="settings_receiving">Endereços de recebimento</string>
+    <string name="settings_tools">Ferramentas</string>
+    <string name="pin_hint_digits">Digite 4 dígitos para desbloquear</string>
+    <string name="theme_default">Verge Currency (padrão)</string>
+    <string name="restore_choose_length">Quantas palavras tem a sua frase de recuperação?</string>
+    <plurals name="restore_length">
+        <item quantity="one">%1$d palavra</item>
+        <item quantity="other">%1$d palavras</item>
+    </plurals>
+    <string name="restore_word_instruction">Digite cada palavra em ordem.</string>
+    <string name="restore_word_label">Palavra %1$d</string>
+    <string name="restore_check_word">Verifique a palavra %1$d.</string>
+    <string name="restore_length_error">O número de palavras não corresponde ao tamanho selecionado.</string>
 </resources>

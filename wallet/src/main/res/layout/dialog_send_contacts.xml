@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:divider="@android:color/transparent"
         android:dividerHeight="8dp"
-        android:paddingLeft="@dimen/quarter_standard_margin"
-        android:paddingRight="@dimen/quarter_standard_margin"
+        android:paddingStart="@dimen/quarter_standard_margin"
+        android:paddingEnd="@dimen/quarter_standard_margin"
         android:scrollbars="vertical" />
 </FrameLayout>

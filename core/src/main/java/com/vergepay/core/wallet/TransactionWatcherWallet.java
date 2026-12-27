@@ -22,6 +22,7 @@ import com.vergepay.core.network.ServerClient.HistoryTx;
 import com.vergepay.core.network.ServerClient.UnspentTx;
 import com.vergepay.core.network.interfaces.BlockchainConnection;
 import com.vergepay.core.network.interfaces.TransactionEventListener;
+import com.vergepay.core.pq.PqNetwork;
 import com.vergepay.core.util.BitAddressUtils;
 import com.vergepay.core.wallet.families.bitcoin.BitAddress;
 import com.vergepay.core.wallet.families.bitcoin.BitBlockchainConnection;
@@ -319,6 +320,7 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
         }
         // Copy other fields
         tx.setTime(txFull.getTime());
+        tx.setVersion(txFull.getVersion());
         tx.setTokenId(txFull.getTokenId());
         tx.setExtraBytes(txFull.getExtraBytes());
         tx.setUpdateTime(txFull.getUpdateTime());
@@ -548,6 +550,43 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
         lock.lock();
         try {
             return lastBlockSeenHeight;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Use the observed chain tip, never the predicted height of the next block. */
+    public boolean isPqActivated() {
+        PqNetwork network = PqNetwork.forCoinId(getCoinType().getId());
+        return network != null && getLastBlockSeenHeight() >= network.preparationHeight;
+    }
+
+    public boolean isStealthPqActivated() {
+        return PqNetwork.TEST.coinId.equals(getCoinType().getId())
+                && getLastBlockSeenHeight() >= PqNetwork.TEST.activationHeight;
+    }
+
+    public boolean isStealthPqReady() {
+        lock.lock();
+        try {
+            return isStealthPqActivated()
+                    && blockchainConnection instanceof ServerClient
+                    && ((ServerClient) blockchainConnection).supportsStealthPq();
+        } finally { lock.unlock(); }
+    }
+
+    com.vergepay.core.pq.StealthPqClient stealthClient() {
+        lock.lock();
+        try {
+            if (!isStealthPqReady()) throw new IllegalStateException("StealthPQ server unavailable");
+            return ((ServerClient) blockchainConnection).stealthPq(Runnable::run);
+        } finally { lock.unlock(); }
+    }
+
+    public boolean isPqServerReady() {
+        lock.lock();
+        try {
+            return blockchainConnection instanceof ServerClient && ((ServerClient) blockchainConnection).supportsPq();
         } finally {
             lock.unlock();
         }

@@ -106,7 +106,6 @@
     <string name="trade">交易所</string>
     <string name="receive">接收</string>
     <!-- Welcome fragment -->
-    <string name="welcome_text">欢迎使用TORdroid钱包</string>
     <string name="create_wallet">创建新钱包</string>
     <string name="restore_wallet">恢复钱包</string>
     <!-- Intro -->
@@ -118,7 +117,6 @@
     <string name="seed_regenerate_title">触屏生成新密码</string>
     <string name="backed_up_seed">我已经抄下密码并保管在一个安全地方。</string>
     <!-- Restore fragment -->
-    <string name="restore_info">请输入你的恢复种子：</string>
     <string name="restore_seed_protected">种子受密码保护 (BIP39)</string>
     <string name="restore_skip_title">跳过验证</string>
     <string name="restore_skip_info1">确保你的种子与下列相符：</string>
@@ -175,7 +173,9 @@
     <string name="set_password1">输入密码</string>
     <string name="set_password2">再次输入密码</string>
     <string name="password_too_common_error">密码\"%1$s\" 太常见，不安全。</string>
-    <string name="password_too_short_error">密码长度太短，至少需要 %1$d 字符。</string>
+    <plurals name="password_too_short_error">
+        <item quantity="other">密码长度太短，至少需要 %1$d 字符。</item>
+    </plurals>
     <string name="passwords_mismatch">密码不符。</string>
     <string name="password_error">无法继续，侦测到密码错误。</string>
     <string name="password_skip_warn">如果没有设置密码，任何人都可随意支配你钱包的余额。</string>
@@ -204,8 +204,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">关于我们</string>
-    <string name="app_name_long">安卓版</string>
+    <string name="title_activity_about">关于适用于 Android 和 Meta VR 的 Verge VXR</string>
     <string name="about_licence">开源项目\nhttps://github.com/TORdroid/coinomi-android\n源码基于 GNU普通公众许可3开源</string>
     <string name="about_credits_translations">翻译者：</string>
     <string name="about_credits_bitcoinj">使用Bitcoinj库\nhttp://bitcoinj.github.io/</string>
@@ -254,7 +253,6 @@
     <!-- Settings -->
     <string name="title_activity_settings">设置</string>
     <string name="pref_title_restore_wallet">恢复钱包</string>
-    <string name="pref_title_exchange_rates">兑换汇率</string>
     <string name="pref_title_manual_receiving_addresses">手工接收地址</string>
     <string name="pref_summary_manual_receiving_addresses">不要为每一个交易都自动创建地址</string>
     <!-- Show Seed -->
@@ -323,13 +321,29 @@
     <string name="account_public_key_warning">分享公钥可以让其他人查看你的帐户余额及交易历史</string>
     <string name="about_credits_github">這個項目可以在 https://github.com/vergecurrency/tordroid</string>
     <string name="use_pincode_only">仅使用密码</string>
-    <string name="use_fingerprint_pincode">使用指纹+密码</string>
-    <string name="app_lock_description">应用锁可让您使用 PIN 码或指纹（如果手机上有）保护您的钱包。您可以稍后在“设置”菜单中添加应用锁</string>
-    <string name="error_no_fingerprints">要使用指纹应用锁，请在 Android 安全设置中添加至少一个指纹</string>
-    <string name="add_fingerprint_label">触摸您的指纹传感器以添加指纹应用锁</string>
+    <string name="use_fingerprint_pincode">使用生物识别和 PIN 码</string>
+    <string name="app_lock_description">使用 PIN 码锁定钱包，也可以同时使用指纹等高安全级别的生物识别方式。稍后也可以在设置中启用。</string>
+    <string name="error_no_fingerprints">请先在 Android 设置中启用高安全级别的生物识别。</string>
+    <string name="add_fingerprint_label">确认用于锁定应用的生物识别方式</string>
     <string name="enter_your_pincode">输入您的密码</string>
-    <string name="finger_not_recognized">手指无法识别</string>
     <string name="wrong_pincode">错误的密码</string>
-    <string name="touch_fingerprint_label">扫描手指解锁应用</string>
+    <string name="touch_fingerprint_label">解锁 Verge</string>
     <string name="remove_app_lock">移除应用锁</string>
+    <string name="wallet_activity_heading">交易记录</string>
+    <string name="wallet_menu">更多选项</string>
+    <string name="wallet_back">返回</string>
+    <string name="connection_status_connected_testnet">已连接到 Verge 测试网</string>
+    <string name="settings_security">安全与恢复</string>
+    <string name="settings_receiving">收款地址</string>
+    <string name="settings_tools">工具</string>
+    <string name="pin_hint_digits">输入 4 位数字解锁</string>
+    <string name="theme_default">Verge Currency（默认）</string>
+    <string name="restore_choose_length">您的恢复短语有多少个单词？</string>
+    <plurals name="restore_length">
+        <item quantity="other">%1$d 个单词</item>
+    </plurals>
+    <string name="restore_word_instruction">请按顺序输入每个单词。</string>
+    <string name="restore_word_label">第 %1$d 个单词</string>
+    <string name="restore_check_word">请检查第 %1$d 个单词。</string>
+    <string name="restore_length_error">单词数量与所选长度不符。</string>
 </resources>

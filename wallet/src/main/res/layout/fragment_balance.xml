@@ -15,15 +15,14 @@
             android:id="@+id/transaction_rows"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingTop="8dp"
+            android:paddingTop="16dp"
+            android:paddingStart="@dimen/activity_horizontal_margin"
+            android:paddingEnd="@dimen/activity_horizontal_margin"
             android:paddingBottom="12dp"
             android:clipToPadding="false"
             android:listSelector="@android:color/transparent"
-            android:divider="@null"
-            android:dividerHeight="0dp" />
+            android:divider="@android:color/transparent"
+            android:dividerHeight="8dp" />
 
     </com.vergepay.wallet.ui.widget.SwipeRefreshLayout>
-
-
 </FrameLayout>
-    android:id="@+id/balance_root"

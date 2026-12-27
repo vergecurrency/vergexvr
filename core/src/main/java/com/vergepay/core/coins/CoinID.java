@@ -29,6 +29,7 @@ public enum CoinID {
     NXT_MAIN(NxtMain.get()),
     BURST_MAIN(BurstMain.get()),
     VERGE_MAIN(VergeMain.get()),
+    VERGE_TEST(VergeTest.get()),
     ;
 
     private static final List<CoinType> types;

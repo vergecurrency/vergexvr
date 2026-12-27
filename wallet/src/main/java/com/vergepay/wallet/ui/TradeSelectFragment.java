@@ -286,23 +286,20 @@ public class TradeSelectFragment extends Fragment implements ExchangeCheckSuppor
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            // TODO allow to trade all coins
-//            case R.id.action_empty_wallet:
-//                setAmountForEmptyWallet();
-//                return true;
-            case R.id.action_refresh:
-                refreshStartInitialTask();
-                return true;
-            case R.id.action_swap_coins:
-                swapAccounts();
-                return true;
-            case R.id.action_exchange_history:
-                startActivity(new Intent(getActivity(), ExchangeHistoryActivity.class));
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        int id = item.getItemId();
+        if (id == R.id.action_refresh) {
+            refreshStartInitialTask();
+            return true;
         }
+        if (id == R.id.action_swap_coins) {
+            swapAccounts();
+            return true;
+        }
+        if (id == R.id.action_exchange_history) {
+            startActivity(new Intent(getActivity(), ExchangeHistoryActivity.class));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
 

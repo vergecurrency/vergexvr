@@ -1,0 +1,64 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/setup_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/intro_screen_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            style="@style/PageTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/wallet_network_testnet"
+            android:textSize="36sp" />
+
+        <TextView
+            style="@style/NormalText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/testnet_setup_info" />
+
+        <ProgressBar
+            android:id="@+id/setup_progress"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_margin="24dp" />
+
+        <include
+            android:id="@+id/setup_form"
+            layout="@layout/pq_receive_dialog"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/setup_submit"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/intro_action_button_bg"
+            android:fontFamily="@font/space_grotesk"
+            android:text="@string/button_next"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_button_text"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/setup_mainnet"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/space_grotesk"
+            android:text="@string/testnet_back_to_mainnet"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary" />
+    </LinearLayout>
+</ScrollView>

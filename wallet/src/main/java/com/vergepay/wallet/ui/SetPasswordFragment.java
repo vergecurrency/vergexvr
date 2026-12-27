@@ -3,7 +3,6 @@ package com.vergepay.wallet.ui;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.content.Context;
 import android.os.Bundle;
 import androidx.fragment.app.DialogFragment;
@@ -123,12 +122,13 @@ public class SetPasswordFragment extends Fragment {
             isPasswordGood = true;
             clearError(errorPassword);
         } catch (PasswordQualityChecker.PasswordTooCommonException e1) {
-            log.info("Entered a too common password {}", pass);
+            log.info("Entered a common password");
             setError(errorPassword, R.string.password_too_common_error, pass);
         } catch (PasswordQualityChecker.PasswordTooShortException e2) {
             log.info("Entered a too short password");
-            setError(errorPassword, R.string.password_too_short_error,
-                    passwordQualityChecker.getMinPasswordLength());
+            int minimum = passwordQualityChecker.getMinPasswordLength();
+            setError(errorPassword, getResources().getQuantityString(
+                    R.plurals.password_too_short_error, minimum, minimum));
         }
         log.info("Password good = {}", isPasswordGood);
     }

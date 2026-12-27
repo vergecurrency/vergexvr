@@ -1,5 +1,6 @@
 package com.vergepay.wallet;
 
+import java.util.Locale;
 import android.text.format.DateUtils;
 
 import com.vergepay.core.coins.BitcoinMain;
@@ -11,6 +12,7 @@ import com.vergepay.core.coins.LitecoinMain;
 import com.vergepay.core.coins.LitecoinTest;
 import com.vergepay.core.coins.NxtMain;
 import com.vergepay.core.coins.VergeMain;
+import com.vergepay.core.coins.VergeTest;
 import com.vergepay.core.network.CoinAddress;
 import com.vergepay.stratumj.ServerAddress;
 import com.google.common.collect.ImmutableList;
@@ -40,6 +42,7 @@ public class Constants {
     public static final String ARG_PASSWORD = "password";
     public static final String ARG_SEED_PASSWORD = "seed_password";
     public static final String ARG_EMPTY_WALLET = "empty_wallet";
+    public static final String ARG_MIGRATE_LEGACY_TO_PQ = "migrate_legacy_to_pq";
     public static final String ARG_SEND_TO_ADDRESS = "send_to_address";
     public static final String ARG_SEND_TO_LABEL = "send_to_label";
     public static final String ARG_SEND_TO_COIN_TYPE = "send_to_coin_type";
@@ -116,6 +119,10 @@ public class Constants {
     private static final String VERGE_ELECTRUMX_CLOUD_HOST = "electrumx-verge.cloud";
 
     private static final String VERGE_ELECTRUMX_ONION_HOST1 = "j24ru5qhxuzw3iq6kxhwpxdg4ulzipziflbxsysmo6znsv4i4vaiqmid.onion";
+    private static final String VERGE_TESTNET_ELECTRUM_HOST = "testnet.electrum-verge.cloud";
+    private static final int VERGE_TESTNET_ELECTRUM_PORT = 51001;
+    private static final CoinType VERGE_COIN = NetworkMode.isTestnet()
+            ? VergeTest.get() : VergeMain.get();
 
     private static final List<CoinAddress> BASE_COINS_SERVERS = ImmutableList.of(
             new CoinAddress(BitcoinMain.get(),      new ServerAddress("btc-cce-1.verge.net", 5001),
@@ -141,10 +148,36 @@ public class Constants {
     }
 
     public static CoinAddress getVergeCoinServer(Configuration config) {
-        return new CoinAddress(VergeMain.get(), buildVergeServerPool(config));
+        return new CoinAddress(VERGE_COIN, buildVergeServerPool(config));
     }
 
     private static List<ServerAddress> buildVergeServerPool(Configuration config) {
+        if (NetworkMode.isTestnet()) {
+            LinkedHashMap<String, ServerAddress> testnetPool = new LinkedHashMap<>();
+            String selectedProfile = config != null ? config.getVergeConnectionProfile() : null;
+            addDirectVergeServer(testnetPool, VERGE_TESTNET_ELECTRUM_HOST,
+                    VERGE_TESTNET_ELECTRUM_PORT, ServerAddress.Protocol.ELECTRUMX,
+                    ServerAddress.Transport.PLAIN_TCP,
+                    Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL.equals(selectedProfile));
+            if (config != null) {
+                List<String> customIds = new ArrayList<>(config.getVergeCustomConnectionIds());
+                Collections.sort(customIds);
+                for (String customId : customIds) {
+                    String[] customConnection = Configuration.parseCustomVergeConnectionId(customId);
+                    if (customConnection == null) continue;
+                    try {
+                        addDirectVergeServer(testnetPool, customConnection[0],
+                                Integer.parseInt(customConnection[1]),
+                                Configuration.parseCustomVergeConnectionProtocol(customConnection[2]),
+                                Configuration.parseCustomVergeConnectionTransport(customConnection[3]),
+                                customId.equals(selectedProfile));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            return ImmutableList.copyOf(testnetPool.values());
+        }
+
         LinkedHashMap<String, ServerAddress> pool = new LinkedHashMap<>();
         String selectedProfile = config != null ? config.getVergeConnectionProfile() : null;
 
@@ -216,7 +249,7 @@ public class Constants {
     private static void addVergeServer(LinkedHashMap<String, ServerAddress> pool,
                                        String host, int port, ServerAddress.Protocol protocol,
                                        ServerAddress.Transport transport, boolean prioritize) {
-        String normalizedHost = host.trim().toLowerCase();
+        String normalizedHost = host.trim().toLowerCase(Locale.ROOT);
         String endpoint = normalizedHost + ":" + port + "|" + transport.name();
         if (pool.containsKey(endpoint)) {
             return;
@@ -235,6 +268,26 @@ public class Constants {
         }
     }
 
+    private static void addDirectVergeServer(LinkedHashMap<String, ServerAddress> pool,
+                                             String host, int port,
+                                             ServerAddress.Protocol protocol,
+                                             ServerAddress.Transport transport,
+                                             boolean prioritize) {
+        String normalizedHost = host.trim().toLowerCase(Locale.ROOT);
+        String endpoint = normalizedHost + ":" + port + "|" + transport.name();
+        ServerAddress serverAddress = new ServerAddress(normalizedHost, port, null,
+                protocol, transport);
+        if (prioritize) {
+            LinkedHashMap<String, ServerAddress> reorderedPool = new LinkedHashMap<>();
+            reorderedPool.put(endpoint, serverAddress);
+            reorderedPool.putAll(pool);
+            pool.clear();
+            pool.putAll(reorderedPool);
+        } else if (!pool.containsKey(endpoint)) {
+            pool.put(endpoint, serverAddress);
+        }
+    }
+
     public static final HashMap<CoinType, Integer> COINS_ICONS;
     public static final HashMap<CoinType, String> COINS_BLOCK_EXPLORERS;
     static {
@@ -243,9 +296,10 @@ public class Constants {
         COINS_ICONS.put(CoinID.BITCOIN_TEST.getCoinType(), R.drawable.bitcoin_test);
         COINS_ICONS.put(CoinID.LITECOIN_MAIN.getCoinType(), R.drawable.litecoin);
         COINS_ICONS.put(CoinID.LITECOIN_TEST.getCoinType(), R.drawable.litecoin_test);
-		COINS_ICONS.put(CoinID.NXT_MAIN.getCoinType(), R.drawable.nxt);
+        COINS_ICONS.put(CoinID.NXT_MAIN.getCoinType(), R.drawable.nxt);
         COINS_ICONS.put(CoinID.BURST_MAIN.getCoinType(), R.drawable.burst);
         COINS_ICONS.put(CoinID.VERGE_MAIN.getCoinType(), R.drawable.verge);
+        COINS_ICONS.put(CoinID.VERGE_TEST.getCoinType(), R.drawable.verge);
 
         COINS_BLOCK_EXPLORERS = new HashMap<CoinType, String>();
         COINS_BLOCK_EXPLORERS.put(CoinID.BITCOIN_MAIN.getCoinType(), "https://blockchain.info/tx/%s");
@@ -255,14 +309,14 @@ public class Constants {
         COINS_BLOCK_EXPLORERS.put(CoinID.VERGE_MAIN.getCoinType(), "http://dvzs4zoxkg6z43dd.onion/tx/%s");
     }
 
-    public static final CoinType DEFAULT_COIN = VergeMain.get();
-    public static final List<CoinType> DEFAULT_COINS = ImmutableList.of(VergeMain.get());
+    public static final CoinType DEFAULT_COIN = VERGE_COIN;
+    public static final List<CoinType> DEFAULT_COINS = ImmutableList.of(VERGE_COIN);
     public static final ArrayList<String> DEFAULT_TEST_COIN_IDS = Lists.newArrayList(
             BitcoinTest.get().getId(),
             LitecoinTest.get().getId()
     );
 
     public static final List<CoinType> SUPPORTED_COINS = ImmutableList.of(
-            VergeMain.get()
+            VERGE_COIN
     );
 }

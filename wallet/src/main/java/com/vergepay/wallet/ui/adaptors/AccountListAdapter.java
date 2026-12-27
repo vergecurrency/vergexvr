@@ -91,7 +91,7 @@ public class AccountListAdapter extends BaseAdapter {
 
     @Override
     public View getView(final int position, View row, final ViewGroup parent) {
-        if (row == null) row = inflater.inflate(R.layout.account_row, null);
+        if (row == null) row = inflater.inflate(R.layout.account_row, parent, false);
 
         bindView(row, getItem(position));
         return row;

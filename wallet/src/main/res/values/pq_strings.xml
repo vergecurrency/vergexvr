@@ -1,0 +1,13 @@
+<!-- English fallback until reviewed wallet-security translations are available. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="pq_address_mode">Address type</string>
+    <string name="pq_address">PQ</string>
+    <string name="pq_legacy_address">Legacy</string>
+    <string name="pq_receive_title">PQ receiving address</string>
+    <string name="pq_wallet_password">Wallet password</string>
+    <string name="pq_recovery_passphrase">BIP39 recovery passphrase (optional)</string>
+    <string name="pq_preparing">Preparing PQ address</string>
+    <string name="pq_unlock_failed">Unable to prepare address. Check the password, recovery passphrase and server connection.</string>
+    <string name="pq_unavailable">PQ receiving unavailable</string>
+    <string name="pq_discovery_locked">Unlock wallet to continue PQ address discovery</string>
+</resources>

@@ -11,6 +11,7 @@ android {
 
     buildFeatures {
         buildConfig true
+        resValues true
     }
 
     compileOptions {
@@ -21,11 +22,12 @@ android {
 
     defaultConfig {
         applicationId "com.vergepay.wallet"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdk 23
         targetSdkVersion 36
         ndkVersion "21.3.6528147" //shouldn't matter but gradle complains
-        versionCode 30409
-        versionName "v26.11"
+        versionCode 30410
+        versionName "v27"
         buildConfigField "String", "UNSTOPPABLE_DOMAINS_API_TOKEN", "\"${unstoppableApiToken.toString().replace("\\", "\\\\").replace("\"", "\\\"")}\""
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
@@ -42,22 +44,37 @@ android {
         meta {
             dimension "platform"
             minSdk 29
-            versionCode 26509
+            versionCode 26510
+        }
+        vergeTestnet {
+            dimension "platform"
+            minSdk 23
+            applicationIdSuffix ".testnet"
+            versionNameSuffix "-dev"
+            resValue "string", "app_name", "Verge XVR Dev"
+            resValue "string", "app_package", "com.vergepay.wallet.testnet"
         }
     }
 
     buildTypes {
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            minifyEnabled true
+            // Instrumentation also uses runtime classes not reached directly by the app.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     sourceSets {
+        // The separate development install also needs the mainnet Tor transports.
+        vergeTestnet {
+            assets.srcDir 'src/standard/assets'
+            jniLibs.srcDir 'src/standard/jniLibs'
+        }
         androidTest {
             setRoot('src/test')
         }
@@ -80,7 +97,8 @@ android {
         implementation project(':core')
         implementation 'androidx.appcompat:appcompat:1.8.0'
         implementation 'androidx.core:core:1.19.1'
-        implementation 'androidx.fragment:fragment:1.9.1'
+        implementation 'androidx.biometric:biometric:1.1.0'
+        implementation 'androidx.fragment:fragment:1.9.2'
         implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
         implementation 'androidx.viewpager:viewpager:1.1.0'
         implementation 'androidx.loader:loader:1.2.0'
@@ -91,9 +109,10 @@ android {
         implementation 'com.google.guava:guava:33.8.0-android'
         implementation 'com.google.code.findbugs:jsr305:3.0.2' // most recent as of 7/2023
         implementation 'com.madgag.spongycastle:core:1.58.0.0' // most recent as of 7/2023
-        implementation 'com.google.protobuf:protobuf-java:3.25.9'
-        implementation 'com.google.zxing:core:3.5.4'
+        implementation 'com.google.zxing:core:3.6.0'
         testImplementation 'junit:junit:4.13.2'
+        androidTestImplementation 'androidx.test:runner:1.7.0'
+        androidTestImplementation 'junit:junit:4.13.2'
     }
     packagingOptions {
         jniLibs {
@@ -110,10 +129,6 @@ android {
     }
 
     namespace 'com.vergepay.wallet'
-    lint {
-        abortOnError false
-        checkReleaseBuilds false
-    }
 }
 
 configurations.configureEach {

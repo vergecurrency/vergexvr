@@ -641,6 +641,63 @@ final public class Wallet {
         }
     }
 
+    /** PQ addresses must not be returned after an asynchronous or failed wallet write. */
+    public void savePqNow() {
+        lock.lock();
+        try {
+            WalletFiles files = vFileManager;
+            if (files == null) throw new IllegalStateException("Wallet storage is not ready");
+            try { files.saveNow(); }
+            catch (IOException e) { throw new IllegalStateException("Could not persist PQ wallet keys", e); }
+        } finally { lock.unlock(); }
+    }
+
+    public void enablePqAccount(String accountId, @Nullable KeyParameter aesKey, String recoveryPassphrase) {
+        lock.lock();
+        try {
+            WalletAccount account = accounts.get(accountId);
+            if (!(account instanceof WalletPocketHD) || seed == null) {
+                throw new IllegalStateException("This account has no mnemonic recovery seed");
+            }
+            WalletPocketHD pocket = (WalletPocketHD) account;
+            if (pocket.hasPqKeys()) return;
+            com.vergepay.core.pq.PqNetwork network = com.vergepay.core.pq.PqNetwork.forCoinId(account.getCoinType().getId());
+            if (network == null) throw new IllegalArgumentException("PQ keys are not supported for this network");
+            List<String> words = seed.isEncrypted()
+                    ? seed.decrypt(getKeyCrypter(), "", checkNotNull(aesKey)).getMnemonicCode()
+                    : seed.getMnemonicCode();
+            byte[] recovered = new DeterministicSeed(words, null,
+                    checkNotNull(recoveryPassphrase), 0).getSeedBytes();
+            byte[] pqSeed = null;
+            try {
+                DeterministicKey recoveredMaster = HDKeyDerivation.createMasterPrivateKey(recovered);
+                if (!java.security.MessageDigest.isEqual(recoveredMaster.getPubKey(), masterKey.getPubKey())
+                        || !java.security.MessageDigest.isEqual(recoveredMaster.getChainCode(), masterKey.getChainCode())) {
+                    throw new IllegalArgumentException("Recovery passphrase does not match this wallet");
+                }
+                pqSeed = com.vergepay.core.pq.PqDerivation.bip39Seed(words, recoveryPassphrase);
+                com.vergepay.core.pq.PqKeyChain pq = com.vergepay.core.pq.PqKeyChain.fromBip39(
+                        pqSeed, network, pocket.getAccountIndex());
+                pq.issue(0, null);
+                pq.issue(1, null);
+                if (isEncrypted()) pq.encrypt(checkNotNull(aesKey).getKey());
+                pocket.attachPqKeys(pq);
+                int previousVersion = version;
+                version = Math.max(version, 4);
+                try { savePqNow(); }
+                catch (RuntimeException failedWrite) {
+                    pocket.detachPqKeys();
+                    version = previousVersion;
+                    throw failedWrite;
+                }
+                pocket.openPqDiscovery(aesKey);
+            } finally {
+                java.util.Arrays.fill(recovered, (byte) 0);
+                if (pqSeed != null) java.util.Arrays.fill(pqSeed, (byte) 0);
+            }
+        } finally { lock.unlock(); }
+    }
+
     public boolean isEncrypted() {
         lock.lock();
         try {
@@ -648,6 +705,15 @@ final public class Wallet {
         } finally {
             lock.unlock();
         }
+    }
+
+    public void closePqDiscovery() {
+        lock.lock();
+        try {
+            for (WalletAccount account : accounts.values()) {
+                if (account instanceof WalletPocketHD) ((WalletPocketHD) account).closePqDiscovery();
+            }
+        } finally { lock.unlock(); }
     }
 
     /**
@@ -682,6 +748,10 @@ final public class Wallet {
         lock.lock();
         try {
             checkState(isEncrypted(), "Wallet is already decrypted");
+
+            for (WalletAccount account : accounts.values()) {
+                if (account instanceof WalletPocketHD) ((WalletPocketHD) account).checkPqUnlock(aesKey);
+            }
 
             if (seed != null) {
                 checkState(seed.isEncrypted(), "Seed is already decrypted");
