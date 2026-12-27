@@ -49,7 +49,8 @@ public class PqMixedSigningTest {
                 PqNetwork.MAIN.preparationHeight - 1}) {
             pocket.setLastBlockSeenHeight(height);
             assertEquals(height >= PqNetwork.MAIN.preparationHeight, pocket.isPqAvailable());
-            assertFalse(pocket.isStealthPqActivated());
+            assertEquals(height >= PqNetwork.MAIN.preparationHeight, pocket.isStealthPqActivated());
+            assertFalse(pocket.isStealthPqReady());
         }
     }
 

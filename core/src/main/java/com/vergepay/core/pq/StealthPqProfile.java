@@ -19,17 +19,21 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import javax.security.auth.DestroyFailedException;
 
-/** One recoverable profile per testnet account. Only public ciphertexts are cached by the wallet. */
+/** One recoverable profile per account. Only public ciphertexts are cached by the wallet. */
 public final class StealthPqProfile implements AutoCloseable {
     private static final MLKEMParameters KEM = MLKEMParameters.ml_kem_768;
     private static final SecureRandom RNG = new SecureRandom();
+    final PqNetwork network;
+    private final StealthPqDerivation derivation;
     private final byte[] masterSeed, master, readKey, registration;
     private final MLKEMPrivateKeyParameters scan;
     private boolean closed;
 
-    StealthPqProfile(byte[] root) {
+    StealthPqProfile(PqNetwork network, byte[] root) {
+        this.network = network;
+        derivation = StealthPqDerivation.forNetwork(network);
         masterSeed = derive(root, "master", 32);
-        master = StealthPqDerivation.master(masterSeed);
+        master = derivation.master(masterSeed);
         byte[] seed = derive(root, "scan", 64);
         try {
             scan = new MLKEMPrivateKeyParameters(KEM, seed);
@@ -45,7 +49,7 @@ public final class StealthPqProfile implements AutoCloseable {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(readKey, "AES"), new GCMParameterSpec(128, iv));
-            cipher.updateAAD(PqDerivation.ascii("Verge StealthPQ test registration"));
+            cipher.updateAAD(PqDerivation.ascii(StealthPqRecipient.registrationDomain(network)));
             registration = StealthPqFrame.SPR.script(ByteBuffer.allocate(StealthPqFrame.SPR.payloadSize)
                     .put(iv).put(cipher.doFinal(material)).array());
         } catch (GeneralSecurityException e) {
@@ -58,8 +62,10 @@ public final class StealthPqProfile implements AutoCloseable {
         }
     }
 
-    private static byte[] derive(byte[] root, String role, int length) {
-        byte[] expanded = PqDerivation.hmac(root, PqDerivation.ascii("Verge/PQWallet/StealthPQ/test/v1/" + role));
+    private byte[] derive(byte[] root, String role, int length) {
+        String chain = network == PqNetwork.MAIN ? "main" : "test";
+        byte[] expanded = PqDerivation.hmac(root,
+                PqDerivation.ascii("Verge/PQWallet/StealthPQ/" + chain + "/v1/" + role));
         try { return Arrays.copyOf(expanded, length); }
         finally { Arrays.fill(expanded, (byte) 0); }
     }
@@ -68,15 +74,15 @@ public final class StealthPqProfile implements AutoCloseable {
 
     String code(int height) {
         if (closed) throw new IllegalStateException("Closed StealthPQ profile");
-        return StealthPqRecipient.testnetCode(height, readKey, registration);
+        return StealthPqRecipient.code(network, height, readKey, registration);
     }
 
     public static final class Payment {
         public final PqAddress destination;
         private final byte[] ciphertext;
 
-        private Payment(byte[] publicKey, byte[] ciphertext) {
-            destination = new PqAddress(PqNetwork.TEST, PqCrypto.keyId(publicKey), false);
+        private Payment(PqNetwork network, byte[] publicKey, byte[] ciphertext) {
+            destination = new PqAddress(network, PqCrypto.keyId(publicKey), false);
             this.ciphertext = ciphertext.clone();
         }
 
@@ -84,14 +90,15 @@ public final class StealthPqProfile implements AutoCloseable {
     }
 
     public static Payment payment(StealthPqRecipient.Profile recipient) throws GeneralSecurityException {
-        if (recipient.network != PqNetwork.TEST || recipient.prerelease) {
+        if (!recipient.network.supportsStealthPq() || recipient.prerelease) {
             throw new IllegalArgumentException("Unsupported StealthPQ profile");
         }
         MLKEMPublicKeyParameters key = new MLKEMPublicKeyParameters(KEM, recipient.scanPublicKey());
         SecretWithEncapsulation result = new MLKEMGenerator(RNG).generateEncapsulated(key);
         byte[] secret = result.getSecret();
         try {
-            return new Payment(StealthPqDerivation.child(recipient.packedMaster(), secret), result.getEncapsulation());
+            byte[] publicKey = StealthPqDerivation.forNetwork(recipient.network).child(recipient.packedMaster(), secret);
+            return new Payment(recipient.network, publicKey, result.getEncapsulation());
         } finally {
             Arrays.fill(secret, (byte) 0);
             try { result.destroy(); }
@@ -106,14 +113,14 @@ public final class StealthPqProfile implements AutoCloseable {
 
     byte[] publicKey(byte[] ciphertext) {
         byte[] secret = shared(ciphertext);
-        try { return StealthPqDerivation.child(master, secret); }
+        try { return derivation.child(master, secret); }
         finally { Arrays.fill(secret, (byte) 0); }
     }
 
     byte[] sign(byte[] ciphertext, byte[] expectedId, byte[] digest, boolean postPos) {
         byte[] secret = shared(ciphertext);
         try {
-            MLDSAPrivateKeyParameters key = StealthPqDerivation.signingKey(masterSeed, master, secret);
+            MLDSAPrivateKeyParameters key = derivation.signingKey(masterSeed, master, secret);
             byte[] pub = key.getPublicKey();
             if (!MessageDigest.isEqual(PqCrypto.keyId(pub), expectedId) || digest.length != 32) {
                 key.destroy();
@@ -130,11 +137,12 @@ public final class StealthPqProfile implements AutoCloseable {
     /** Exercise the actual registration and child signing path before offering a code. */
     String checkedCode(int height, PqTransaction tx) throws GeneralSecurityException {
         String code = code(height);
-        try (StealthPqRecipient recipient = StealthPqRecipient.decode(PqNetwork.TEST, code)) {
+        try (StealthPqRecipient recipient = StealthPqRecipient.decode(network, code)) {
             StealthPqRecipient.Profile opened = recipient.match(tx);
             if (opened == null) return null;
             Payment proof = payment(opened);
-            sign(proof.ciphertext, proof.destination.id(), PqCodec.sha256(registration), true);
+            sign(proof.ciphertext, proof.destination.id(), PqCodec.sha256(registration),
+                    height >= network.activationHeight);
             return code;
         }
     }

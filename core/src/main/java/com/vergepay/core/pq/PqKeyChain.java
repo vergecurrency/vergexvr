@@ -185,23 +185,23 @@ public final class PqKeyChain {
     }
 
     public synchronized StealthPqProfile openStealth(byte[] unlockKey) {
-        if (network != PqNetwork.TEST) throw new IllegalStateException("StealthPQ is testnet only");
+        if (!network.supportsStealthPq()) throw new IllegalStateException("StealthPQ unavailable");
         byte[] clear = unlock(unlockKey);
         try {
             checkId(clear, 0, 0);
-            return new StealthPqProfile(clear);
+            return new StealthPqProfile(network, clear);
         } finally { Arrays.fill(clear, (byte) 0); }
     }
 
     public synchronized boolean canDiscoverStealth() {
-        return network == PqNetwork.TEST && (!encrypted ||
+        return network.supportsStealthPq() && (!encrypted ||
                 (discoveryRoot != null && System.nanoTime() < discoveryDeadline));
     }
 
     // Construct a profile only for local matching, never hold it over an RPC.
     synchronized StealthPqProfile discoveryProfile() {
         if (!canDiscoverStealth()) throw new IllegalStateException("StealthPQ discovery locked");
-        return encrypted ? new StealthPqProfile(discoveryRoot) : openStealth(null);
+        return encrypted ? new StealthPqProfile(network, discoveryRoot) : openStealth(null);
     }
 
     public synchronized int stealthNoticeCount() { return notices.size(); }
@@ -238,17 +238,18 @@ public final class PqKeyChain {
     }
 
     public synchronized void restoreStealthCheckpoint(byte[] data) {
-        if (network != PqNetwork.TEST || data.length != 72 ||
+        if (!network.supportsStealthPq() || data.length != 72 ||
                 !Arrays.equals(checkpointChecksum(data), Arrays.copyOfRange(data, 40, 72))) return;
         ByteBuffer input = ByteBuffer.wrap(data);
         int registration = input.getInt(), through = input.getInt();
-        if (registration < 0 || registration > through || through < network.activationHeight) return;
+        if ((registration != 0 && registration < network.preparationHeight)
+                || registration > through || !network.isStealthPqActive(through)) return;
         stealthCheckpoint = new StealthCheckpoint(registration, through,
                 PqCodec.hex(Arrays.copyOfRange(data, 8, 40)));
     }
 
     public synchronized int discoverStealth(StealthPqProfile profile, PqTransaction tx) {
-        if (network != PqNetwork.TEST) throw new IllegalStateException();
+        if (!network.supportsStealthPq() || profile.network != network) throw new IllegalArgumentException();
         int found = 0;
         for (PqTransaction.Output notice : tx.outputs) {
             if (notice.amount != 0) continue;
@@ -278,7 +279,7 @@ public final class PqKeyChain {
     }
 
     public synchronized void restoreNotices(byte[] bytes) {
-        if (network != PqNetwork.TEST || !notices.isEmpty() || bytes.length % NOTICE_SIZE != 0
+        if (!network.supportsStealthPq() || !notices.isEmpty() || bytes.length % NOTICE_SIZE != 0
                 || bytes.length > MAX_NOTICES * NOTICE_SIZE) throw new IllegalArgumentException("Invalid StealthPQ cache");
         ByteBuffer data = ByteBuffer.wrap(bytes);
         while (data.hasRemaining()) {

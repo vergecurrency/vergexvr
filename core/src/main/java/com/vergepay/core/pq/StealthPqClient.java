@@ -37,9 +37,9 @@ public final class StealthPqClient {
         return Futures.submit(() -> load(query), worker);
     }
 
-    // Same-server headers check consistency, not independent consensus. Testnet only.
-    private byte[] testHeader(int height) throws Exception {
-        if (network != PqNetwork.TEST || height < network.preparationHeight) throw new IllegalArgumentException();
+    // Same-server headers check consistency, not independent consensus.
+    private byte[] headerAt(int height) throws Exception {
+        if (height < network.preparationHeight) throw new IllegalArgumentException();
         Object value = rpc.request(new CallMessage("blockchain.block.header", height));
         if (!(value instanceof String)) throw new IOException("Missing block header");
         byte[] header = PqCodec.unhex((String) value);
@@ -49,9 +49,10 @@ public final class StealthPqClient {
 
     /** Blocking operations for the wallet's background worker, never a network callback. */
     public StealthPqProfile.Payment preparePayment(String code, int tip) throws Exception {
-        try (StealthPqRecipient recipient = StealthPqRecipient.decode(PqNetwork.TEST, code)) {
+        if (!network.isStealthPqActive(tip)) throw new IllegalStateException("StealthPQ unavailable");
+        try (StealthPqRecipient recipient = StealthPqRecipient.decode(network, code)) {
             if (recipient.height > tip) throw new IOException("Registration not yet confirmed");
-            return StealthPqProfile.payment(resolve(recipient, testHeader(recipient.height)).get());
+            return StealthPqProfile.payment(resolve(recipient, headerAt(recipient.height)).get());
         }
     }
 
@@ -72,7 +73,7 @@ public final class StealthPqClient {
             while (q != null) {
                 StealthPqIndex.Page page = checkedPage(q);
                 for (StealthPqIndex.Entry entry : page.entries) {
-                    PqTransaction tx = fetch(entry, testHeader(entry.height));
+                    PqTransaction tx = fetch(entry, headerAt(entry.height));
                     for (PqTransaction.Output output : tx.outputs) {
                         if (output.amount == 0 && Arrays.equals(script, output.script())) {
                             return new Registration(entry.height, tx);
@@ -89,6 +90,7 @@ public final class StealthPqClient {
     /** Only the receive dialog requests a code. Recheck the registration and spend self-test. */
     public String receiveCode(StealthPqProfile profile, PqKeyChain keys, int tip) throws Exception {
         checkNetwork(keys, tip);
+        if (profile.network != network) throw new IllegalArgumentException("Wrong StealthPQ network");
         PqKeyChain.StealthCheckpoint previous = keys.stealthCheckpoint();
         int hint = previous == null ? 0 : previous.registration;
         byte[] script = profile.registration();
@@ -104,7 +106,7 @@ public final class StealthPqClient {
     }
 
     private void checkNetwork(PqKeyChain keys, int tip) {
-        if (network != PqNetwork.TEST || keys.network != network || tip < network.activationHeight) {
+        if (keys.network != network || !network.isStealthPqActive(tip)) {
             throw new IllegalStateException("StealthPQ unavailable");
         }
     }
@@ -115,10 +117,10 @@ public final class StealthPqClient {
         if (!keys.canDiscoverStealth()) throw new IllegalStateException("StealthPQ discovery locked");
         PqKeyChain.StealthCheckpoint previous = keys.stealthCheckpoint();
         boolean resume = previous != null && previous.through <= tip
-                && previous.hash.equals(StealthPqIndex.blockHash(testHeader(previous.through)));
+                && previous.hash.equals(StealthPqIndex.blockHash(headerAt(previous.through)));
         if (resume && previous.through == tip) return;
 
-        String anchor = StealthPqIndex.blockHash(testHeader(tip));
+        String anchor = StealthPqIndex.blockHash(headerAt(tip));
         int start = resume ? previous.through + 1 : network.preparationHeight;
         int registration = resume ? previous.registration : 0;
         if (registration == 0) {
@@ -139,7 +141,7 @@ public final class StealthPqClient {
             while (q != null) {
                 StealthPqIndex.Page page = checkedPage(q);
                 for (StealthPqIndex.Entry entry : page.entries) {
-                    PqTransaction tx = fetch(entry, testHeader(entry.height));
+                    PqTransaction tx = fetch(entry, headerAt(entry.height));
                     try (StealthPqProfile profile = keys.discoveryProfile()) {
                         keys.discoverStealth(profile, tx);
                     }
@@ -150,7 +152,7 @@ public final class StealthPqClient {
             start = end + 1;
         }
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
-        if (!anchor.equals(StealthPqIndex.blockHash(testHeader(tip)))) {
+        if (!anchor.equals(StealthPqIndex.blockHash(headerAt(tip)))) {
             throw new IOException("StealthPQ tip changed during scan");
         }
         keys.checkpointStealth(new PqKeyChain.StealthCheckpoint(registration, tip, anchor));
@@ -159,7 +161,7 @@ public final class StealthPqClient {
     private StealthPqIndex.Page checkedPage(StealthPqIndex.Query query) throws Exception {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
         StealthPqIndex.Page page = load(query);
-        if (!page.blockHash.equals(StealthPqIndex.blockHash(testHeader(query.end)))) {
+        if (!page.blockHash.equals(StealthPqIndex.blockHash(headerAt(query.end)))) {
             throw new IOException("StealthPQ index changed");
         }
         return page;

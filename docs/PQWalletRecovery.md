@@ -140,8 +140,9 @@ before wallet creation or recovery.
 PQ controls appear once the wallet observes the network's PQ spending height
 (mainnet block 9,759,120 or testnet block 1). Receiving and spending also require
 a matching server capability response. Mainnet's later PoS transition at
-9,780,000 is separate. StealthPQ remains testnet-only from block 5,000 and
-requires a compatible index.
+9,780,000 is separate. StealthPQ requires a compatible ElectrumX index and
+becomes available with PQ payments on mainnet at block 9,759,120 and on testnet
+at block 5,000. Each network has its own StealthPQ keys and receiving code.
 A JVM test or successful APK build alone does not establish compatibility with
 a live server. Verify Java-created payments against Core on an isolated test
 chain before deployment. Single-key PQ spending is implemented; paying a PQ

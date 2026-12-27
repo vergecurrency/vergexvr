@@ -17,7 +17,7 @@ import org.spongycastle.crypto.params.KeyParameter;
 
 import java.util.Arrays;
 
-/** Testnet only. Performs no broadcast. All operations must run off the UI thread. */
+/** Prepares StealthPQ transactions off the UI thread without broadcasting them. */
 public final class StealthPqWallet {
     public final String code;
     public final BitSendRequest review;

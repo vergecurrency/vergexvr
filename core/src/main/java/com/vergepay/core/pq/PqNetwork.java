@@ -45,6 +45,15 @@ public enum PqNetwork {
         return Arrays.equals(genesisBytes(), genesis);
     }
 
+    public boolean supportsStealthPq() {
+        return this == MAIN || this == TEST;
+    }
+
+    public boolean isStealthPqActive(int height) {
+        return (this == MAIN && height >= preparationHeight)
+                || (this == TEST && height >= activationHeight);
+    }
+
     public static PqNetwork forCoinId(String coinId) {
         for (PqNetwork network : values()) {
             if (network.coinId.equals(coinId)) return network;

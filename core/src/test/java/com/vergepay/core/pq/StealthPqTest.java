@@ -1,6 +1,7 @@
 package com.vergepay.core.pq;
 
 import com.google.common.io.BaseEncoding;
+import com.vergepay.stratumj.messages.CallMessage;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -80,20 +81,32 @@ class StealthPqTest {
     }
 
     private static final class TestIndex {
+        final PqNetwork network;
+        final StealthPqClient client;
         final java.util.Map<Integer, PqTransaction> blocks = new java.util.TreeMap<>();
         final List<String> queries = new ArrayList<>();
         boolean badProof;
         int fork;
 
+        TestIndex() {
+            this(TEST);
+        }
+
+        TestIndex(PqNetwork network) {
+            this.network = network;
+            this.client = new StealthPqClient(network, this::request, Runnable::run);
+        }
+
         byte[] header(int height) {
-            byte[] header = java.nio.ByteBuffer.allocate(80).putInt(height).putInt(fork).array();
+            byte[] header = java.nio.ByteBuffer.allocate(80).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    .putInt(1).putInt(height).putInt(fork).array();
             if (blocks.containsKey(height)) {
                 System.arraycopy(PqCodec.hash256(blocks.get(height).serialize()), 0, header, 36, 32);
             }
             return header;
         }
 
-        final StealthPqClient client = new StealthPqClient(TEST, call -> {
+        private Object request(CallMessage call) throws Exception {
             JSONArray args = call.getParams();
             switch (call.getMethod()) {
                 case "blockchain.block.header":
@@ -105,7 +118,7 @@ class StealthPqTest {
                     JSONArray rows = new JSONArray();
                     for (int height : blocks.keySet()) {
                         PqTransaction tx = blocks.get(height);
-                        if (height >= start && height <= end && kind.matches(TEST, tx)) {
+                        if (height >= start && height <= end && kind.matches(network, tx)) {
                             rows.put(row(tx.txId()).put("height", height));
                         }
                     }
@@ -121,7 +134,49 @@ class StealthPqTest {
                             .put("merkle", new JSONArray());
                 default: throw new AssertionError(call.getMethod());
             }
-        }, Runnable::run);
+        }
+    }
+
+    @Test void mainnetStealthActivatesWithPqAndRemainsSpendableAfterRestore() throws Exception {
+        PqNetwork mainnet = PqNetwork.MAIN;
+        int activation = mainnet.preparationHeight;
+        TestIndex server = new TestIndex(mainnet);
+        PqKeyChain keys = PqKeyChain.fromBip39(new byte[64], mainnet, 0);
+        byte[] unlock = new byte[32];
+        keys.encrypt(unlock);
+        keys.openDiscovery(unlock, 300_000);
+        assertFalse(mainnet.isStealthPqActive(activation - 1));
+        assertTrue(mainnet.isStealthPqActive(activation));
+        assertThrows(IllegalStateException.class, () -> server.client.discover(keys, activation - 1));
+
+        String code;
+        try (StealthPqProfile profile = keys.openStealth(unlock)) {
+            assertThrows(IllegalStateException.class,
+                    () -> server.client.receiveCode(profile, keys, activation - 1));
+            assertTrue(server.queries.isEmpty());
+            server.blocks.put(activation, tx(new PqTransaction.Output(0, profile.registration())));
+            code = server.client.receiveCode(profile, keys, activation);
+        }
+        assertTrue(code.startsWith("vergespqmain"));
+        assertThrows(IllegalArgumentException.class, () -> StealthPqRecipient.decode(TEST, code));
+        assertThrows(IllegalStateException.class, () -> server.client.preparePayment(code, activation - 1));
+        StealthPqProfile.Payment payment = server.client.preparePayment(code, activation);
+        assertTrue(payment.destination.toString().startsWith("vergeqx1"));
+        PqTransaction.Output paid = new PqTransaction.Output(101_000_000, payment.destination.script());
+        server.blocks.put(activation + 1, tx(new PqTransaction.Output(0, payment.notice()), paid));
+        server.client.discover(keys, activation + 1);
+        assertTrue(keys.owns(payment.destination));
+
+        PqKeyChain restored = PqKeyChain.parse(keys.serialize(), mainnet, 0);
+        restored.restoreNotices(keys.serializeNotices());
+        restored.restoreStealthCheckpoint(keys.serializeStealthCheckpoint());
+        assertEquals(activation, restored.stealthCheckpoint().registration);
+        assertEquals(activation + 1, restored.stealthCheckpoint().through);
+        assertTrue(restored.owns(payment.destination));
+        PqTransaction spend = new PqTransaction(1, 42, Collections.singletonList(new PqTransaction.Input(
+                PqCodec.hash256(server.blocks.get(activation + 1).serialize()), 1, new byte[0], 0xffffffffL)),
+                Collections.singletonList(new PqTransaction.Output(100_000_000, restored.current(0).script())), 0);
+        assertEquals(3757, restored.signInput(spend, 0, paid.script(), paid.amount, unlock, false).length);
     }
 
     @Test void discoveryCatchesUpAfterReloadAndRetriesUnverifiedRanges() throws Exception {

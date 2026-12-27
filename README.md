@@ -10,13 +10,13 @@ Verge XVR, a Verge Android/Meta/Meta Wearables wallet app!
 
 ## One 18-word recovery phrase for mainnet and testnet
 
-Choose **Create a new wallet** to generate a new 18-word recovery phrase, or choose **Restore a wallet** and select **18 words** to use your existing Verge XVR phrase. The same words recover your legacy and post-quantum (PQ) keys as well as your testnet StealthPQ keys.
+Choose **Create a new wallet** to generate a new 18-word recovery phrase, or choose **Restore a wallet** and select **18 words** to use your existing Verge XVR phrase. The same words recover your legacy, post-quantum (PQ), and StealthPQ keys for each network.
 
 If you used an optional BIP39 passphrase, enter it exactly as you did when you created the wallet. Your wallet password and app PIN are separate from that passphrase. Keep your recovery words private, even when using testnet.
 
 - **PQ payments** — Send XVG to a PQ address or choose **Receive → PQ** to share yours. Legacy addresses remain available. PQ payments require the network to reach its activation height and a compatible ElectrumX server.
 - **Testnet wallet generation** — The app starts on mainnet by default. Turn on **Settings → Use testnet** to restart on testnet. If no testnet wallet exists, the app creates one locally from your mainnet recovery phrase. It may ask for your wallet password or BIP39 passphrase. You won't need to re-enter the 18 words. Switching back and forth reopens each network's own wallet, with separate addresses, balances, history, and connections.
-- **StealthPQ keys** — On testnet, open **Receive → StealthPQ** to register a reusable payment code or retrieve your existing one. The wallet derives the keys from the same recovery phrase, so you don't need a second seed. StealthPQ is available on testnet from block 5,000 and requires a compatible StealthPQ index.
+- **StealthPQ keys** — Open **Receive → StealthPQ** to register a reusable payment code or retrieve your existing one. The wallet derives the keys from the same recovery phrase. StealthPQ requires a compatible ElectrumX index and becomes available on mainnet with PQ payments at block 9,759,120 and on testnet at block 5,000.
 
 See the [PQ wallet recovery guide](docs/PQWalletRecovery.md) for derivation details and what a full wallet backup preserves.
 

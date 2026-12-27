@@ -11,12 +11,14 @@ public class StealthPqProfileTest {
         Arrays.fill(secret, (byte) 9);
         // Verge SDK childPublicKey, current testnet domains, zero packed vector.
         assertEquals("64ff2886a1fd40b82fb35e435acc5d333076e4dc8a879e0a513e8c6ea664e548",
-                PqCodec.hex(PqCodec.sha256(StealthPqDerivation.child(new byte[2944], secret))));
+                PqCodec.hex(PqCodec.sha256(StealthPqDerivation.forNetwork(PqNetwork.TEST)
+                        .child(new byte[2944], secret))));
     }
 
     @Test public void recoverAndSpend() throws Exception {
         byte[] root = new byte[64];
-        try (StealthPqProfile a = new StealthPqProfile(root); StealthPqProfile b = new StealthPqProfile(root)) {
+        try (StealthPqProfile a = new StealthPqProfile(PqNetwork.TEST, root);
+             StealthPqProfile b = new StealthPqProfile(PqNetwork.TEST, root)) {
             assertArrayEquals(a.registration(), b.registration());
             PqTransaction tx = new PqTransaction(1, 0, Collections.emptyList(),
                     Collections.singletonList(new PqTransaction.Output(0, a.registration())), 0);
@@ -42,7 +44,7 @@ public class StealthPqProfileTest {
         chain.encrypt(unlock);
         assertThrows(RuntimeException.class, () -> chain.openStealth(new byte[32]));
         assertThrows(IllegalStateException.class,
-                () -> PqKeyChain.fromBip39(seed, PqNetwork.MAIN, 0).openStealth(null));
+                () -> PqKeyChain.fromBip39(seed, PqNetwork.REGTEST, 0).openStealth(null));
         try (StealthPqProfile profile = chain.openStealth(unlock)) {
             PqTransaction tx = new PqTransaction(1, 0, Collections.emptyList(),
                     Collections.singletonList(new PqTransaction.Output(0, profile.registration())), 0);

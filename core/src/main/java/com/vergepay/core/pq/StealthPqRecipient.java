@@ -30,11 +30,11 @@ public final class StealthPqRecipient implements AutoCloseable {
         this.commitment = Arrays.copyOfRange(body, 36, 68);
     }
 
-    static String testnetCode(int height, byte[] key, byte[] registration) {
-        if (height < PqNetwork.TEST.preparationHeight || key.length != 32) throw invalid();
+    static String code(PqNetwork network, int height, byte[] key, byte[] registration) {
+        if (height < network.preparationHeight || key.length != 32) throw invalid();
         byte[] body = new byte[72];
         try {
-            String prefix = "vergetestspq";
+            String prefix = prefix(network);
             ByteBuffer data = ByteBuffer.wrap(body).order(ByteOrder.LITTLE_ENDIAN);
             data.putInt(height).put(key).put(PqCodec.sha256(registration));
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -49,10 +49,16 @@ public final class StealthPqRecipient implements AutoCloseable {
         }
     }
 
+    private static String prefix(PqNetwork network) {
+        if (network == PqNetwork.MAIN) return "vergespqmain";
+        if (network == PqNetwork.TEST) return "vergetestspq";
+        return "vergespqreg3";
+    }
+
     public static StealthPqRecipient decode(PqNetwork network, String code) {
-        String prefix = network == PqNetwork.MAIN ? "vergespqmain"
-                : network == PqNetwork.TEST ? "vergetestspq" : "vergespqreg3";
-        if (network == null || code == null || code.length() != 108 || !code.startsWith(prefix)) {
+        if (network == null || code == null || code.length() != 108) throw invalid();
+        String prefix = prefix(network);
+        if (!code.startsWith(prefix)) {
             throw invalid();
         }
         String encoded = code.substring(prefix.length());
@@ -86,6 +92,14 @@ public final class StealthPqRecipient implements AutoCloseable {
         return new IllegalArgumentException("Invalid StealthPQ receiving code for this network");
     }
 
+    static String registrationDomain(PqNetwork network) {
+        return "Verge StealthPQ " + chain(network) + " registration";
+    }
+
+    private static String chain(PqNetwork network) {
+        return network == PqNetwork.MAIN ? "main" : network == PqNetwork.TEST ? "test" : "regtest";
+    }
+
     /** Only call after checking the transaction's inclusion at the code's height. */
     synchronized Profile match(PqTransaction tx) throws GeneralSecurityException {
         if (closed) throw new IllegalStateException("StealthPQ recipient closed");
@@ -94,12 +108,11 @@ public final class StealthPqRecipient implements AutoCloseable {
             byte[] script = output.script();
             byte[] record = StealthPqFrame.SPR.payload(script);
             if (record == null || !MessageDigest.isEqual(commitment, PqCodec.sha256(script))) continue;
-            String chain = network == PqNetwork.MAIN ? "main" : network == PqNetwork.TEST ? "test" : "regtest";
             try {
-                return new Profile(network, false, open(record, "Verge StealthPQ " + chain + " registration"));
+                return new Profile(network, false, open(record, registrationDomain(network)));
             } catch (AEADBadTagException notCurrent) {
                 // Core also recognizes prerelease registrations by their authenticated domain.
-                return new Profile(network, true, open(record, "Verge " + chain + " SPQ record v1"));
+                return new Profile(network, true, open(record, "Verge " + chain(network) + " SPQ record v1"));
             }
         }
         return null;

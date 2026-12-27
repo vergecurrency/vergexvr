@@ -52,6 +52,7 @@ public final class StealthPqDialog extends DialogFragment {
     private EditText password, amount;
     private Button action, copy;
     private StealthQrView qr;
+    private String networkName;
     private String recipient;
     private BitSendRequest review;
     private androidx.appcompat.app.AlertDialog registrationReview;
@@ -89,14 +90,17 @@ public final class StealthPqDialog extends DialogFragment {
                     .setNegativeButton(android.R.string.cancel, null).create();
         }
         account = (WalletPocketHD) candidate;
+        PqNetwork network = PqNetwork.forCoinId(account.getCoinType().getId());
+        networkName = getString(network == PqNetwork.TEST ? R.string.stealth_network_testnet
+                : R.string.pref_network_mainnet);
         boolean valid = true;
         if (sending()) {
-            try (StealthPqRecipient ignored = StealthPqRecipient.decode(PqNetwork.TEST, recipient)) {
+            try (StealthPqRecipient ignored = StealthPqRecipient.decode(network, recipient)) {
                 // Always validate before displaying a scanned code.
             } catch (IllegalArgumentException invalid) { valid = false; }
         }
         DialogBuilder dialog = new DialogBuilder(requireContext());
-        dialog.setTitle(R.string.stealth_open);
+        dialog.setTitle(getString(R.string.stealth_open) + " · " + networkName);
         dialog.setNegativeButton(android.R.string.cancel, null);
         if (!valid) return dialog.setMessage(R.string.stealth_invalid).create();
         if (!sending() && !account.hasPqKeys()) return dialog.setMessage(R.string.stealth_enable).create();
@@ -249,7 +253,7 @@ public final class StealthPqDialog extends DialogFragment {
         review = result.review;
         if (review != null) {
             String fee = review.fee.toFriendlyString();
-            status.setText(sending() ? getString(R.string.stealth_payment, value.toFriendlyString(), fee)
+            status.setText(sending() ? getString(R.string.stealth_payment, value.toFriendlyString(), fee, networkName)
                     : getString(R.string.stealth_register, fee));
             action.setText(sending() ? R.string.stealth_confirm_send : R.string.stealth_confirm_register);
             password.setVisibility(View.GONE);
@@ -281,7 +285,7 @@ public final class StealthPqDialog extends DialogFragment {
         // The record is a zero-value output. All other outputs return change to this account.
         registrationReview = new DialogBuilder(requireContext())
                 .setTitle(R.string.stealth_registration_title)
-                .setMessage(getString(R.string.stealth_registration_cost, fee))
+                .setMessage(getString(R.string.stealth_registration_cost, fee, networkName))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.stealth_confirm_transaction, (d, which) -> {
                     if (d == registrationReview && active(token) && isResumed()) broadcast(signed);

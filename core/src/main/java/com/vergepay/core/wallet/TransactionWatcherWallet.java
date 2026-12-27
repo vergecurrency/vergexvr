@@ -562,8 +562,8 @@ abstract public class TransactionWatcherWallet extends AbstractWallet<BitTransac
     }
 
     public boolean isStealthPqActivated() {
-        return PqNetwork.TEST.coinId.equals(getCoinType().getId())
-                && getLastBlockSeenHeight() >= PqNetwork.TEST.activationHeight;
+        PqNetwork network = PqNetwork.forCoinId(getCoinType().getId());
+        return network != null && network.isStealthPqActive(getLastBlockSeenHeight());
     }
 
     public boolean isStealthPqReady() {
