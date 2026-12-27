@@ -283,13 +283,14 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">About Verge Android</string>
-    <string name="app_name_long">Verge Android</string>
+    <string name="title_activity_about">About Verge VXR for Android and Meta VR</string>
+    <string name="app_name_long" translatable="false">Verge VXR</string>
     <string name="about_licence">based on Coinomi and Mycellium with added security and privacy measures.</string>
     <string name="about_credits_translations">Translations provided by:</string>
     <string name="about_credits_translations_credits" translatable="false">Tamara Castellano (Italian)\nJorge Nicolas Karmis (Spanish)\nGeorge Kimionis (Greek)\n@visvirial (Japanese)\nДенис Рейн (Russian, Ukrainian)</string>
     <string name="about_credits_bitcoinj">Uses Bitcoinj library</string>
     <string name="about_credits_electrum">Uses Electrum server software </string>
+    <string name="about_credits_stealthpq" translatable="false"><a href="https://github.com/justinvforvendetta/stealthpq">StealthPQ</a>\nCopyright © 2026 <a href="https://github.com/justinvforvendetta">Justin Valo</a></string>
 	<string name="about_credits_github">Verge XVR created by Sunerok, feel free to open an issue or contribute to the source code here: https://github.com/vergecurrency/vergexvr</string>
     <string name="about_credits_swat69">Special thanks to swat69</string>
     <string name="about_credits_schildbach">Influenced by Andreas Schildbach\nhttps://github.com/schildbach/bitcoin-wallet/</string>

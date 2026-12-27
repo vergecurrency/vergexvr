@@ -206,8 +206,7 @@
         <item quantity="other">%d δευτερόλεπτα</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">Σχετικά με το TORdroid</string>
-    <string name="app_name_long">TORdroid για το λειτουργικό Android</string>
+    <string name="title_activity_about">Σχετικά με το Verge VXR για Android και Meta VR</string>
     <string name="about_licence">Ένα πρόγραμμα ανοιχτού λογισμικού\nhttps://github.com/TORdroid/coinomi-android\nΟ πηγαίος κώδικας διατίθεται βάσει της άδειας GNU General Public License 3</string>
     <string name="about_credits_translations">Μεταφράσεις από τους:</string>
     <string name="about_credits_bitcoinj">Χρησιμοποιείται η βιβλιοθήκη Bitcoinj\nhttp://bitcoinj.github.io/</string>

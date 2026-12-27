@@ -144,8 +144,7 @@
     <string name="tx_already_broadcast">Dinheiro já enviado</string>
     <string name="trade_expired">Cambio expirou</string>
     <string name="tx_confirm_timer_message">Confirma esta transação nos próximos %1$s</string>
-    <string name="title_activity_about">Sobre o TORdroid</string>
-    <string name="app_name_long">Verge TORdroid para Android</string>
+    <string name="title_activity_about">Sobre o Verge VXR para Android e Meta VR</string>
     <string name="about_licence">baseado em Coinomi e Mycellium com medidas adicionais de segurança e privacidade.</string>
     <string name="about_credits_translations">Traduções fornecidas por:</string>
     <string name="about_credits_bitcoinj">Utiliza a biblioteca Bitcoinj</string>

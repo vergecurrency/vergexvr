@@ -205,8 +205,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">TORdroidについて</string>
-    <string name="app_name_long">TORdroid for Android</string>
+    <string name="title_activity_about">Android と Meta VR 向け Verge VXR について</string>
     <string name="about_licence">オープンソース・プロジェクト\nhttps://github.com/TORdroid/coinomi-android\nソースコードはGNU General Public License 3のもとでライセンスされています</string>
     <string name="about_credits_translations">翻訳提供者:</string>
     <string name="about_credits_bitcoinj">Bitcoinjライブラリを使用しています\nhttp://bitcoinj.github.io/</string>

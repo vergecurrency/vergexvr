@@ -204,8 +204,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">关于我们</string>
-    <string name="app_name_long">安卓版</string>
+    <string name="title_activity_about">关于适用于 Android 和 Meta VR 的 Verge VXR</string>
     <string name="about_licence">开源项目\nhttps://github.com/TORdroid/coinomi-android\n源码基于 GNU普通公众许可3开源</string>
     <string name="about_credits_translations">翻译者：</string>
     <string name="about_credits_bitcoinj">使用Bitcoinj库\nhttp://bitcoinj.github.io/</string>

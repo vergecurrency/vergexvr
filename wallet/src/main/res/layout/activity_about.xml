@@ -34,6 +34,7 @@
         <TextView
             android:id="@+id/wrapper_title"
             style="@style/NormalText"
+            android:breakStrategy="balanced"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
@@ -166,6 +167,14 @@
                 android:autoLink="web"
                 android:paddingTop="16dp"
                 android:text="@string/about_credits_electrum" />
+
+            <TextView
+                android:id="@+id/about_credits_stealthpq"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/NormalText"
+                android:paddingTop="16dp"
+                android:text="@string/about_credits_stealthpq" />
 
             <TextView
                 android:layout_width="wrap_content"

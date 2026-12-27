@@ -207,8 +207,7 @@
         <item quantity="other">%d segundos</item>
     </plurals>
     <!-- About Activity -->
-    <string name="title_activity_about">Acerca de TORdroid</string>
-    <string name="app_name_long">TORdroid para Android</string>
+    <string name="title_activity_about">Acerca de Verge VXR para Android y Meta VR</string>
     <string name="about_licence">Un proyecto de código abierto\nhttps://github.com/TORdroid/coinomi-android\nCódigo fuente bajo licencia GNU General Public License 3</string>
     <string name="about_credits_translations">Traducciones proporcionadas por:</string>
     <string name="about_credits_bitcoinj">Utiliza la biblioteca Bitcoinj\nhttp://bitcoinj.github.io/</string>
