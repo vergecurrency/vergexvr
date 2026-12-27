@@ -101,8 +101,14 @@ public class NavigationDrawerFragment extends Fragment {
                 selectItem(position);
             }
         });
-
+        bindDrawerList();
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        mDrawerListView = null;
+        super.onDestroyView();
     }
 
     public boolean isDrawerOpen() {
@@ -188,6 +194,12 @@ public class NavigationDrawerFragment extends Fragment {
         mDrawerLayout.setDrawerListener(mDrawerToggle);
 
         listAdapter = new NavDrawerListAdapter(getActivity(), navDrawerItems);
+        bindDrawerList();
+    }
+
+    private void bindDrawerList() {
+        // FragmentContainerView can create the list after the activity calls setUp().
+        if (mDrawerListView == null || listAdapter == null) return;
         mDrawerListView.setAdapter(listAdapter);
         mDrawerListView.setItemChecked(mCurrentSelectedPosition, true);
     }
