@@ -72,6 +72,10 @@ public final class QuestCamera2Manager {
     }
 
     public void open() throws Exception {
+        if (context.checkSelfPermission(android.Manifest.permission.CAMERA)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            throw new IOException("Camera permission required");
+        }
         final CameraManager cameraManager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
         if (cameraManager == null) {
             throw new IOException("Camera service unavailable");

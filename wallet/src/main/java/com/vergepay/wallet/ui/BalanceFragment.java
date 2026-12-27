@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import androidx.core.content.ContextCompat;
@@ -498,11 +497,7 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         };
 
         IntentFilter filter = new IntentFilter(Constants.ACTION_TOR_STATUS);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requireContext().registerReceiver(torStatusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            requireContext().registerReceiver(torStatusReceiver, filter);
-        }
+        ContextCompat.registerReceiver(requireContext(), torStatusReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private void unregisterTorStatusReceiver() {
@@ -727,7 +722,7 @@ public class BalanceFragment extends WalletFragment implements LoaderCallbacks<L
         if (currentBalance != null && xvgUsdRate != null && getView() != null) {
             try {
                 Value fiatAmount = new ExchangeRateBase(type.oneCoin(), xvgUsdRate).convert(type, currentBalance);
-                accountExchangedBalance.setText("$" + GenericUtils.formatFiatValue(fiatAmount) + " USD");
+                accountExchangedBalance.setText(getString(R.string.balance_usd, GenericUtils.formatFiatValue(fiatAmount)));
                 accountExchangedBalance.setVisibility(View.VISIBLE);
             } catch (Exception e) {
                 accountExchangedBalance.setText("");

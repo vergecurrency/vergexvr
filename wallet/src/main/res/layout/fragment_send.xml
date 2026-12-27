@@ -1,301 +1,285 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:coinomi="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
     android:background="@drawable/wallet_screen_bg"
-    tools:context=".ui.WalletSendCoins">
+    tools:context=".ui.WalletSendCoins"
+    android:fillViewport="true"
+    android:layout_height="match_parent"
+    android:layout_width="match_parent">
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
-
-        <LinearLayout
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:descendantFocusability="beforeDescendants"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingBottom="@dimen/activity_vertical_margin"
+        android:paddingStart="@dimen/activity_horizontal_margin"
+        android:paddingEnd="@dimen/activity_horizontal_margin"
+        android:paddingTop="@dimen/activity_vertical_margin">
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:descendantFocusability="beforeDescendants"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:paddingBottom="@dimen/activity_vertical_margin"
-            android:paddingLeft="@dimen/activity_horizontal_margin"
-            android:paddingRight="@dimen/activity_horizontal_margin"
-            android:paddingTop="@dimen/activity_vertical_margin">
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/pay_to_label"
+                style="@style/SectionTitleText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentTop="true"
+                android:text="@string/pay_to_label" />
 
             <LinearLayout
+                android:id="@+id/send_to_address_container"
                 android:orientation="vertical"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_below="@+id/pay_to_label">
 
-
-                <RelativeLayout
+                <!-- TODO make android:imeOptions="actionNext" work -->
+                <AutoCompleteTextView
+                    android:id="@+id/send_to_address"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical">
-                    <TextView
-                        android:id="@+id/pay_to_label"
-                        style="@style/SectionTitleText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentLeft="true"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentTop="true"
-                        android:text="@string/pay_to_label" />
-
-                    <LinearLayout
-                        android:id="@+id/send_to_address_container"
-                        android:orientation="vertical"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentLeft="true"
-                        android:layout_alignParentStart="true"
-                        android:layout_below="@+id/pay_to_label">
-
-                        <!-- TODO make android:imeOptions="actionNext" work -->
-                        <AutoCompleteTextView
-                            android:id="@+id/send_to_address"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            style="@style/WalletInput"
-                            android:layout_marginTop="10dp"
-                            android:background="@drawable/pincode_slot_bg"
-                            android:padding="14dp"
-                            android:textSize="15sp"
-                            android:imeOptions="actionNext|flagNoExtractUi"
-                            android:completionThreshold="1"
-                            android:hint="@string/send_coins_fragment_receiving_address_tip"
-                            android:singleLine="true"
-                            android:inputType="textMultiLine|textNoSuggestions" />
-
-                        <TextView
-                            android:id="@+id/address_error_message"
-                            style="@style/ErrorText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/address_error" />
-
-                        <com.vergepay.wallet.ui.widget.AddressView
-                            android:id="@+id/send_to_address_static"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/quarter_standard_margin"
-                            coinomi:show_coin_icon="true"
-                            android:visibility="gone"/>
-
-                        <LinearLayout
-                            android:id="@+id/send_to_resolved_domain"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/quarter_standard_margin"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:visibility="gone">
-
-                            <TextView
-                                android:id="@+id/send_to_resolved_domain_label"
-                                style="@style/SendResolvedDomainText"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/send_resolved_domain_label" />
-
-                            <TextView
-                                android:id="@+id/send_to_resolved_domain_value"
-                                style="@style/SendResolvedDomainValueText"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginLeft="6dp"
-                                tools:text="sunerok.wallet" />
-
-                            <TextView
-                                android:id="@+id/send_to_resolved_domain_check"
-                                style="@style/SendResolvedDomainCheckText"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginLeft="4dp"
-                                android:text="@string/send_resolved_domain_check"
-                                tools:text="✓" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:id="@+id/address_button_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/scan_qr_code"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="48dp"
-                        android:background="@drawable/scan_button_bg"
-                        android:contentDescription="@string/scan_qr_code"
-                        android:drawableStart="@drawable/qr_code"
-                        android:drawableTint="@color/primary_900"
-                        android:drawablePadding="8dp"
-                        android:fontFamily="@font/space_grotesk"
-                        android:paddingLeft="14dp"
-                        android:paddingRight="14dp"
-                        android:text="@string/scan_qr_code"
-                        android:textAllCaps="false"
-                        android:textColor="@color/primary_900"
-                        android:textSize="15sp" />
-
-                    <ImageButton
-                        android:id="@+id/erase_address"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginLeft="12dp"
-                        android:background="@drawable/scan_button_bg"
-                        android:contentDescription="@string/erase_address"
-                        android:padding="8dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/erase"
-                        android:visibility="gone"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/contact_button_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/open_contacts"
-                        style="@style/SendSecondaryActionButton"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:text="@string/send_contacts" />
-
-                    <Button
-                        android:id="@+id/edit_contact"
-                        style="@style/SendSecondaryActionButton"
-                        android:layout_width="0dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_weight="1"
-                        android:enabled="false"
-                        android:text="@string/send_add_contact" />
-                </LinearLayout>
-
-                <TextView
-                    style="@style/SectionTitleText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/activity_vertical_margin"
-                    android:text="@string/amount_to_send_label" />
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/WalletInput"
                     android:layout_marginTop="10dp"
-                    android:baselineAligned="false">
-
-                    <com.vergepay.wallet.ui.widget.AmountEditView
-                        android:id="@+id/send_coin_amount"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.5" />
-
-                    <com.vergepay.wallet.ui.widget.AmountEditView
-                        android:id="@+id/send_local_amount"
-                        android:layout_marginStart="12dp"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.5" />
-
-                </LinearLayout>
+                    android:background="@drawable/pincode_slot_bg"
+                    android:padding="14dp"
+                    android:textSize="15sp"
+                    android:imeOptions="actionNext|flagNoExtractUi"
+                    android:completionThreshold="1"
+                    android:hint="@string/send_coins_fragment_receiving_address_tip"
+                    android:singleLine="true"
+                    android:inputType="textMultiLine|textNoSuggestions" />
 
                 <TextView
-                    android:id="@+id/amount_error_message"
+                    android:id="@+id/address_error_message"
                     style="@style/ErrorText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    tools:text="@string/amount_error" />
+                    android:text="@string/address_error" />
 
-                <TextView
-                    android:id="@+id/amount_warning_message"
-                    style="@style/WarningText"
+                <com.vergepay.wallet.ui.widget.AddressView
+                    android:id="@+id/send_to_address_static"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    tools:text="@string/amount_warn_fees_apply" />
+                    android:layout_marginTop="@dimen/quarter_standard_margin"
+                    coinomi:show_coin_icon="true"
+                    android:visibility="gone"/>
 
-                <Button
-                    android:id="@+id/send_confirm"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="18dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/send_button_bg"
-                    android:enabled="false"
-                    android:fontFamily="@font/space_grotesk"
-                    android:letterSpacing="0"
-                    android:text="@string/button_send"
-                    android:textAllCaps="false"
-                    android:textColor="@color/primary_button_text"
-                    android:textSize="19sp" />
-
-                <Button
-                    android:id="@+id/tx_message_add_remove"
-                    style="@style/BorderlessButtonLink"
+                <LinearLayout
+                    android:id="@+id/send_to_resolved_domain"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/activity_vertical_margin"
-                    android:text="@string/tx_message_public_add"
-                    android:visibility="gone"
-                    tools:visibility="visible"
-                    tools:text="@string/tx_message_public_remove"/>
-
-                <TextView
-                    android:id="@+id/tx_message_label"
-                    style="@style/SectionTitleText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/half_standard_margin"
-                    android:text="@string/tx_message_public"
-                    android:visibility="gone"
-                    tools:visibility="visible"/>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <EditText
-                        android:id="@+id/tx_message"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textMultiLine"
-                        android:visibility="gone"
-                        tools:paddingBottom="@dimen/tx_message_counter_padding"
-                        tools:visibility="visible"
-                        tools:text="Lorem ipsum dol or sit am et, co ns ec te tur ad ipi sc ing el it. Do nec a diam le."/>
+                    android:layout_marginTop="@dimen/quarter_standard_margin"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
 
                     <TextView
-                        android:id="@+id/tx_message_counter"
-                        style="@style/NormalText"
+                        android:id="@+id/send_to_resolved_domain_label"
+                        style="@style/SendResolvedDomainText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_alignBottom="@id/tx_message"
-                        android:layout_alignEnd="@id/tx_message"
-                        android:layout_alignRight="@id/tx_message"
-                        android:paddingBottom="@dimen/half_standard_margin"
-                        android:paddingEnd="@dimen/quarter_standard_margin"
-                        android:paddingRight="@dimen/quarter_standard_margin"
-                        android:visibility="gone"
-                        tools:textColor="@color/fg_warning"
-                        tools:text="100"
-                        tools:ignore="RtlSymmetry" />
-                </RelativeLayout>
+                        android:text="@string/send_resolved_domain_label" />
+
+                    <TextView
+                        android:id="@+id/send_to_resolved_domain_value"
+                        style="@style/SendResolvedDomainValueText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        tools:text="sunerok.wallet" />
+
+                    <TextView
+                        android:id="@+id/send_to_resolved_domain_check"
+                        style="@style/SendResolvedDomainCheckText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/send_resolved_domain_check"
+                        tools:text="✓" />
+                </LinearLayout>
             </LinearLayout>
 
+        </RelativeLayout>
+
+        <LinearLayout
+            android:id="@+id/address_button_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/scan_qr_code"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:background="@drawable/scan_button_bg"
+                android:contentDescription="@string/scan_qr_code"
+                android:drawableStart="@drawable/qr_code"
+                android:drawableTint="@color/primary_900"
+                android:drawablePadding="8dp"
+                android:fontFamily="@font/space_grotesk"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="@string/scan_qr_code"
+                android:textAllCaps="false"
+                android:textColor="@color/primary_900"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/erase_address"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/scan_button_bg"
+                android:contentDescription="@string/erase_address"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/erase"
+                android:visibility="gone"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/contact_button_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/open_contacts"
+                style="@style/SendSecondaryActionButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/send_contacts" />
+
+            <Button
+                android:id="@+id/edit_contact"
+                style="@style/SendSecondaryActionButton"
+                android:layout_width="0dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:text="@string/send_add_contact" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/activity_vertical_margin"
+            android:text="@string/amount_to_send_label" />
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:baselineAligned="false">
+
+            <com.vergepay.wallet.ui.widget.AmountEditView
+                android:id="@+id/send_coin_amount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5" />
+
+            <com.vergepay.wallet.ui.widget.AmountEditView
+                android:id="@+id/send_local_amount"
+                android:layout_marginStart="12dp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5" />
 
         </LinearLayout>
-    </ScrollView>
-</FrameLayout>
+
+        <TextView
+            android:id="@+id/amount_error_message"
+            style="@style/ErrorText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="@string/amount_error" />
+
+        <TextView
+            android:id="@+id/amount_warning_message"
+            style="@style/WarningText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="@string/amount_warn_fees_apply" />
+
+        <Button
+            android:id="@+id/send_confirm"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/send_button_bg"
+            android:enabled="false"
+            android:fontFamily="@font/space_grotesk"
+            android:letterSpacing="0"
+            android:text="@string/button_send"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_button_text"
+            android:textSize="19sp" />
+
+        <Button
+            android:id="@+id/tx_message_add_remove"
+            style="@style/BorderlessButtonLink"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/activity_vertical_margin"
+            android:text="@string/tx_message_public_add"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="@string/tx_message_public_remove"/>
+
+        <TextView
+            android:id="@+id/tx_message_label"
+            style="@style/SectionTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/half_standard_margin"
+            android:text="@string/tx_message_public"
+            android:visibility="gone"
+            tools:visibility="visible"/>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <EditText
+                android:importantForAutofill="no"
+                android:id="@+id/tx_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:visibility="gone"
+                tools:paddingBottom="@dimen/tx_message_counter_padding"
+                tools:visibility="visible"
+                tools:text="Lorem ipsum dol or sit am et, co ns ec te tur ad ipi sc ing el it. Do nec a diam le."/>
+
+            <TextView
+                android:id="@+id/tx_message_counter"
+                style="@style/NormalText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignBottom="@id/tx_message"
+                android:layout_alignEnd="@id/tx_message"
+                android:paddingBottom="@dimen/half_standard_margin"
+                android:paddingEnd="@dimen/quarter_standard_margin"
+                android:visibility="gone"
+                tools:textColor="@color/fg_warning"
+                tools:text="100"
+                tools:ignore="RtlSymmetry" />
+        </RelativeLayout>
+
+
+    </LinearLayout>
+</ScrollView>

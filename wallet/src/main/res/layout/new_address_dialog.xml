@@ -19,6 +19,7 @@
             android:text="@string/create_new_address" />
 
         <TextView
+            android:labelFor="@+id/new_address_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/NormalText"
@@ -26,6 +27,7 @@
             android:text="@string/create_new_address_name" />
 
         <EditText
+            android:importantForAutofill="no"
             android:id="@+id/new_address_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

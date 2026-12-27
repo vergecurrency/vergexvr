@@ -13,7 +13,6 @@ import android.os.Looper;
 import android.os.PersistableBundle;
 import android.text.InputType;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -110,7 +109,7 @@ public final class StealthPqDialog extends DialogFragment {
         int p = Math.round(context.getResources().getDisplayMetrics().density * 18);
         panel.setPadding(p, p / 2, p, 0);
         scroll.addView(panel);
-        indexProgress = LayoutInflater.from(context).inflate(R.layout.stealth_index_progress, panel, false);
+        indexProgress = getLayoutInflater().inflate(R.layout.stealth_index_progress, panel, false);
         panel.addView(indexProgress);
         qr = new StealthQrView(context);
         qr.setContentDescription(getString(R.string.stealth_qr_description));

@@ -57,9 +57,9 @@ public final class EditAccountFragment extends DialogFragment {
     public Dialog onCreateDialog(final Bundle savedInstanceState) {
         final Bundle args = getArguments();
         final WalletAccount account = checkNotNull(app.getAccount(args.getString(ARG_ACCOUNT_ID)));
-        final LayoutInflater inflater = LayoutInflater.from(context);
+        final LayoutInflater inflater = getLayoutInflater();
         final DialogBuilder dialog = new DialogBuilder(context);
-        final View view = inflater.inflate(R.layout.edit_account_dialog, null);
+        final View view = inflater.inflate(R.layout.edit_account_dialog, new android.widget.FrameLayout(requireContext()), false);
         final EditText descriptionView = view.findViewById(R.id.edit_account_description);
         descriptionView.setText(account.getDescription());
         descriptionView.setHint(account.getCoinType().getName());

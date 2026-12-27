@@ -1,5 +1,6 @@
 package com.vergepay.wallet;
 
+import java.util.Locale;
 import android.text.format.DateUtils;
 
 import com.vergepay.core.coins.BitcoinMain;
@@ -248,7 +249,7 @@ public class Constants {
     private static void addVergeServer(LinkedHashMap<String, ServerAddress> pool,
                                        String host, int port, ServerAddress.Protocol protocol,
                                        ServerAddress.Transport transport, boolean prioritize) {
-        String normalizedHost = host.trim().toLowerCase();
+        String normalizedHost = host.trim().toLowerCase(Locale.ROOT);
         String endpoint = normalizedHost + ":" + port + "|" + transport.name();
         if (pool.containsKey(endpoint)) {
             return;
@@ -272,7 +273,7 @@ public class Constants {
                                              ServerAddress.Protocol protocol,
                                              ServerAddress.Transport transport,
                                              boolean prioritize) {
-        String normalizedHost = host.trim().toLowerCase();
+        String normalizedHost = host.trim().toLowerCase(Locale.ROOT);
         String endpoint = normalizedHost + ":" + port + "|" + transport.name();
         ServerAddress serverAddress = new ServerAddress(normalizedHost, port, null,
                 protocol, transport);
@@ -295,7 +296,7 @@ public class Constants {
         COINS_ICONS.put(CoinID.BITCOIN_TEST.getCoinType(), R.drawable.bitcoin_test);
         COINS_ICONS.put(CoinID.LITECOIN_MAIN.getCoinType(), R.drawable.litecoin);
         COINS_ICONS.put(CoinID.LITECOIN_TEST.getCoinType(), R.drawable.litecoin_test);
-		COINS_ICONS.put(CoinID.NXT_MAIN.getCoinType(), R.drawable.nxt);
+        COINS_ICONS.put(CoinID.NXT_MAIN.getCoinType(), R.drawable.nxt);
         COINS_ICONS.put(CoinID.BURST_MAIN.getCoinType(), R.drawable.burst);
         COINS_ICONS.put(CoinID.VERGE_MAIN.getCoinType(), R.drawable.verge);
         COINS_ICONS.put(CoinID.VERGE_TEST.getCoinType(), R.drawable.verge);

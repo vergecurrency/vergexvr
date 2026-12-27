@@ -38,10 +38,6 @@ android {
     }
 
     namespace 'com.vergepay.wearablesmeta'
-    lint {
-        abortOnError false
-        checkReleaseBuilds false
-    }
 }
 
 dependencies {

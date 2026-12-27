@@ -29,7 +29,7 @@
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
                 android:background="@drawable/hero_panel_bg"
-                android:clipToOutline="true"
+                style="@style/ClippedPanel"
                 android:contentDescription="@null"
                 android:maxHeight="320dp"
                 android:scaleType="centerCrop"

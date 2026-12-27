@@ -105,7 +105,6 @@
     <string name="trade">μετατροπή</string>
     <string name="receive">λήψη</string>
     <!-- Welcome fragment -->
-    <string name="welcome_text">Καλώς ήλθατε στο TORdroid</string>
     <string name="create_wallet">Νέο πορτοφόλι</string>
     <string name="restore_wallet">Ανάκτηση πορτοφολιού</string>
     <!-- Intro -->
@@ -117,7 +116,6 @@
     <string name="seed_regenerate_title">πιέστε για μια νέα φράση</string>
     <string name="backed_up_seed">Έχω αποθηκεύσει σε ασφαλές μέρος τη φράση ανάκτησης μου</string>
     <!-- Restore fragment -->
-    <string name="restore_info">Παρακαλώ εισάγετε τη φράση ανάκτησής σας:</string>
     <string name="restore_seed_protected">Η φράση ανάκτησης είναι προστατευμένη (BIP39)</string>
     <string name="restore_skip_title">Παράκαμψη επαλήθευσης</string>
     <string name="restore_skip_info1">Παρακαλώ βεβαιωθείτε ότι η φράση ανάκτησης ταιριάζει με την εξής:</string>
@@ -175,7 +173,10 @@
     <string name="set_password1">Εισάγετε τον κωδικό σας</string>
     <string name="set_password2">Εισάγετε ξανά τον κωδικό σας</string>
     <string name="password_too_common_error">Ο κωδικός \"%1$s\" είναι πολύ κοινότοπος και δεν προσφέρει ουσιαστική ασφάλεια.</string>
-    <string name="password_too_short_error">Ο κωδικός είναι πολύ σύντομος, απαιτούνται τουλάχιστον %1$d χαρακτήρες.</string>
+    <plurals name="password_too_short_error">
+        <item quantity="one">Ο κωδικός πρέπει να έχει τουλάχιστον %1$d χαρακτήρα.</item>
+        <item quantity="other">Ο κωδικός είναι πολύ σύντομος, απαιτούνται τουλάχιστον %1$d χαρακτήρες.</item>
+    </plurals>
     <string name="passwords_mismatch">Οι κωδικοί δεν ταιριάζουν</string>
     <string name="password_error">Ακύρωση διαδικασίας, εντοπίστηκε σφάλμα σχετικό με τον κωδικό σας.</string>
     <string name="password_skip_warn">Εάν δεν θέσετε κάποιον κωδικό οποιοσδήποτε μπορεί να αποκτήσει πρόσβαση στο πορτοφόλι σας χωρίς επιπλέον διαπιστεύσεις.</string>
@@ -256,7 +257,6 @@
     <!-- Settings -->
     <string name="title_activity_settings">Ρυθμίσεις</string>
     <string name="pref_title_restore_wallet">Ανάκτηση πορτοφολιού</string>
-    <string name="pref_title_exchange_rates">Νομισματικές ισοτιμίες</string>
     <string name="pref_title_manual_receiving_addresses">Προκαθορισμένες διεύθυνσεις</string>
     <string name="pref_summary_manual_receiving_addresses">Απενεργοποίηση δημιουργίας νέας διεύθυνσης για κάθε συναλλαγή</string>
     <!-- Show Seed -->
@@ -325,14 +325,13 @@
     <string name="account_public_key_warning">Μοιράζοντας το δημόσιο κλειδί σας επιτρέπετε στον καθένα να δει το υπόλοιπο του λογαριασμού σας όπως και το ιστορικό των συναλλαγών σας</string>
     <string name="about_credits_github">Μπορείτε να βρείτε αυτό το έργο στη διεύθυνση https://github.com/vergecurrency/tordroid</string>
     <string name="use_pincode_only">Χρησιμοποιήστε μόνο κωδικό PIN</string>
-    <string name="use_fingerprint_pincode">Χρησιμοποιήστε δακτυλικό αποτύπωμα + κωδικό PIN</string>
-    <string name="app_lock_description">Το κλείδωμα εφαρμογής σάς επιτρέπει να ασφαλίζετε το πορτοφόλι σας χρησιμοποιώντας κωδικό PIN ή δακτυλικό αποτύπωμα (αν υπάρχει στο τηλέφωνό σας). Μπορείτε να προσθέσετε κλείδωμα εφαρμογής αργότερα στο μενού Ρυθμίσεις</string>
-    <string name="error_no_fingerprints">Για να χρησιμοποιήσετε το κλείδωμα εφαρμογής δακτυλικών αποτυπωμάτων, προσθέστε τουλάχιστον ένα δακτυλικό αποτύπωμα στις ρυθμίσεις ασφαλείας του Android</string>
-    <string name="add_fingerprint_label">Αγγίξτε τον αισθητήρα δακτυλικών αποτυπωμάτων σας για να προσθέσετε κλείδωμα εφαρμογής δακτυλικών αποτυπωμάτων</string>
+    <string name="use_fingerprint_pincode">Χρήση βιομετρικών στοιχείων και PIN</string>
+    <string name="app_lock_description">Προστατέψτε το πορτοφόλι με PIN και προαιρετικά με ισχυρά βιομετρικά στοιχεία, όπως το δακτυλικό αποτύπωμα. Μπορείτε να το κάνετε και αργότερα στις Ρυθμίσεις.</string>
+    <string name="error_no_fingerprints">Ρυθμίστε πρώτα τον ισχυρό βιομετρικό έλεγχο στις ρυθμίσεις Android.</string>
+    <string name="add_fingerprint_label">Επιβεβαιώστε τα βιομετρικά στοιχεία για το κλείδωμα</string>
     <string name="enter_your_pincode">Εισαγάγετε τον κωδικό σας PIN</string>
-    <string name="finger_not_recognized">Το δάχτυλο δεν αναγνωρίζεται</string>
     <string name="wrong_pincode">Λάθος κωδικός PIN</string>
-    <string name="touch_fingerprint_label">Σαρώστε το δάχτυλό σας για να ξεκλειδώσετε την εφαρμογή</string>
+    <string name="touch_fingerprint_label">Ξεκλείδωμα του Verge</string>
     <string name="remove_app_lock">Αφαιρέστε το κλείδωμα εφαρμογής</string>
     <string name="wallet_activity_heading">Συναλλαγές</string>
     <string name="wallet_menu">Περισσότερες επιλογές</string>
@@ -344,7 +343,10 @@
     <string name="pin_hint_digits">Εισαγάγετε 4 ψηφία για ξεκλείδωμα</string>
     <string name="theme_default">Verge Currency (προεπιλογή)</string>
     <string name="restore_choose_length">Πόσες λέξεις έχει η φράση ανάκτησης;</string>
-    <string name="restore_length">%1$d λέξεις</string>
+    <plurals name="restore_length">
+        <item quantity="one">%1$d λέξη</item>
+        <item quantity="other">%1$d λέξεις</item>
+    </plurals>
     <string name="restore_word_instruction">Πληκτρολογήστε κάθε λέξη με τη σειρά.</string>
     <string name="restore_word_label">Λέξη %1$d</string>
     <string name="restore_check_word">Ελέγξτε τη λέξη %1$d.</string>

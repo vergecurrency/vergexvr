@@ -28,7 +28,6 @@ import com.vergepay.core.coins.families.BitFamily;
 import com.vergepay.core.coins.families.NxtFamily;
 import com.vergepay.core.exceptions.UnsupportedCoinTypeException;
 import com.vergepay.core.uri.CoinURI;
-import com.vergepay.core.util.GenericUtils;
 import com.vergepay.core.wallet.AbstractAddress;
 import com.vergepay.core.wallet.WalletAccount;
 import com.vergepay.wallet.AddressBookProvider;
@@ -274,26 +273,28 @@ public class AddressRequestFragment extends WalletFragment implements PqReceiveD
             Toast.makeText(getContext(), R.string.pq_unavailable, Toast.LENGTH_LONG).show();
             return true;
         }
-        switch (item.getItemId()) {
-            case R.id.action_share:
-                UiUtils.share(getActivity(), getUri());
-                return true;
-            case R.id.action_nearby_share:
-                UiUtils.shareNearby(getActivity(), getUri());
-                return true;
-            case R.id.action_copy:
-                UiUtils.copy(getActivity(), getUri());
-                return true;
-            case R.id.action_new_address:
-                showNewAddressDialog();
-                return true;
-            case R.id.action_edit_label:
-                EditAddressBookEntryFragment.edit(getFragmentManager(), type, receiveAddress);
-                return true;
-            default:
-                // Not one of ours. Perform default menu processing
-                return super.onOptionsItemSelected(item);
+        int id = item.getItemId();
+        if (id == R.id.action_share) {
+            UiUtils.share(getActivity(), getUri());
+            return true;
         }
+        if (id == R.id.action_nearby_share) {
+            UiUtils.shareNearby(getActivity(), getUri());
+            return true;
+        }
+        if (id == R.id.action_copy) {
+            UiUtils.copy(getActivity(), getUri());
+            return true;
+        }
+        if (id == R.id.action_new_address) {
+            showNewAddressDialog();
+            return true;
+        }
+        if (id == R.id.action_edit_label) {
+            EditAddressBookEntryFragment.edit(getFragmentManager(), type, receiveAddress);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

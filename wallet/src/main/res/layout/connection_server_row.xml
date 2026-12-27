@@ -7,9 +7,9 @@
     android:gravity="center_vertical"
     android:minHeight="84dp"
     android:orientation="horizontal"
-    android:paddingLeft="14dp"
+    android:paddingStart="14dp"
     android:paddingTop="12dp"
-    android:paddingRight="14dp"
+    android:paddingEnd="14dp"
     android:paddingBottom="12dp">
 
     <LinearLayout
@@ -17,7 +17,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingRight="12dp">
+        android:paddingStart="0dp"
+        android:paddingEnd="12dp">
 
         <TextView
             android:id="@+id/connection_row_endpoint"

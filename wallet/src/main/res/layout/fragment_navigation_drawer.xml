@@ -14,8 +14,8 @@
         android:choiceMode="singleChoice"
         android:paddingTop="18dp"
         android:paddingBottom="18dp"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
         android:clipToPadding="false"
         android:divider="@android:color/transparent"
         android:dividerHeight="0dp" />

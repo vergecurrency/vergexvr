@@ -6,8 +6,6 @@
     android:layout_height="match_parent"
     android:paddingBottom="@dimen/transaction_row_padding_vertical"
     android:paddingEnd="@dimen/transaction_row_padding_horizontal"
-    android:paddingLeft="@dimen/transaction_row_padding_horizontal"
-    android:paddingRight="@dimen/transaction_row_padding_horizontal"
     android:paddingStart="@dimen/transaction_row_padding_horizontal"
     android:paddingTop="@dimen/transaction_row_padding_vertical">
 

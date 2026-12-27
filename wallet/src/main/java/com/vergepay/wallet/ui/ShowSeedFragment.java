@@ -1,5 +1,7 @@
 package com.vergepay.wallet.ui;
 
+import java.lang.ref.WeakReference;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.os.AsyncTask;
@@ -171,19 +173,25 @@ public class ShowSeedFragment extends Fragment {
 
     private void maybeStartDecryptTask() {
         if (decryptSeedTask == null) {
-            decryptSeedTask = new LoadSeedTask();
+            Dialogs.ProgressDialogFragment.show(getFragmentManager(),
+                    getString(R.string.seed_working), SEED_PROCESSING_DIALOG_TAG);
+            decryptSeedTask = new LoadSeedTask(this);
             decryptSeedTask.execute();
         }
     }
 
-    private class LoadSeedTask extends AsyncTask<Void, Void, Void> {
-        SeedInfo seedInfo = null;
+    private static final class LoadSeedTask extends AsyncTask<Void, Void, Void> {
+        private final WeakReference<ShowSeedFragment> owner;
+        private final Wallet wallet;
+        private final CharSequence password;
 
-        @Override
-        protected void onPreExecute() {
-            Dialogs.ProgressDialogFragment.show(getFragmentManager(),
-                    getString(R.string.seed_working), SEED_PROCESSING_DIALOG_TAG);
+        LoadSeedTask(ShowSeedFragment fragment) {
+            owner = new WeakReference<>(fragment);
+            wallet = fragment.wallet;
+            password = fragment.password == null ? null : fragment.password.toString();
         }
+
+        private SeedInfo seedInfo = null;
 
         @Override
         protected Void doInBackground(Void... params) {
@@ -220,27 +228,33 @@ public class ShowSeedFragment extends Fragment {
             return null;
         }
 
-        protected void onPostExecute(Void aVoid) {
-            password = null;
+        @Override
+        protected void onPostExecute(Void unused) {
+            ShowSeedFragment fragment = owner.get();
+            if (fragment != null) fragment.onSeedLoaded(seedInfo);
+        }
+    }
 
-            if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), SEED_PROCESSING_DIALOG_TAG)) return;
+    private void onSeedLoaded(SeedInfo seedInfo) {
+        password = null;
+        decryptSeedTask = null;
 
-            if (seedInfo != null) {
-                handler.sendMessage(handler.obtainMessage(SET_SEED, seedInfo));
-            } else {
-                decryptSeedTask = null;
-                seedEncryptedLayout.setVisibility(View.VISIBLE);
-                DialogBuilder.warn(getActivity(), R.string.unlocking_wallet_error_title)
-                        .setMessage(R.string.unlocking_wallet_error_detail)
-                        .setNegativeButton(R.string.button_cancel, null)
-                        .setPositiveButton(R.string.button_retry, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                showUnlockDialog();
-                            }
-                        })
-                        .create().show();
-            }
+        if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), SEED_PROCESSING_DIALOG_TAG)) return;
+
+        if (seedInfo != null) {
+            handler.sendMessage(handler.obtainMessage(SET_SEED, seedInfo));
+        } else {
+            seedEncryptedLayout.setVisibility(View.VISIBLE);
+            DialogBuilder.warn(getActivity(), R.string.unlocking_wallet_error_title)
+                    .setMessage(R.string.unlocking_wallet_error_detail)
+                    .setNegativeButton(R.string.button_cancel, null)
+                    .setPositiveButton(R.string.button_retry, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            showUnlockDialog();
+                        }
+                    })
+                    .create().show();
         }
     }
 

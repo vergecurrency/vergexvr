@@ -8,6 +8,8 @@
     android:orientation="horizontal">
 
     <TextView
+        android:labelFor="@+id/word_input"
+        android:contentDescription="@string/seed_title"
         android:id="@+id/word_number"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

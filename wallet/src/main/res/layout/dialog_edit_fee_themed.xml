@@ -40,11 +40,11 @@
         android:layout_marginTop="20dp"
         android:orientation="horizontal">
 
-        <Button
+        <Button style="?attr/buttonBarButtonStyle"
             android:id="@+id/fee_cancel"
             android:layout_width="0dp"
             android:layout_height="54dp"
-            android:layout_marginRight="6dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/intro_action_button_alt_bg"
             android:elevation="0dp"
@@ -54,12 +54,12 @@
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
-        <Button
+        <Button style="?attr/buttonBarButtonStyle"
             android:id="@+id/fee_default"
             android:layout_width="0dp"
             android:layout_height="54dp"
-            android:layout_marginLeft="6dp"
-            android:layout_marginRight="6dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/intro_action_button_alt_bg"
             android:elevation="0dp"
@@ -69,11 +69,11 @@
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
-        <Button
+        <Button style="?attr/buttonBarButtonStyle"
             android:id="@+id/fee_ok"
             android:layout_width="0dp"
             android:layout_height="54dp"
-            android:layout_marginLeft="6dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/intro_action_button_bg"
             android:elevation="0dp"

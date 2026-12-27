@@ -109,12 +109,12 @@ public final class EditAddressBookEntryFragment extends DialogFragment {
         final String initialAddress = args.getString(KEY_ADDRESS);
         final String suggestedAddressLabel = args.getString(KEY_SUGGESTED_ADDRESS_LABEL);
 
-        final LayoutInflater inflater = LayoutInflater.from(context);
+        final LayoutInflater inflater = getLayoutInflater();
         final String label = resolveLabel(type, initialAddress);
         final boolean isExistingEntry = label != null;
 
         final DialogBuilder dialog = new DialogBuilder(context);
-        final View view = inflater.inflate(R.layout.edit_address_book_entry_dialog, null);
+        final View view = inflater.inflate(R.layout.edit_address_book_entry_dialog, new android.widget.FrameLayout(requireContext()), false);
         final EditText viewAddress = view.findViewById(R.id.edit_address_book_entry_address);
         viewAddress.setText(initialAddress);
         final EditText viewLabel = view.findViewById(R.id.edit_address_book_entry_label);

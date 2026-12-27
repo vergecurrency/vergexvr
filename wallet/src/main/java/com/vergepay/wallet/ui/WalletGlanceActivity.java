@@ -1,10 +1,10 @@
 package com.vergepay.wallet.ui;
 
+import androidx.core.content.ContextCompat;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.Window;
@@ -122,11 +122,7 @@ public class WalletGlanceActivity extends BaseWalletActivity {
         };
 
         IntentFilter filter = new IntentFilter(WalletSummaryRefresh.ACTION_SUMMARY_CHANGED);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(summaryReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(summaryReceiver, filter);
-        }
+        ContextCompat.registerReceiver(this, summaryReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private void unregisterSummaryReceiver() {

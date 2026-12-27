@@ -10,14 +10,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="16dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
-        android:paddingRight="16dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -26,9 +27,9 @@
                 android:layout_weight="1"
                 android:background="@drawable/list_card_bg"
                 android:orientation="vertical"
-                android:paddingLeft="14dp"
+                android:paddingStart="14dp"
                 android:paddingTop="12dp"
-                android:paddingRight="14dp"
+                android:paddingEnd="14dp"
                 android:paddingBottom="12dp">
 
                 <TextView
@@ -54,13 +55,13 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/list_card_bg"
                 android:orientation="vertical"
-                android:paddingLeft="14dp"
+                android:paddingStart="14dp"
                 android:paddingTop="12dp"
-                android:paddingRight="14dp"
+                android:paddingEnd="14dp"
                 android:paddingBottom="12dp">
 
                 <TextView
@@ -86,13 +87,13 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/list_card_bg"
                 android:orientation="vertical"
-                android:paddingLeft="14dp"
+                android:paddingStart="14dp"
                 android:paddingTop="12dp"
-                android:paddingRight="14dp"
+                android:paddingEnd="14dp"
                 android:paddingBottom="12dp">
 
                 <TextView
@@ -130,6 +131,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.vergepay.wallet.ui.widget.TetrisMatrixView
@@ -143,7 +145,7 @@
             <LinearLayout
                 android:layout_width="120dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
+                android:layout_marginStart="10dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -179,9 +181,9 @@
                     android:layout_marginTop="10dp"
                     android:background="@drawable/tetris_action_button_bg"
                     android:gravity="center"
-                    android:paddingLeft="12dp"
+                    android:paddingStart="12dp"
                     android:paddingTop="10dp"
-                    android:paddingRight="12dp"
+                    android:paddingEnd="12dp"
                     android:paddingBottom="10dp"
                     android:text="@string/tetris_restart_button"
                     android:textColor="@color/text_primary"
@@ -201,6 +203,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <TextView
@@ -208,7 +211,7 @@
                     style="@style/NormalText"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginRight="8dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/tetris_action_button_bg"
                     android:gravity="center"
@@ -240,6 +243,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:gravity="center"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <TextView
@@ -247,7 +251,7 @@
                     style="@style/NormalText"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginRight="8dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/tetris_action_button_bg"
                     android:gravity="center"
@@ -263,7 +267,7 @@
                     style="@style/NormalText"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginRight="8dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/tetris_action_button_bg"
                     android:gravity="center"
@@ -291,6 +295,14 @@
             </LinearLayout>
         </LinearLayout>
 
+        <Button
+            android:id="@+id/tetris_exit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/tetris_action_button_bg"
+            android:text="@string/button_exit"
+            android:textColor="@color/text_primary" />
     </LinearLayout>
 
 </ScrollView>

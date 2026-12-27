@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary_100">#242930</color>
-    <color name="primary_500">#57E2E5</color>
-    <color name="primary_700">#101215</color>
     <color name="primary_800">#101215</color>
     <color name="primary_900">#101215</color>
     <color name="accent">#57E2E5</color>
     <color name="accent_alt">#57E2E5</color>
     <color name="surface_raised">#242930</color>
     <color name="surface_card">#171A1F</color>
-    <color name="surface_card_alt">#20242B</color>
     <color name="stroke_glow">#57E2E5</color>
     <color name="stroke_soft">#363E48</color>
     <color name="text_primary">#EDF1F5</color>
@@ -22,25 +18,19 @@
     <color name="receive_normal">#57E2E5</color>
 
     <color name="white">#FFFFFF</color>
-    <color name="white_almost">#EDF1F5</color>
 
     <color name="gray_87_text">#EDF1F5</color>
     <color name="gray_54_sec_text_icons">#9CA6B3</color>
     <color name="gray_26_hint_text">#919EAD</color>
     <color name="gray_12_dividers">#363E48</color>
 
-    <color name="send_color_fg">@color/send_normal</color>
-    <color name="receive_color_fg">@color/receive_normal</color>
     <color name="send_color_bg">@color/send_light</color>
     <color name="receive_color_bg">@color/receive_light</color>
 
     <color name="address_bg_unused">#1B3439</color>
     <color name="address_bg_used">@color/receive_color_bg</color>
 
-    <color name="actionbar_fg">@color/text_primary</color>
-    <color name="actionbar_bg">@color/primary_900</color>
 
-    <color name="navigation_drawer_bg">@color/primary_800</color>
 
     <!-- Font icons -->
     <color name="font_icon_fg_color">#57E2E5</color>
@@ -69,7 +59,6 @@
     <color name="progress_bar_color_4">#F5C979</color>
 
     <!-- QR code -->
-    <color name="qr_code_normal_bg">#00000000</color>
 
     <color name="on_cyan">#102023</color>
     <color name="button_border">#49515B</color>

@@ -9,9 +9,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="16dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
-        android:paddingRight="16dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="24dp">
 
         <LinearLayout
@@ -19,9 +19,9 @@
             android:layout_height="wrap_content"
             android:background="@drawable/panel_bg"
             android:orientation="vertical"
-            android:paddingLeft="20dp"
+            android:paddingStart="20dp"
             android:paddingTop="18dp"
-            android:paddingRight="20dp"
+            android:paddingEnd="20dp"
             android:paddingBottom="18dp">
 
             <TextView
@@ -53,9 +53,9 @@
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
-            android:paddingLeft="20dp"
+            android:paddingStart="20dp"
             android:paddingTop="18dp"
-            android:paddingRight="20dp"
+            android:paddingEnd="20dp"
             android:paddingBottom="18dp">
 
             <TextView
@@ -84,9 +84,9 @@
                 android:gravity="center"
                 android:minHeight="48dp"
                 android:background="@drawable/intro_action_button_bg"
-                android:paddingLeft="16dp"
+                android:paddingStart="16dp"
                 android:paddingTop="10dp"
-                android:paddingRight="16dp"
+                android:paddingEnd="16dp"
                 android:paddingBottom="10dp"
                 android:text="@string/games_tetris_button"
                 android:textColor="@color/primary_900"

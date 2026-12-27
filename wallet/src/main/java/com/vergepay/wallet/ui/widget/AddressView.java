@@ -38,10 +38,10 @@ public class AddressView extends LinearLayout {
         super(context, attrs);
 
         TypedArray a = context.obtainStyledAttributes(attrs,
-                R.styleable.Address, 0, 0);
+                R.styleable.AddressView, 0, 0);
         try {
-            isMultiLine = a.getBoolean(R.styleable.Address_multi_line, false);
-            isIconShown = a.getBoolean(R.styleable.Address_show_coin_icon, false);
+            isMultiLine = a.getBoolean(R.styleable.AddressView_multi_line, false);
+            isIconShown = a.getBoolean(R.styleable.AddressView_show_coin_icon, false);
         } finally {
             a.recycle();
         }

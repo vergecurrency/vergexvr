@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +15,6 @@ import android.widget.Toast;
 
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.WalletApplication;
-import com.vergepay.wallet.ui.dialogs.FingerprintScanDialog;
 import com.vergepay.wallet.util.Crypto;
 
 public class AppLockFragment extends Fragment {
@@ -21,7 +22,7 @@ public class AppLockFragment extends Fragment {
     private Button fingerPrintButton;
     private Button pincodeButton;
     private Button skipButton;
-    private FingerprintManagerCompat fingerprintManager;
+    private BiometricPrompt biometricPrompt;
     private String pincode;
     private boolean includeFingerprint = false;
 	private AppLockListener lockListener;
@@ -48,9 +49,29 @@ public class AppLockFragment extends Fragment {
             }
         });
 
-        fingerprintManager = FingerprintManagerCompat.from(getContext());
+        biometricPrompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(requireContext()),
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        if (!isResumed() || getParentFragmentManager().isStateSaved()) return;
+                        includeFingerprint = true;
+                        setupPincode();
+                    }
 
-        fingerPrintButton.setEnabled(fingerprintManager.isHardwareDetected());
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence message) {
+                        if (isAdded() && code != BiometricPrompt.ERROR_NEGATIVE_BUTTON
+                                && code != BiometricPrompt.ERROR_USER_CANCELED) {
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+        int availability = getResources().getBoolean(R.bool.wallet_meta_variant)
+                ? BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+                : BiometricManager.from(requireContext())
+                .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+        fingerPrintButton.setEnabled(availability == BiometricManager.BIOMETRIC_SUCCESS
+                || availability == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED);
 
         fingerPrintButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -62,7 +83,7 @@ public class AppLockFragment extends Fragment {
         skipButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-				lockListener.onAppLockResult(getArguments());
+                lockListener.onAppLockResult(getArguments());
 
             }
         });
@@ -71,54 +92,16 @@ public class AppLockFragment extends Fragment {
     }
 
     private void setupFingerprint() {
-        if (!fingerprintManager.hasEnrolledFingerprints()) {
-            Toast.makeText(getContext(), R.string.error_no_fingerprints, Toast.LENGTH_LONG).show();
+        if (BiometricManager.from(requireContext()).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG) != BiometricManager.BIOMETRIC_SUCCESS) {
+            Toast.makeText(requireContext(), R.string.error_no_fingerprints, Toast.LENGTH_LONG).show();
             return;
         }
-
-        includeFingerprint = true;
-
-        final FingerprintScanDialog fingerprintScanDialog = FingerprintScanDialog.newInstance(FingerprintScanDialog.Mode.ADD);
-        fingerprintScanDialog.setCallback(new FingerprintScanDialog.Callback() {
-
-            @Override
-            public void onPincodeClicked() {
-
-            }
-			
-            @Override
-            public void onAuthenticationError(int errMsgId, CharSequence errString) {
-                super.onAuthenticationError(errMsgId, errString);
-
-                Toast.makeText(getActivity().getApplicationContext(), errString, Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onAuthenticationHelp(int helpMsgId, CharSequence helpString) {
-                super.onAuthenticationHelp(helpMsgId, helpString);
-
-                Toast.makeText(getActivity().getApplicationContext(), helpMsgId, Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onAuthenticationSucceeded(FingerprintManagerCompat.AuthenticationResult result) {
-                super.onAuthenticationSucceeded(result);
-
-                setupPincode();
-            }
-
-            @Override
-            public void onAuthenticationFailed() {
-                super.onAuthenticationFailed();
-
-                Toast.makeText(getActivity().getApplicationContext(), R.string.finger_not_recognized, Toast.LENGTH_SHORT).show();
-            }
-			
-			
-			
-        });
-
-        fingerprintScanDialog.show(getFragmentManager(), null);
+        biometricPrompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                .setTitle(getString(R.string.add_fingerprint_label))
+                .setNegativeButtonText(getString(R.string.button_cancel))
+                .build());
     }
 
     private void setupPincode() {
@@ -133,7 +116,7 @@ public class AppLockFragment extends Fragment {
                 ((WalletApplication) getActivity().getApplication()).getConfiguration().setPincodeHash(hashMD5);
                 ((WalletApplication) getActivity().getApplication()).getConfiguration().setFingerprintEnabled(includeFingerprint);
 				
-				lockListener.onAppLockResult(getArguments());
+                lockListener.onAppLockResult(getArguments());
             }
         });
 

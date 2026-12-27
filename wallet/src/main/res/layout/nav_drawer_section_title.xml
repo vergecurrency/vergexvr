@@ -5,5 +5,5 @@
     android:layout_height="wrap_content"
     android:paddingTop="10dp"
     android:paddingBottom="6dp"
-    android:paddingLeft="12dp"
-    android:paddingRight="12dp" />
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp" />

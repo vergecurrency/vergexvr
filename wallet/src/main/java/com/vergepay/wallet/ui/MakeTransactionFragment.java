@@ -1,5 +1,7 @@
 package com.vergepay.wallet.ui;
 
+import java.lang.ref.WeakReference;
+import java.util.Locale;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -20,7 +22,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.vergepay.core.coins.CoinType;
 import com.vergepay.core.coins.Value;
@@ -102,8 +103,8 @@ public class MakeTransactionFragment extends Fragment {
     @Nullable private String password;
     private Listener listener;
     private ContentResolver contentResolver;
-    private SignAndBroadcastTask signAndBroadcastTask;
-    private CreateTransactionTask createTransactionTask;
+    private TransactionTask signAndBroadcastTask;
+    private TransactionTask createTransactionTask;
     private WalletApplication application;
     private Configuration config;
 
@@ -287,7 +288,7 @@ public class MakeTransactionFragment extends Fragment {
 
     private void maybeStartCreateTransaction() {
         if (createTransactionTask == null && !transactionBroadcast && error == null) {
-            createTransactionTask = new CreateTransactionTask();
+            createTransactionTask = new TransactionTask(this, TransactionAction.PREPARE);
             createTransactionTask.execute();
         } else if (createTransactionTask != null && createTransactionTask.getStatus() == AsyncTask.Status.FINISHED) {
             Dialogs.dismissAllowingStateLoss(getFragmentManager(), PREPARE_TRANSACTION_BUSY_DIALOG_TAG);
@@ -324,7 +325,7 @@ public class MakeTransactionFragment extends Fragment {
 
     private void maybeStartSignAndBroadcast() {
         if (signAndBroadcastTask == null && !transactionBroadcast && request != null && error == null) {
-            signAndBroadcastTask = new SignAndBroadcastTask();
+            signAndBroadcastTask = new TransactionTask(this, TransactionAction.SIGN_AND_BROADCAST);
             signAndBroadcastTask.execute();
         } else if (transactionBroadcast) {
             Dialogs.dismissAllowingStateLoss(getFragmentManager(), SIGNING_TRANSACTION_BUSY_DIALOG_TAG);
@@ -433,7 +434,7 @@ public class MakeTransactionFragment extends Fragment {
 
         if (minutes > 0) {
             timeLeft = res.getQuantityString(R.plurals.tx_confirm_timer_minute,
-                    minutes, String.format("%d:%02d", minutes, seconds));
+                    minutes, String.format(Locale.ROOT, "%d:%02d", minutes, seconds));
         } else {
             timeLeft = res.getQuantityString(R.plurals.tx_confirm_timer_second,
                     seconds, seconds);
@@ -543,178 +544,205 @@ public class MakeTransactionFragment extends Fragment {
         }
     }
 
-    private class CreateTransactionTask extends AsyncTask<Void, Void, Void> {
+    private enum TransactionAction { PREPARE, SIGN_AND_BROADCAST }
+
+    private static final class TransactionTask extends AsyncTask<Void, Void, Exception> {
+        private final WeakReference<MakeTransactionFragment> owner;
+        private final TransactionAction action;
+
+        TransactionTask(MakeTransactionFragment fragment, TransactionAction action) {
+            owner = new WeakReference<>(fragment);
+            this.action = action;
+        }
+
         @Override
         protected void onPreExecute() {
-            // Show dialog as we need to make network connections
-            if (isExchangeNeeded()) {
-                Dialogs.ProgressDialogFragment.show(getFragmentManager(),
-                        getString(R.string.contacting_exchange),
-                        PREPARE_TRANSACTION_BUSY_DIALOG_TAG);
-            }
-        }
-
-        @Override
-        protected Void doInBackground(Void... params) {
-            try {
-                if (isExchangeNeeded()) {
-
-                    ShapeShift shapeShift = application.getShapeShift();
-                    AbstractAddress refundAddress =
-                            sourceAccount.getRefundAddress(config.isManualAddressManagement());
-
-                    // If emptying wallet or the amount is the same type as the source account
-                    if (isSendingFromSourceAccount()) {
-                        ShapeShiftMarketInfo marketInfo = shapeShift.getMarketInfo(
-                                sourceType, sendToAddress.getType());
-
-                        // If no values set, make the call
-                        if (tradeDepositAddress == null || tradeDepositAmount == null ||
-                                tradeWithdrawAddress == null || tradeWithdrawAmount == null) {
-                            ShapeShiftNormalTx normalTx =
-                                    shapeShift.exchange(sendToAddress, refundAddress);
-                            // TODO, show a retry message
-                            if (normalTx.isError) throw new Exception(normalTx.errorMessage);
-                            tradeDepositAddress = normalTx.deposit;
-                            tradeDepositAmount = sendAmount;
-                            tradeWithdrawAddress = sendToAddress;
-                            // set tradeWithdrawAmount after we generate the send tx
-                        }
-
-                        request = generateSendRequest(tradeDepositAddress, isEmptyWallet(),
-                                tradeDepositAmount, txMessage);
-
-                        // The amountSending could be equal to sendAmount or the actual amount if
-                        // emptying the wallet
-                        Value amountSending = request.tx.getValue(sourceAccount).negate().subtract(request.tx.getFee());
-                        tradeWithdrawAmount = marketInfo.rate.convert(amountSending);
-                    } else {
-                        // If no values set, make the call
-                        if (tradeDepositAddress == null || tradeDepositAmount == null ||
-                                tradeWithdrawAddress == null || tradeWithdrawAmount == null) {
-                            ShapeShiftAmountTx fixedAmountTx =
-                                    shapeShift.exchangeForAmount(sendAmount, sendToAddress, refundAddress);
-                            // TODO, show a retry message
-                            if (fixedAmountTx.isError) throw new Exception(fixedAmountTx.errorMessage);
-                            tradeDepositAddress = fixedAmountTx.deposit;
-                            tradeDepositAmount = fixedAmountTx.depositAmount;
-                            tradeWithdrawAddress = fixedAmountTx.withdrawal;
-                            tradeWithdrawAmount = fixedAmountTx.withdrawalAmount;
-                        }
-
-                        ShapeShiftTime time = getTimeLeftSync(shapeShift, tradeDepositAddress);
-                        if (time != null && !time.isError) {
-                            int secondsLeft = time.secondsRemaining - SAFE_TIMEOUT_MARGIN_SEC;
-                            handler.sendMessage(handler.obtainMessage(
-                                    START_TRADE_TIMEOUT, secondsLeft));
-                        } else {
-                            throw new Exception(time == null ? "Error getting trade expiration time" : time.errorMessage);
-                        }
-                        request = generateSendRequest(tradeDepositAddress, false,
-                                tradeDepositAmount, txMessage);
-                    }
-                } else {
-                    request = generateSendRequest(sendToAddress, isEmptyWallet(),
-                            sendAmount, txMessage);
-                }
-            } catch (Exception e) {
-                error = e;
-            }
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(Void aVoid) {
-            if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), PREPARE_TRANSACTION_BUSY_DIALOG_TAG)) return;
-
-            if (error != null && listener != null) {
-                listener.onSignResult(error, null);
-            } else if (error == null) {
-                showTransaction();
-            } else {
-                log.warn("Error occurred while creating transaction", error);
-            }
-        }
-    }
-
-    private class SignAndBroadcastTask extends AsyncTask<Void, Void, Exception> {
-        @Override
-        protected void onPreExecute() {
-            Dialogs.ProgressDialogFragment.show(getFragmentManager(),
-                    getString(R.string.preparing_transaction),
-                    SIGNING_TRANSACTION_BUSY_DIALOG_TAG);
+            MakeTransactionFragment fragment = owner.get();
+            if (fragment == null) return;
+            if (action == TransactionAction.PREPARE) fragment.showPreparationProgress();
+            else fragment.showSigningProgress();
         }
 
         @Override
         protected Exception doInBackground(Void... params) {
-            Wallet wallet = application.getWallet();
-            if (wallet == null) return new NoSuchPocketException("No wallet found.");
-            try {
-                if (sourceAccount != null) {
-                    if (wallet.isEncrypted()) {
-                        KeyCrypter crypter = checkNotNull(wallet.getKeyCrypter());
-                        request.aesKey = crypter.deriveKey(password);
-                    }
-                    request.signTransaction = true;
-                    sourceAccount.completeAndSignTx(request);
-                }
-
-                // Before broadcasting, check if there is an error, like the trade expiration
-                if (error != null) throw error;
-
-                if (sourceAccount != null) {
-                    if (!sourceAccount.broadcastTxSync(request.tx)) {
-                        throw new Exception("Error broadcasting transaction: " + request.tx.getHashAsString());
-                    }
-                } else {
-                    // TODO handle better
-                    WalletAccount account =
-                            wallet.getAccounts(request.tx.getSentTo().get(0).getAddress()).get(0);
-                    if (!account.broadcastTxSync(request.tx)) {
-                        throw new Exception("Error broadcasting transaction: " + request.tx.getHashAsString());
-                    }
-                }
-
-                transactionBroadcast = true;
-                if (isExchangeNeeded() && tradeDepositAddress != null && tradeDepositAmount != null) {
-                    exchangeEntry = new ExchangeEntry(tradeDepositAddress,
-                            tradeDepositAmount, request.tx.getHashAsString());
-                    Uri uri = ExchangeHistoryProvider.contentUri(application.getPackageName(),
-                            tradeDepositAddress);
-                    contentResolver.insert(uri, exchangeEntry.getContentValues());
-                }
-                handler.sendEmptyMessage(STOP_TRADE_TIMEOUT);
-            }
-            catch (Exception e) { error = e; }
-
-            return error;
+            MakeTransactionFragment fragment = owner.get();
+            if (fragment == null) return null;
+            return action == TransactionAction.PREPARE
+                    ? fragment.prepareTransaction() : fragment.signAndBroadcast();
         }
 
-        protected void onPostExecute(final Exception e) {
-            if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), SIGNING_TRANSACTION_BUSY_DIALOG_TAG)) return;
+        @Override
+        protected void onPostExecute(Exception result) {
+            MakeTransactionFragment fragment = owner.get();
+            if (fragment == null || !fragment.isAdded() || fragment.getView() == null) return;
+            if (action == TransactionAction.PREPARE) fragment.onTransactionPrepared();
+            else fragment.onBroadcastFinished(result);
+        }
+    }
 
-            if (e instanceof KeyCrypterException) {
-                DialogBuilder.warn(getActivity(), R.string.unlocking_wallet_error_title)
-                        .setMessage(R.string.unlocking_wallet_error_detail)
-                        .setNegativeButton(R.string.button_cancel, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                listener.onSignResult(e, exchangeEntry);
-                            }
-                        })
-                        .setPositiveButton(R.string.button_retry, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                password = null;
-                                passwordView.setText(null);
-                                signAndBroadcastTask = null;
-                                error = null;
-                            }
-                        })
-                        .create().show();
-            } else if (listener != null) {
-                listener.onSignResult(e, exchangeEntry);
+    private void showPreparationProgress() {
+        // Show dialog as we need to make network connections
+        if (isExchangeNeeded()) {
+            Dialogs.ProgressDialogFragment.show(getFragmentManager(),
+                    getString(R.string.contacting_exchange),
+                    PREPARE_TRANSACTION_BUSY_DIALOG_TAG);
+        }
+    }
+
+    private Exception prepareTransaction() {
+        try {
+            if (isExchangeNeeded()) {
+
+                ShapeShift shapeShift = application.getShapeShift();
+                AbstractAddress refundAddress =
+                        sourceAccount.getRefundAddress(config.isManualAddressManagement());
+
+                // If emptying wallet or the amount is the same type as the source account
+                if (isSendingFromSourceAccount()) {
+                    ShapeShiftMarketInfo marketInfo = shapeShift.getMarketInfo(
+                            sourceType, sendToAddress.getType());
+
+                    // If no values set, make the call
+                    if (tradeDepositAddress == null || tradeDepositAmount == null ||
+                            tradeWithdrawAddress == null || tradeWithdrawAmount == null) {
+                        ShapeShiftNormalTx normalTx =
+                                shapeShift.exchange(sendToAddress, refundAddress);
+                        // TODO, show a retry message
+                        if (normalTx.isError) throw new Exception(normalTx.errorMessage);
+                        tradeDepositAddress = normalTx.deposit;
+                        tradeDepositAmount = sendAmount;
+                        tradeWithdrawAddress = sendToAddress;
+                        // set tradeWithdrawAmount after we generate the send tx
+                    }
+
+                    request = generateSendRequest(tradeDepositAddress, isEmptyWallet(),
+                            tradeDepositAmount, txMessage);
+
+                    // The amountSending could be equal to sendAmount or the actual amount if
+                    // emptying the wallet
+                    Value amountSending = request.tx.getValue(sourceAccount).negate().subtract(request.tx.getFee());
+                    tradeWithdrawAmount = marketInfo.rate.convert(amountSending);
+                } else {
+                    // If no values set, make the call
+                    if (tradeDepositAddress == null || tradeDepositAmount == null ||
+                            tradeWithdrawAddress == null || tradeWithdrawAmount == null) {
+                        ShapeShiftAmountTx fixedAmountTx =
+                                shapeShift.exchangeForAmount(sendAmount, sendToAddress, refundAddress);
+                        // TODO, show a retry message
+                        if (fixedAmountTx.isError) throw new Exception(fixedAmountTx.errorMessage);
+                        tradeDepositAddress = fixedAmountTx.deposit;
+                        tradeDepositAmount = fixedAmountTx.depositAmount;
+                        tradeWithdrawAddress = fixedAmountTx.withdrawal;
+                        tradeWithdrawAmount = fixedAmountTx.withdrawalAmount;
+                    }
+
+                    ShapeShiftTime time = getTimeLeftSync(shapeShift, tradeDepositAddress);
+                    if (time != null && !time.isError) {
+                        int secondsLeft = time.secondsRemaining - SAFE_TIMEOUT_MARGIN_SEC;
+                        handler.sendMessage(handler.obtainMessage(
+                                START_TRADE_TIMEOUT, secondsLeft));
+                    } else {
+                        throw new Exception(time == null ? "Error getting trade expiration time" : time.errorMessage);
+                    }
+                    request = generateSendRequest(tradeDepositAddress, false,
+                            tradeDepositAmount, txMessage);
+                }
+            } else {
+                request = generateSendRequest(sendToAddress, isEmptyWallet(),
+                        sendAmount, txMessage);
             }
+        } catch (Exception e) {
+            error = e;
+        }
+        return null;
+    }
+
+    private void onTransactionPrepared() {
+        if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), PREPARE_TRANSACTION_BUSY_DIALOG_TAG)) return;
+
+        if (error != null && listener != null) {
+            listener.onSignResult(error, null);
+        } else if (error == null) {
+            showTransaction();
+        } else {
+            log.warn("Error occurred while creating transaction", error);
+        }
+    }
+
+    private void showSigningProgress() {
+        Dialogs.ProgressDialogFragment.show(getFragmentManager(),
+                getString(R.string.preparing_transaction),
+                SIGNING_TRANSACTION_BUSY_DIALOG_TAG);
+    }
+
+    private Exception signAndBroadcast() {
+        Wallet wallet = application.getWallet();
+        if (wallet == null) return new NoSuchPocketException("No wallet found.");
+        try {
+            if (sourceAccount != null) {
+                if (wallet.isEncrypted()) {
+                    KeyCrypter crypter = checkNotNull(wallet.getKeyCrypter());
+                    request.aesKey = crypter.deriveKey(password);
+                }
+                request.signTransaction = true;
+                sourceAccount.completeAndSignTx(request);
+            }
+
+            // Before broadcasting, check if there is an error, like the trade expiration
+            if (error != null) throw error;
+
+            if (sourceAccount != null) {
+                if (!sourceAccount.broadcastTxSync(request.tx)) {
+                    throw new Exception("Error broadcasting transaction: " + request.tx.getHashAsString());
+                }
+            } else {
+                // TODO handle better
+                WalletAccount account =
+                        wallet.getAccounts(request.tx.getSentTo().get(0).getAddress()).get(0);
+                if (!account.broadcastTxSync(request.tx)) {
+                    throw new Exception("Error broadcasting transaction: " + request.tx.getHashAsString());
+                }
+            }
+
+            transactionBroadcast = true;
+            if (isExchangeNeeded() && tradeDepositAddress != null && tradeDepositAmount != null) {
+                exchangeEntry = new ExchangeEntry(tradeDepositAddress,
+                        tradeDepositAmount, request.tx.getHashAsString());
+                Uri uri = ExchangeHistoryProvider.contentUri(application.getPackageName(),
+                        tradeDepositAddress);
+                contentResolver.insert(uri, exchangeEntry.getContentValues());
+            }
+            handler.sendEmptyMessage(STOP_TRADE_TIMEOUT);
+        }
+        catch (Exception e) { error = e; }
+
+        return error;
+    }
+
+    private void onBroadcastFinished(final Exception e) {
+        if (Dialogs.dismissAllowingStateLoss(getFragmentManager(), SIGNING_TRANSACTION_BUSY_DIALOG_TAG)) return;
+
+        if (e instanceof KeyCrypterException) {
+            DialogBuilder.warn(getActivity(), R.string.unlocking_wallet_error_title)
+                    .setMessage(R.string.unlocking_wallet_error_detail)
+                    .setNegativeButton(R.string.button_cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            listener.onSignResult(e, exchangeEntry);
+                        }
+                    })
+                    .setPositiveButton(R.string.button_retry, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            password = null;
+                            passwordView.setText(null);
+                            signAndBroadcastTask = null;
+                            error = null;
+                        }
+                    })
+                    .create().show();
+        } else if (listener != null) {
+            listener.onSignResult(e, exchangeEntry);
         }
     }
 }

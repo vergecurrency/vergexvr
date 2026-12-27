@@ -1,5 +1,6 @@
 package com.vergepay.wallet.ui;
 
+import androidx.activity.OnBackPressedCallback;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
@@ -17,6 +18,18 @@ public class SweepWalletActivity extends BaseWalletActivity implements SweepWall
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                SweepWalletFragment.clearTasks();
+                setEnabled(false);
+                try {
+                    getOnBackPressedDispatcher().onBackPressed();
+                } finally {
+                    setEnabled(true);
+                }
+            }
+        });
         setContentView(R.layout.activity_fragment_wrapper);
 
         if (savedInstanceState == null) {
@@ -45,9 +58,4 @@ public class SweepWalletActivity extends BaseWalletActivity implements SweepWall
         finish();
     }
 
-    @Override
-    public void onBackPressed() {
-        SweepWalletFragment.clearTasks();
-        super.onBackPressed();
-    }
 }

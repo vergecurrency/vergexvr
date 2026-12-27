@@ -112,7 +112,7 @@ public class AccountFragment extends Fragment {
         gamesNav = view.findViewById(R.id.nav_games);
         overflowNav = view.findViewById(R.id.nav_overflow);
         TextView brand = view.findViewById(R.id.open_accounts);
-        Drawable symbol = requireContext().getDrawable(R.drawable.verge_symbol);
+        Drawable symbol = androidx.appcompat.content.res.AppCompatResources.getDrawable(requireContext(), R.drawable.verge_symbol);
         int size = getResources().getDimensionPixelSize(R.dimen.brand_symbol_size);
         symbol.setBounds(0, 0, size, size);
         brand.setCompoundDrawablesRelative(symbol, null, null, null);
@@ -401,7 +401,7 @@ public class AccountFragment extends Fragment {
                 : R.drawable.account_nav_item_default_bg);
         view.setTextColor(getResources().getColor(selected ? R.color.accent : R.color.text_secondary));
         ThemeManager.applyAccountNavStyle(view, selected);
-        view.setCompoundDrawableTintList(ColorStateList.valueOf(view.getCurrentTextColor()));
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(view, ColorStateList.valueOf(view.getCurrentTextColor()));
     }
 
     private void showOverflowMenu(View anchor) {

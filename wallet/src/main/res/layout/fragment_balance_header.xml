@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="190dp"
         android:background="@drawable/hero_panel_bg"
-        android:clipToOutline="true"
+        style="@style/ClippedPanel"
         android:foreground="@drawable/hero_outline">
 
         <ImageView

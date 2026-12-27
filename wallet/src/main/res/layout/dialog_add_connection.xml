@@ -8,12 +8,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="24dp"
+        android:paddingStart="24dp"
         android:paddingTop="16dp"
-        android:paddingRight="24dp"
+        android:paddingEnd="24dp"
         android:paddingBottom="8dp">
 
         <EditText
+            android:importantForAutofill="no"
             android:id="@+id/connection_host_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -52,7 +53,7 @@
                 android:id="@+id/connection_protocol_electrumx"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
+                android:layout_marginStart="20dp"
                 android:checked="true"
                 android:text="@string/connection_protocol_electrumx" />
         </RadioGroup>
@@ -88,12 +89,13 @@
                 android:id="@+id/connection_transport_ssl"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
+                android:layout_marginStart="20dp"
                 android:checked="true"
                 android:text="@string/connection_transport_ssl" />
         </RadioGroup>
 
         <EditText
+            android:importantForAutofill="no"
             android:id="@+id/connection_port_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -47,7 +47,7 @@
             android:layout_height="48dp"
             android:background="@drawable/account_nav_overflow_bg"
             android:contentDescription="@string/wallet_menu"
-            android:src="@drawable/abc_ic_menu_overflow_material"
+            android:src="@drawable/ic_wallet_more"
             app:tint="@color/text_primary" />
     </LinearLayout>
 
@@ -89,34 +89,34 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/nav_receive"
                 style="@style/WalletTab"
-                android:drawableTop="@drawable/ic_nav_receive"
+                app:drawableTopCompat="@drawable/ic_nav_receive"
                 android:text="@string/wallet_title_request" />
 
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/nav_balance"
                 style="@style/WalletTab"
-                android:drawableTop="@drawable/ic_nav_balance"
+                app:drawableTopCompat="@drawable/ic_nav_balance"
                 android:text="@string/wallet_title_balance" />
 
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/nav_send"
                 style="@style/WalletTab"
-                android:drawableTop="@drawable/ic_nav_send"
+                app:drawableTopCompat="@drawable/ic_nav_send"
                 android:text="@string/wallet_title_send" />
 
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/nav_swap"
                 style="@style/WalletTab"
-                android:drawableTop="@drawable/ic_nav_swap"
+                app:drawableTopCompat="@drawable/ic_nav_swap"
                 android:text="@string/wallet_title_swap" />
 
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/nav_games"
                 style="@style/WalletTab"
-                android:drawableTop="@drawable/ic_nav_games"
+                app:drawableTopCompat="@drawable/ic_nav_games"
                 android:text="@string/wallet_title_games" />
         </LinearLayout>
     </LinearLayout>

@@ -8,7 +8,6 @@
 	<string name="button_execute">Execute</string>
 	<string name="yes">Yes</string>
 	<string name="no">No</string>
-	<string name="action_get_verge">Comprar Verge</string>
 	<string name="wallet_is_not_locked_message">Your wallet is not locked</string>
 	<string name="override_wallet_warning_title">Override existing wallet?</string>
     <string name="override_new_wallet_warning_message">If you create a new wallet, your existing wallet will be lost unless you backed up your <i>recovery phrase</i>.</string>
@@ -107,7 +106,6 @@
     <string name="trade">intercambiar</string>
     <string name="receive">recibir</string>
     <!-- Welcome fragment -->
-    <string name="welcome_text">Bienvenido a la billetera TORdroid</string>
     <string name="create_wallet">Crear una billetera nueva</string>
     <string name="restore_wallet">Recuperar una billetera</string>
     <!-- Intro -->
@@ -119,7 +117,6 @@
     <string name="seed_regenerate_title">Toque para generar una nueva frase de recuperación</string>
     <string name="backed_up_seed">He guardado de forma segura mi frase de recuperación</string>
     <!-- Restore fragment -->
-    <string name="restore_info">Por favor, introduzca su frase de la recuperación:</string>
     <string name="restore_seed_protected">Mi frase de recuperación está protegida (BIP39)</string>
     <string name="restore_skip_title">Omitir verificación</string>
     <string name="restore_skip_info1">Por favor, asegúrese de que su frase de recuperación coincida con la siguiente:</string>
@@ -176,7 +173,10 @@
     <string name="set_password1">Escriba su contraseña</string>
     <string name="set_password2">Reescriba su contraseña</string>
     <string name="password_too_common_error">La contraseña \"%1$s\" es muy común para ser utilizada de forma segura.</string>
-    <string name="password_too_short_error">La contraseña es demasiada corta, %1$d es el mínimo de caracteres</string>
+    <plurals name="password_too_short_error">
+        <item quantity="one">La contraseña debe tener al menos %1$d carácter.</item>
+        <item quantity="other">La contraseña debe tener al menos %1$d caracteres.</item>
+    </plurals>
     <string name="passwords_mismatch">Las contraseñas no coinciden</string>
     <string name="password_error">No se  ha podido continuar, errores detectados en la  contraseña.</string>
     <string name="password_skip_warn">Al no establecer una contraseña, su billeteras puede ser  accedida sin autorización.</string>
@@ -257,7 +257,6 @@
     <!-- Settings -->
     <string name="title_activity_settings">Configuración</string>
     <string name="pref_title_restore_wallet">Recuperar  billetera</string>
-    <string name="pref_title_exchange_rates">Precios de intercambio</string>
     <string name="pref_title_manual_receiving_addresses">Recibir direcciones manualmente</string>
     <string name="pref_summary_manual_receiving_addresses">No crear automáticamente una nueva dirección para cada transacción</string>
     <!-- Show Seed -->
@@ -326,14 +325,13 @@
     <string name="account_public_key_warning">Compartir su clave pública permitirá que alguien pueda ver su saldo e historial de transacciones.</string>
     <string name="about_credits_github">Este proyecto se puede encontrar en https://github.com/vergecurrency/tordroid</string>
     <string name="use_pincode_only">Usar solo código PIN</string>
-    <string name="use_fingerprint_pincode">Usar huella dactilar + código PIN</string>
-    <string name="app_lock_description">El bloqueo de aplicaciones le permite asegurar su billetera usando un código PIN o una huella digital (si está presente en su teléfono). Puede agregar bloqueo de aplicaciones más tarde en el menú Configuración</string>
-    <string name="error_no_fingerprints">Para usar el bloqueo de la aplicación de huellas digitales, agregue al menos una huella digital en la configuración de seguridad de Android</string>
-    <string name="add_fingerprint_label">Toque su sensor de huellas dactilares para agregar el bloqueo de la aplicación de huellas dactilares</string>
+    <string name="use_fingerprint_pincode">Usar biometría y PIN</string>
+    <string name="app_lock_description">Protege la cartera con un PIN y, si lo deseas, con biometría segura, como la huella digital. Puedes hacerlo más tarde en Ajustes.</string>
+    <string name="error_no_fingerprints">Primero configura la biometría segura en los ajustes de Android.</string>
+    <string name="add_fingerprint_label">Confirma la biometría para bloquear la aplicación</string>
     <string name="enter_your_pincode">Ingrese su código PIN</string>
-    <string name="finger_not_recognized">No se reconoce el dedo</string>
     <string name="wrong_pincode">Código PIN incorrecto</string>
-    <string name="touch_fingerprint_label">Escanea tu dedo para desbloquear la aplicación</string>
+    <string name="touch_fingerprint_label">Desbloquear Verge</string>
     <string name="remove_app_lock">Quitar el bloqueo de la aplicación</string>
     <string name="wallet_activity_heading">Transacciones</string>
     <string name="wallet_menu">Más opciones</string>
@@ -345,7 +343,10 @@
     <string name="pin_hint_digits">Introduce 4 dígitos para desbloquear</string>
     <string name="theme_default">Verge Currency (predeterminado)</string>
     <string name="restore_choose_length">¿Cuántas palabras tiene tu frase de recuperación?</string>
-    <string name="restore_length">%1$d palabras</string>
+    <plurals name="restore_length">
+        <item quantity="one">%1$d palabra</item>
+        <item quantity="other">%1$d palabras</item>
+    </plurals>
     <string name="restore_word_instruction">Introduce cada palabra en orden.</string>
     <string name="restore_word_label">Palabra %1$d</string>
     <string name="restore_check_word">Revisa la palabra %1$d.</string>

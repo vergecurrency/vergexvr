@@ -37,7 +37,6 @@
     <dimen name="dialog_title_margin_bottom">20dp</dimen>
 
     <!-- Amount Widget -->
-    <dimen name="amount_margin_top">16dp</dimen>
     <dimen name="amount_margin_bottom">4dp</dimen>
     <dimen name="amount_text_size_big">56sp</dimen>
     <dimen name="amount_text_size_small">12sp</dimen>
@@ -47,12 +46,10 @@
     <dimen name="send_output_amount_text_size">24sp</dimen>
 
     <!-- IntroActivity -->
-    <dimen name="intro_button_width">224dp</dimen>
     <dimen name="seed_text_size">26sp</dimen>
     <dimen name="seed_padding">16dp</dimen>
 
     <!-- Overview fragment -->
-    <dimen name="overview_amount_margin_top">20dp</dimen>
 
     <!-- Receive fragment -->
     <dimen name="receive_address">17sp</dimen>
@@ -82,11 +79,9 @@
     <dimen name="retro_card_margin_horizontal">16dp</dimen>
     <dimen name="retro_card_margin_vertical">8dp</dimen>
     <dimen name="navbar_cutout_extra_top_pixel">10dp</dimen>
-    <dimen name="navbar_non_pixel_top_adjust">-4dp</dimen>
     <dimen name="meta_glance_window_width">520dp</dimen>
 
     <!-- Transaction Row -->
-    <dimen name="transaction_row_margin_direction">@dimen/row_font_icon_margin</dimen>
     <dimen name="transaction_row_direction_font_icon_size">@dimen/row_font_icon_size</dimen>
     <dimen name="transaction_row_direction_bg_size">@dimen/row_font_icon_bg_size</dimen>
     <dimen name="transaction_row_confirmations_font_icon_size">18sp</dimen>

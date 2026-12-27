@@ -11,17 +11,19 @@
         android:layout_height="wrap_content"
         android:paddingTop="@dimen/dialog_margin"
         android:paddingBottom="@dimen/dialog_margin"
-        android:paddingLeft="@dimen/dialog_margin"
-        android:paddingRight="@dimen/dialog_margin"
+        android:paddingStart="@dimen/dialog_margin"
+        android:paddingEnd="@dimen/dialog_margin"
         android:orientation="vertical" >
 
         <TextView
+            android:labelFor="@+id/edit_address_book_entry_address"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/NormalText"
             android:text="@string/edit_address_book_entry_dialog_address_label" />
 
         <EditText
+            android:importantForAutofill="no"
             android:id="@+id/edit_address_book_entry_address"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,11 +35,13 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:labelFor="@+id/edit_address_book_entry_label"
             style="@style/NormalText"
             android:layout_marginTop="@dimen/activity_vertical_margin"
             android:text="@string/edit_address_book_entry_dialog_label_label" />
 
         <EditText
+            android:importantForAutofill="no"
             android:id="@+id/edit_address_book_entry_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -108,7 +108,7 @@ public final class RecoveryWords extends ViewModel {
             cell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             field.setOnItemClickListener((parent, view, position, id) -> advance(index));
             if (index == fields.length - 1) {
-                field.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+                field.setImeOptions((field.getImeOptions() & ~EditorInfo.IME_MASK_ACTION) | EditorInfo.IME_ACTION_DONE);
             }
             field.setOnEditorActionListener((v, action, event) -> {
                 if (action != EditorInfo.IME_ACTION_NEXT && action != EditorInfo.IME_ACTION_DONE) return false;

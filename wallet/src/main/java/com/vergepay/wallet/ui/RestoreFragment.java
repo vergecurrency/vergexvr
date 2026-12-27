@@ -150,7 +150,7 @@ public class RestoreFragment extends Fragment {
 
     private void bindLength(View view, int id, int count) {
         Button button = view.findViewById(id);
-        button.setText(getString(R.string.restore_length, count));
+        button.setText(getResources().getQuantityString(R.plurals.restore_length, count, count));
         button.setOnClickListener(v -> {
             draft.reset(count);
             renderEntry(view);

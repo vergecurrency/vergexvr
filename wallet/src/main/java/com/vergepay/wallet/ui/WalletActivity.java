@@ -1,5 +1,6 @@
 package com.vergepay.wallet.ui;
 
+import androidx.activity.OnBackPressedCallback;
 import static com.vergepay.wallet.ui.NavDrawerItemType.ITEM_COIN;
 import static com.vergepay.wallet.ui.NavDrawerItemType.ITEM_OVERVIEW;
 import static com.vergepay.wallet.ui.NavDrawerItemType.ITEM_SECTION_TITLE;
@@ -8,20 +9,16 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.view.ActionMode;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
-import android.view.Window;
 import android.widget.Toast;
 
 import com.vergepay.core.coins.CoinType;
@@ -47,6 +44,7 @@ import org.bitcoinj.core.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -108,11 +106,23 @@ final public class WalletActivity extends BaseWalletActivity implements
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (handleWalletBack()) return;
+                setEnabled(false);
+                try {
+                    getOnBackPressedDispatcher().onBackPressed();
+                } finally {
+                    setEnabled(true);
+                }
+            }
+        });
         setContentView(R.layout.activity_wallet);
         WindowInsetsHelper.applyPaddingInsets(findViewById(R.id.contents), true, true);
         WindowInsetsHelper.applyPaddingInsets(findViewById(R.id.navigation_drawer), true, true);
 		
-		new Lock();
+        new Lock();
 
         if (getWalletApplication().getWallet() == null) {
             startIntro();
@@ -417,15 +427,25 @@ final public class WalletActivity extends BaseWalletActivity implements
     private void checkAlerts() {
         // If not store version, show update dialog if needed
         if (!SystemUtils.isStoreVersion(this)) {
-            final PackageInfo packageInfo = getWalletApplication().packageInfo();
-            new CheckUpdateTask() {
-                @Override
-                protected void onPostExecute(Integer serverVersionCode) {
-                    if (serverVersionCode != null && serverVersionCode > packageInfo.versionCode) {
-                        showUpdateDialog();
-                    }
-                }
-            }.execute();
+            new UpdateCheck(this).execute();
+        }
+    }
+
+    private static final class UpdateCheck extends CheckUpdateTask {
+        private final WeakReference<WalletActivity> owner;
+
+        UpdateCheck(WalletActivity activity) {
+            owner = new WeakReference<>(activity);
+        }
+
+        @Override
+        protected void onPostExecute(Integer serverVersionCode) {
+            WalletActivity activity = owner.get();
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()
+                    && serverVersionCode != null
+                    && serverVersionCode > activity.getWalletApplication().packageInfo().versionCode) {
+                activity.showUpdateDialog();
+            }
         }
     }
 
@@ -712,41 +732,25 @@ final public class WalletActivity extends BaseWalletActivity implements
         startActivity(introIntent);
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean handleWalletBack() {
         finishActionMode();
         if (mNavigationDrawerFragment != null && mNavigationDrawerFragment.isDrawerOpen()) {
             mNavigationDrawerFragment.closeDrawer();
-            return;
+            return true;
         }
 
         List<WalletAccount> accounts = getAllAccounts();
-
         if (accounts.size() > 1) {
-            if (isOverviewVisible) {
-                super.onBackPressed();
-            } else {
-                // If not in balance screen, back button brings us there
-                boolean screenChanged = goToBalance();
-                if (!screenChanged) {
-                    // When in balance screen, it brings us to the overview
-                    openOverview();
-                }
-            }
-        } else if (accounts.size() == 1) {
-            if (accountFragment != null && accountFragment.isVisible()) {
-                // If not in balance screen, back button brings us there
-                boolean screenChanged = goToBalance();
-                if (!screenChanged) {
-                    // When in balance screen, exit
-                    super.onBackPressed();
-                }
-            } else {
-                openAccount(accounts.get(0));
-            }
-        } else {
-            super.onBackPressed();
+            if (isOverviewVisible) return false;
+            if (!goToBalance()) openOverview();
+            return true;
         }
+        if (accounts.size() == 1) {
+            if (accountFragment != null && accountFragment.isVisible()) return goToBalance();
+            openAccount(accounts.get(0));
+            return true;
+        }
+        return false;
     }
 
     @SuppressWarnings("unused")

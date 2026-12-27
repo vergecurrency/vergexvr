@@ -1,8 +1,6 @@
 package com.vergepay.wallet.ui;
 
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -95,14 +93,14 @@ public class TransactionDetailsFragment extends Fragment {
         outputRows.setOnItemClickListener(getListener());
 
         // Header
-        View header = inflater.inflate(R.layout.fragment_transaction_details_header, null);
+        View header = inflater.inflate(R.layout.fragment_transaction_details_header, outputRows, false);
         outputRows.addHeaderView(header, null, false);
         txStatusView = header.findViewById(R.id.tx_status);
         txDateLabel = header.findViewById(R.id.tx_date_label);
         txDate = header.findViewById(R.id.tx_date);
 
         // Footer
-        View footer = inflater.inflate(R.layout.fragment_transaction_details_footer, null);
+        View footer = inflater.inflate(R.layout.fragment_transaction_details_footer, outputRows, false);
         outputRows.addFooterView(footer, null, false);
         txIdView = footer.findViewById(R.id.tx_id);
         txMessageLabel = footer.findViewById(R.id.tx_message_label);

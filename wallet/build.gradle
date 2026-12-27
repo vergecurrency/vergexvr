@@ -59,6 +59,7 @@ android {
     buildTypes {
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
@@ -96,6 +97,7 @@ android {
         implementation project(':core')
         implementation 'androidx.appcompat:appcompat:1.8.0'
         implementation 'androidx.core:core:1.19.1'
+        implementation 'androidx.biometric:biometric:1.1.0'
         implementation 'androidx.fragment:fragment:1.9.2'
         implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
         implementation 'androidx.viewpager:viewpager:1.1.0'
@@ -107,7 +109,6 @@ android {
         implementation 'com.google.guava:guava:33.8.0-android'
         implementation 'com.google.code.findbugs:jsr305:3.0.2' // most recent as of 7/2023
         implementation 'com.madgag.spongycastle:core:1.58.0.0' // most recent as of 7/2023
-        implementation 'com.google.protobuf:protobuf-java:3.25.9'
         implementation 'com.google.zxing:core:3.6.0'
         testImplementation 'junit:junit:4.13.2'
         androidTestImplementation 'androidx.test:runner:1.7.0'
@@ -128,10 +129,6 @@ android {
     }
 
     namespace 'com.vergepay.wallet'
-    lint {
-        abortOnError false
-        checkReleaseBuilds false
-    }
 }
 
 configurations.configureEach {

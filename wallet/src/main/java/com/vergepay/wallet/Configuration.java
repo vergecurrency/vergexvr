@@ -1,5 +1,6 @@
 package com.vergepay.wallet;
 
+import java.util.Locale;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import androidx.annotation.NonNull;
@@ -314,8 +315,8 @@ public class Configuration {
     public static String buildCustomVergeConnectionId(String host, int port,
                                                       @NonNull ServerAddress.Protocol protocol,
                                                       @NonNull ServerAddress.Transport transport) {
-        return "custom|" + host.trim().toLowerCase() + "|" + port + "|"
-                + protocol.name().toLowerCase() + "|" + transport.name().toLowerCase();
+        return "custom|" + host.trim().toLowerCase(Locale.ROOT) + "|" + port + "|"
+                + protocol.name().toLowerCase(Locale.ROOT) + "|" + transport.name().toLowerCase(Locale.ROOT);
     }
 
     @Nullable
@@ -329,9 +330,9 @@ public class Configuration {
             return null;
         }
         String protocol = parts.length == 4 ? parts[3]
-                : parts.length == 5 ? parts[3] : ServerAddress.Protocol.AUTO.name().toLowerCase();
+                : parts.length == 5 ? parts[3] : ServerAddress.Protocol.AUTO.name().toLowerCase(Locale.ROOT);
         String transport = parts.length == 5 ? parts[4]
-                : ServerAddress.Transport.PLAIN_TCP.name().toLowerCase();
+                : ServerAddress.Transport.PLAIN_TCP.name().toLowerCase(Locale.ROOT);
         return new String[] { parts[1], parts[2], protocol, transport };
     }
 
@@ -341,7 +342,7 @@ public class Configuration {
             return ServerAddress.Protocol.AUTO;
         }
 
-        String normalized = protocolValue.trim().toUpperCase();
+        String normalized = protocolValue.trim().toUpperCase(Locale.ROOT);
         try {
             return ServerAddress.Protocol.valueOf(normalized);
         } catch (IllegalArgumentException e) {
@@ -356,7 +357,7 @@ public class Configuration {
             return ServerAddress.Transport.PLAIN_TCP;
         }
 
-        String normalized = transportValue.trim().toUpperCase();
+        String normalized = transportValue.trim().toUpperCase(Locale.ROOT);
         try {
             return ServerAddress.Transport.valueOf(normalized);
         } catch (IllegalArgumentException e) {

@@ -8,7 +8,6 @@
 	<string name="button_execute">Execute</string>
 	<string name="yes">Yes</string>
 	<string name="no">No</string>
-	<string name="action_get_verge">купить монеты</string>
 	<string name="wallet_is_not_locked_message">Your wallet is not locked</string>
 	<string name="override_wallet_warning_title">Override existing wallet?</string>
     <string name="override_new_wallet_warning_message">If you create a new wallet, your existing wallet will be lost unless you backed up your <i>recovery phrase</i>.</string>
@@ -107,7 +106,6 @@
     <string name="trade">обмен</string>
     <string name="receive">получить</string>
     <!-- Welcome fragment -->
-    <string name="welcome_text">Добро пожаловать в TORdroid</string>
     <string name="create_wallet">Создать новый кошелёк</string>
     <string name="restore_wallet">Восстановить кошелёк</string>
     <!-- Intro -->
@@ -119,7 +117,6 @@
     <string name="seed_regenerate_title">нажмите, что бы сгенерировать новую восстанавливающую фразу</string>
     <string name="backed_up_seed">Я сохранил восстанавливающую фразу в безопасном месте</string>
     <!-- Restore fragment -->
-    <string name="restore_info">Пожалуйста введите Вашу восстанавливающую фразу:</string>
     <string name="restore_seed_protected">Моя восстанавливающая фраза защищена (BIP39)</string>
     <string name="restore_skip_title">Пропустить проверку</string>
     <string name="restore_skip_info1">Пожалуйста удостоверитесь, что Ваша восстанавливающая фраза совпадает с этой :</string>
@@ -176,7 +173,12 @@
     <string name="set_password1">Введите Ваш пароль</string>
     <string name="set_password2">Введите Ваш пароль еще раз</string>
     <string name="password_too_common_error">Пароль \"%1$s\" слишком простой и не гарантирует Вам надежной защиты.</string>
-    <string name="password_too_short_error">Пароль слишком короткий, требуется, как минимум, %1$d символов.</string>
+    <plurals name="password_too_short_error">
+        <item quantity="one">Пароль должен содержать хотя бы %1$d символ.</item>
+        <item quantity="few">Пароль должен содержать хотя бы %1$d символа.</item>
+        <item quantity="many">Пароль должен содержать хотя бы %1$d символов.</item>
+        <item quantity="other">Пароль слишком короткий, требуется, как минимум, %1$d символов.</item>
+    </plurals>
     <string name="passwords_mismatch">Пароли не совпадают</string>
     <string name="password_error">Дальнейшее выполнение невозможно, обнаружены ошибки в пароле.</string>
     <string name="password_skip_warn">Не устанавливая пароль, доступ к Вашему кошельку может быть получен кем-угодно, без подтверждения личности.</string>
@@ -263,7 +265,6 @@
     <!-- Settings -->
     <string name="title_activity_settings">Настройки</string>
     <string name="pref_title_restore_wallet">Восстановить кошелёк</string>
-    <string name="pref_title_exchange_rates">Курсы валют</string>
     <string name="pref_title_manual_receiving_addresses">Ручное получение адреса</string>
     <string name="pref_summary_manual_receiving_addresses">Не создавать автоматически новый адрес для каждой транзакции</string>
     <!-- Show Seed -->
@@ -332,14 +333,13 @@
     <string name="account_public_key_warning">Отдавая ваш публичный ключ в чужие руки, Вы позволяете просматривать ваш баланс и историю транзакций.</string>
     <string name="about_credits_github">Этот проект можно найти по адресу https://github.com/vergecurrency/tordroid</string>
     <string name="use_pincode_only">Использовать только пин-код</string>
-    <string name="use_fingerprint_pincode">Использовать отпечаток пальца + пин-код</string>
-    <string name="app_lock_description">Блокировка приложения позволяет защитить кошелек с помощью PIN-кода или отпечатка пальца (если он есть на вашем телефоне). Вы можете добавить блокировку приложения позже в меню настроек.</string>
-    <string name="error_no_fingerprints">Чтобы использовать блокировку приложения с помощью отпечатка пальца, добавьте хотя бы один отпечаток пальца в настройках безопасности Android.</string>
-    <string name="add_fingerprint_label">Коснитесь датчика отпечатков пальцев, чтобы добавить блокировку приложения по отпечатку пальца.</string>
+    <string name="use_fingerprint_pincode">Использовать биометрию и PIN-код</string>
+    <string name="app_lock_description">Защитите кошелёк PIN-кодом. Можно также использовать надёжную биометрию, например отпечаток пальца. Это можно сделать позже в настройках.</string>
+    <string name="error_no_fingerprints">Сначала настройте надёжную биометрию в настройках Android.</string>
+    <string name="add_fingerprint_label">Подтвердите биометрию для блокировки приложения</string>
     <string name="enter_your_pincode">Введите свой пин-код</string>
-    <string name="finger_not_recognized">Палец не распознан</string>
     <string name="wrong_pincode">Неверный пин-код</string>
-    <string name="touch_fingerprint_label">Отсканируйте палец, чтобы разблокировать приложение</string>
+    <string name="touch_fingerprint_label">Разблокировать Verge</string>
     <string name="remove_app_lock">Удалить блокировку приложения</string>
     <string name="wallet_activity_heading">Транзакции</string>
     <string name="wallet_menu">Другие действия</string>
@@ -351,7 +351,12 @@
     <string name="pin_hint_digits">Введите 4 цифры для разблокировки</string>
     <string name="theme_default">Verge Currency (по умолчанию)</string>
     <string name="restore_choose_length">Сколько слов в вашей фразе восстановления?</string>
-    <string name="restore_length">Слов: %1$d</string>
+    <plurals name="restore_length">
+        <item quantity="one">%1$d слово</item>
+        <item quantity="few">%1$d слова</item>
+        <item quantity="many">%1$d слов</item>
+        <item quantity="other">Слов: %1$d</item>
+    </plurals>
     <string name="restore_word_instruction">Введите слова по порядку.</string>
     <string name="restore_word_label">Слово %1$d</string>
     <string name="restore_check_word">Проверьте слово %1$d.</string>

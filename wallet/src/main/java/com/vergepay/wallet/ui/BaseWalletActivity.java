@@ -1,9 +1,12 @@
 package com.vergepay.wallet.ui;
 
+import java.util.Locale;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,7 +21,6 @@ import com.vergepay.core.wallet.WalletAccount;
 import com.vergepay.wallet.Configuration;
 import com.vergepay.wallet.R;
 import com.vergepay.wallet.WalletApplication;
-import com.vergepay.wallet.ui.dialogs.FingerprintScanDialog;
 
 import java.util.List;
 
@@ -31,12 +33,34 @@ import static com.vergepay.wallet.util.Crypto.hashMD5;
  */
 abstract public class BaseWalletActivity extends AppCompatActivity {
     private String appliedTheme;
+    private BiometricPrompt biometricPrompt;
+    private boolean authenticating;
+    private boolean usePin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         appliedTheme = ThemeManager.getTheme(this);
         ThemeManager.apply(this, this instanceof SignTransactionActivity);
         super.onCreate(savedInstanceState);
+        biometricPrompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        authenticating = false;
+                        if (!isFinishing() && !isDestroyed() && !getSupportFragmentManager().isStateSaved()) {
+                            getWalletApplication().unlockApp();
+                        }
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence message) {
+                        authenticating = false;
+                        usePin = true;
+                        if (!isFinishing() && !isDestroyed() && !getSupportFragmentManager().isStateSaved()) {
+                            lockCheck(false);
+                        }
+                    }
+                });
     }
 
     @Override
@@ -53,7 +77,7 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
         setupWrapperHeader(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
     }
@@ -79,9 +103,9 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
     }
 
     protected int getNavbarCutoutExtraTop() {
-        String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER.toLowerCase() : "";
-        String model = Build.MODEL != null ? Build.MODEL.toLowerCase() : "";
-        String fingerprint = Build.FINGERPRINT != null ? Build.FINGERPRINT.toLowerCase() : "";
+        String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER.toLowerCase(Locale.ROOT) : "";
+        String model = Build.MODEL != null ? Build.MODEL.toLowerCase(Locale.ROOT) : "";
+        String fingerprint = Build.FINGERPRINT != null ? Build.FINGERPRINT.toLowerCase(Locale.ROOT) : "";
 
         boolean isGoogleDevice = manufacturer.contains("google");
         boolean isPixelLikeEmulator = model.contains("sdk_gphone") || fingerprint.contains("generic");
@@ -159,58 +183,36 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
     }
 
     private void lockCheck(boolean ignoreFragmentCheck) {
-        if (getWalletApplication().isLocked() && (ignoreFragmentCheck || getSupportFragmentManager().findFragmentByTag("AuthCheck") == null)) {
-            if (getWalletApplication().getConfiguration().isFingerprintAuthEnabled()) {
-                final FingerprintScanDialog fingerprintDialog = FingerprintScanDialog.newInstance(FingerprintScanDialog.Mode.CHECK);
-                fingerprintDialog.setCallback(new FingerprintScanDialog.Callback() {
-                    @Override
-                    public void onAuthenticationSucceeded(FingerprintManagerCompat.AuthenticationResult result) {
-                        super.onAuthenticationSucceeded(result);
-
-                        getWalletApplication().unlockApp();
-                    }
-
-                    @Override
-                    public void onAuthenticationError(int errMsgId, CharSequence errString) {
-                        super.onAuthenticationError(errMsgId, errString);
-
-                        Toast.makeText(getApplicationContext(), errString, Toast.LENGTH_SHORT).show();
-                        showPincodeDialog();
-                    }
-
-                    @Override
-                    public void onAuthenticationHelp(int helpMsgId, CharSequence helpString) {
-                        super.onAuthenticationHelp(helpMsgId, helpString);
-
-                        Toast.makeText(getApplicationContext(), helpString, Toast.LENGTH_SHORT).show();
-                    }
-
-                    @Override
-                    public void onAuthenticationFailed() {
-                        super.onAuthenticationFailed();
-                        Toast.makeText(getApplicationContext(), R.string.finger_not_recognized, Toast.LENGTH_SHORT).show();
-                    }
-
-                    @Override
-                    public void onPincodeClicked() {
-                        fingerprintDialog.dismissAllowingStateLoss();
-                        showPincodeDialog();
-                    }
-                });
-                fingerprintDialog.show(getSupportFragmentManager(), "AuthCheck");
-            } else {
-                showPincodeDialog();
-            }
+        if (!getWalletApplication().isLocked() || authenticating) return;
+        Fragment current = getSupportFragmentManager().findFragmentByTag("AuthCheck");
+        if (!ignoreFragmentCheck && current instanceof EnterPincodeFragment) {
+            bindPinCallback((EnterPincodeFragment) current);
+            return;
         }
+        if (!usePin && !getResources().getBoolean(R.bool.wallet_meta_variant)
+                && getWalletApplication().getConfiguration().isFingerprintAuthEnabled()
+                && BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                == BiometricManager.BIOMETRIC_SUCCESS) {
+            authenticating = true;
+            biometricPrompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                    .setTitle(getString(R.string.touch_fingerprint_label))
+                    .setNegativeButtonText(getString(R.string.enter_your_pincode))
+                    .build());
+            return;
+        }
+        EnterPincodeFragment pincodeFragment = new EnterPincodeFragment();
+        pincodeFragment.setCancelable(false);
+        bindPinCallback(pincodeFragment);
+        pincodeFragment.show(getSupportFragmentManager(), "AuthCheck");
     }
 
-    private void showPincodeDialog() {
-        final EnterPincodeFragment pincodeFragment = new EnterPincodeFragment();
-        pincodeFragment.setCancelable(false);
+    private void bindPinCallback(EnterPincodeFragment pincodeFragment) {
         pincodeFragment.setResultCallback(new EnterPincodeFragment.Callback() {
             @Override
             public void onResult(String pincode) {
                 if (getWalletApplication().getConfiguration().isPincodeHashValid(hashMD5(pincode))) {
+                    usePin = false;
                     getWalletApplication().unlockApp();
                 } else {
                     Toast.makeText(getApplicationContext(), R.string.wrong_pincode, Toast.LENGTH_SHORT).show();
@@ -218,8 +220,6 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
                 }
             }
         });
-        pincodeFragment.setCancelable(false);
-        pincodeFragment.show(getSupportFragmentManager(), "AuthCheck");
     }
 
     @Override

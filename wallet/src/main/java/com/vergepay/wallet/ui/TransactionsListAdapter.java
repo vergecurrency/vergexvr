@@ -191,7 +191,7 @@ public class TransactionsListAdapter extends BaseAdapter {
 
         if (type == VIEW_TYPE_TRANSACTION) {
             if (row == null)
-                row = inflater.inflate(R.layout.transaction_row, null);
+                row = inflater.inflate(R.layout.transaction_row, parent, false);
 
             final AbstractTransaction tx = getItem(position);
             bindView(row, tx);

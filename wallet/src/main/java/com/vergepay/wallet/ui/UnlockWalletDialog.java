@@ -42,8 +42,8 @@ public class UnlockWalletDialog extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        final LayoutInflater inflater = LayoutInflater.from(getActivity());
-        final View view = inflater.inflate(R.layout.get_password_dialog, null);
+        final LayoutInflater inflater = getLayoutInflater();
+        final View view = inflater.inflate(R.layout.get_password_dialog, new android.widget.FrameLayout(requireContext()), false);
         passwordView = view.findViewById(R.id.password);
 
         return new DialogBuilder(getActivity())

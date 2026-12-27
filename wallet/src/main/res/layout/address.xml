@@ -7,13 +7,12 @@
     android:layout_height="wrap_content">
 
     <ImageView
+        android:contentDescription="@null"
         android:id="@+id/icon"
         android:layout_width="@dimen/generic_icon_size"
         android:layout_height="@dimen/generic_icon_size"
-        android:layout_marginRight="@dimen/quarter_standard_margin"
         android:layout_marginEnd="@dimen/quarter_standard_margin"
         android:layout_centerVertical="true"
-        android:layout_alignParentLeft="true"
         android:layout_alignParentStart="true"
         tools:src="@drawable/bitcoin"/>
 
@@ -22,7 +21,6 @@
         style="@style/NormalText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toRightOf="@id/icon"
         android:layout_toEndOf="@id/icon"
         tools:text="Fancy address label" />
 
@@ -33,7 +31,6 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/jetbrains_mono"
         android:layout_below="@+id/address_label"
-        android:layout_toRightOf="@id/icon"
         android:layout_toEndOf="@id/icon"
         tools:text="nUdHX BSBY QPJR EXZM BUdu 8ARn WM2m z3XQp"/>
 

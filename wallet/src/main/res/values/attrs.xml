@@ -8,7 +8,7 @@
     <declare-styleable name="SendOutput">
         <attr name="is_fee" format="boolean" />
     </declare-styleable>
-    <declare-styleable name="Address">
+    <declare-styleable name="AddressView">
         <attr name="multi_line" format="boolean" />
         <attr name="show_coin_icon" format="boolean" />
     </declare-styleable>

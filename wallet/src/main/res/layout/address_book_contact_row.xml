@@ -9,8 +9,6 @@
     android:orientation="horizontal"
     android:paddingBottom="@dimen/transaction_row_padding_vertical"
     android:paddingEnd="@dimen/transaction_row_padding_horizontal"
-    android:paddingLeft="@dimen/transaction_row_padding_horizontal"
-    android:paddingRight="@dimen/transaction_row_padding_horizontal"
     android:paddingStart="@dimen/transaction_row_padding_horizontal"
     android:paddingTop="@dimen/transaction_row_padding_vertical">
 
@@ -19,7 +17,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingRight="12dp">
+        android:paddingStart="0dp"
+        android:paddingEnd="12dp">
 
         <TextView
             android:id="@+id/address_book_row_label"
@@ -50,7 +49,7 @@
         style="@style/SendContactUseButton"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_marginLeft="8dp"
+        android:layout_marginStart="8dp"
         android:contentDescription="@string/send_use_contact"
         android:text="@string/send_contact_use_arrow"
         tools:text="→" />

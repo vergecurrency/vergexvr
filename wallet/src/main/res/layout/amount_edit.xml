@@ -9,6 +9,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
         <EditText
+            android:importantForAutofill="no"
+            android:hint="@string/amount_to_send_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/pincode_slot_bg"

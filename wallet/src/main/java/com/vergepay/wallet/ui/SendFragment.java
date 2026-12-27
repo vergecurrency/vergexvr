@@ -80,6 +80,7 @@ import org.bitcoinj.utils.Threading;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.io.IOException;
 import java.util.HashMap;
@@ -493,7 +494,7 @@ public class SendFragment extends WalletFragment {
                         txMessageCounter.setVisibility(VISIBLE);
                         txMessageView.setPadding(0, 0, 0, txMessageCounterPadding);
                     }
-                    txMessageCounter.setText(Integer.toString(remaining));
+                    txMessageCounter.setText(java.text.NumberFormat.getIntegerInstance().format(remaining));
                     if (length <= maxMessageBytes) {
                         txMessageCounter.setTextColor(colorWarn);
                     } else {
@@ -624,8 +625,8 @@ public class SendFragment extends WalletFragment {
             return;
         }
 
-        final View dialogView = LayoutInflater.from(getActivity())
-                .inflate(R.layout.dialog_send_contacts, null);
+        final View dialogView = getLayoutInflater()
+                .inflate(R.layout.dialog_send_contacts, new android.widget.FrameLayout(requireContext()), false);
         final ListView listView = dialogView.findViewById(R.id.send_contacts_list);
 
         final AlertDialog dialog = new DialogBuilder(getActivity())
@@ -1256,7 +1257,7 @@ public class SendFragment extends WalletFragment {
         addressError.setVisibility(View.VISIBLE);
         updateView();
 
-        resolveUdDomainTask = new ResolveUdDomainTask();
+        resolveUdDomainTask = new ResolveUdDomainTask(this);
         resolveUdDomainTask.execute(domain);
     }
 
@@ -1452,16 +1453,22 @@ public class SendFragment extends WalletFragment {
         super.onDetach();
     }
 
-    private final class ResolveUdDomainTask extends android.os.AsyncTask<String, Void, String> {
+    private static final class ResolveUdDomainTask extends android.os.AsyncTask<String, Void, String> {
+        private final WeakReference<SendFragment> owner;
+        private final Context context;
+        private final String ticker;
         private Exception error;
+
+        ResolveUdDomainTask(SendFragment fragment) {
+            owner = new WeakReference<>(fragment);
+            context = fragment.requireContext().getApplicationContext();
+            ticker = fragment.account.getCoinType().getSymbol();
+        }
 
         @Override
         protected String doInBackground(String... params) {
             try {
-                return UnstoppableDomainsResolver.resolveAddress(
-                        getActivity(),
-                        params[0],
-                        account.getCoinType().getSymbol());
+                return UnstoppableDomainsResolver.resolveAddress(context, params[0], ticker);
             } catch (Exception e) {
                 error = e;
                 return null;
@@ -1470,12 +1477,14 @@ public class SendFragment extends WalletFragment {
 
         @Override
         protected void onPostExecute(String result) {
-            if (isCancelled()) return;
+            SendFragment fragment = owner.get();
+            if (isCancelled() || fragment == null || !fragment.isAdded()
+                    || fragment.getView() == null || fragment.resolveUdDomainTask != this) return;
 
             if (result != null) {
-                onDomainResolved(result);
+                fragment.onDomainResolved(result);
             } else {
-                onDomainResolutionFailed(error != null ? error : new IOException("resolution_failed"));
+                fragment.onDomainResolutionFailed(error != null ? error : new IOException("resolution_failed"));
             }
         }
     }

@@ -7,9 +7,9 @@
     android:background="@drawable/pincode_dialog_bg"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingLeft="24dp"
+    android:paddingStart="24dp"
     android:paddingTop="28dp"
-    android:paddingRight="24dp"
+    android:paddingEnd="24dp"
     android:paddingBottom="28dp">
 
     <ImageView
@@ -47,6 +47,8 @@
         android:gravity="center">
 
         <EditText
+            android:importantForAutofill="no"
+            android:hint="@string/pin_digit_placeholder"
             android:id="@+id/pincode_1"
             style="@style/PincodeEditText"
             android:layout_width="0dp"
@@ -54,28 +56,34 @@
             android:layout_height="56dp" />
 
         <EditText
+            android:importantForAutofill="no"
+            android:hint="@string/pin_digit_placeholder"
             android:id="@+id/pincode_2"
             style="@style/PincodeEditText"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="56dp"
-            android:layout_marginLeft="10dp" />
+            android:layout_marginStart="10dp" />
 
         <EditText
+            android:importantForAutofill="no"
+            android:hint="@string/pin_digit_placeholder"
             android:id="@+id/pincode_3"
             style="@style/PincodeEditText"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="56dp"
-            android:layout_marginLeft="10dp" />
+            android:layout_marginStart="10dp" />
 
         <EditText
+            android:importantForAutofill="no"
+            android:hint="@string/pin_digit_placeholder"
             android:id="@+id/pincode_4"
             style="@style/PincodeEditText"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="56dp"
-            android:layout_marginLeft="10dp" />
+            android:layout_marginStart="10dp" />
 
     </LinearLayout>
 

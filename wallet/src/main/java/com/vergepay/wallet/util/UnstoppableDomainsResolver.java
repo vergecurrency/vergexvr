@@ -1,5 +1,6 @@
 package com.vergepay.wallet.util;
 
+import java.util.Locale;
 import android.content.Context;
 import android.text.TextUtils;
 
@@ -21,7 +22,7 @@ public final class UnstoppableDomainsResolver {
     public static boolean looksLikeDomain(String input) {
         if (TextUtils.isEmpty(input)) return false;
 
-        String candidate = input.trim().toLowerCase();
+        String candidate = input.trim().toLowerCase(Locale.ROOT);
         return candidate.indexOf('.') > 0
                 && candidate.indexOf(' ') < 0
                 && !candidate.contains("://")
@@ -59,7 +60,7 @@ public final class UnstoppableDomainsResolver {
                 throw new ResolutionException("no_records");
             }
 
-            String recordKey = "crypto." + ticker.toUpperCase() + ".address";
+            String recordKey = "crypto." + ticker.toUpperCase(Locale.ROOT) + ".address";
             String address = records.optString(recordKey, null);
             if (TextUtils.isEmpty(address)) {
                 throw new ResolutionException("record_not_found");

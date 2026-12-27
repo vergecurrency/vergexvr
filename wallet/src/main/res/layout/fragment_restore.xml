@@ -20,7 +20,7 @@
             android:layout_marginBottom="24dp"
             android:adjustViewBounds="true"
             android:background="@drawable/hero_panel_bg"
-            android:clipToOutline="true"
+            style="@style/ClippedPanel"
             android:contentDescription="@null"
             android:maxHeight="220dp"
             android:scaleType="centerCrop"
@@ -148,6 +148,7 @@
                 android:text="@string/password_wallet_recovery" />
 
             <TextView
+                android:labelFor="@+id/bip39_passphrase"
                 android:id="@+id/bip39_passphrase_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

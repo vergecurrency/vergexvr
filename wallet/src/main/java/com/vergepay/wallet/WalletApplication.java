@@ -30,7 +30,6 @@ import com.vergepay.wallet.util.Fonts;
 import com.vergepay.wallet.util.LinuxSecureRandom;
 import com.vergepay.wallet.util.NetworkUtils;
 import com.google.common.collect.ImmutableList;
-import com.google.common.io.Files;
 
 import org.bitcoinj.crypto.MnemonicCode;
 import org.bitcoinj.store.UnreadableWalletException;
@@ -84,7 +83,7 @@ public class WalletApplication extends Application {
         NetworkMode.initialize(this);
         config = new Configuration(PreferenceManager.getDefaultSharedPreferences(this));
 		
-		isLocked = config.isFingerprintAuthEnabled() || config.hasPincodeHash();
+        isLocked = config.isFingerprintAuthEnabled() || config.hasPincodeHash();
 
         new LinuxSecureRandom(); // init proper random number generator
         performComplianceTests();

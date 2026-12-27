@@ -61,7 +61,7 @@ public class Amount extends LinearLayout {
         setSingleLine(isSingleLine);
 
         if (getRootView().isInEditMode()) {
-            amountView.setText("3.14159265");
+            amountView.setText(String.valueOf(3.14159265));
         }
     }
 

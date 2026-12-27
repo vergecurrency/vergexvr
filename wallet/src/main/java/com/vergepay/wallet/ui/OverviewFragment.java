@@ -122,9 +122,9 @@ public class OverviewFragment extends Fragment{
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_overview, container, false);
-        View header = inflater.inflate(R.layout.fragment_overview_header, null);
         swipeContainer = view.findViewById(R.id.swipeContainer);
         accountRows = view.findViewById(R.id.account_rows);
+        View header = inflater.inflate(R.layout.fragment_overview_header, accountRows, false);
         mainAmount = header.findViewById(R.id.account_balance);
         accountRows.addHeaderView(header, null, false);
 

@@ -9,8 +9,6 @@
     android:paddingTop="13dp"
     android:paddingBottom="15dp"
     android:paddingEnd="12dp"
-    android:paddingLeft="12dp"
-    android:paddingRight="12dp"
     android:paddingStart="12dp" >
 
     <LinearLayout
@@ -58,7 +56,6 @@
                 style="@style/TransactionRowMessageFontIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/quarter_standard_margin"
                 android:layout_marginEnd="@dimen/quarter_standard_margin"
                 android:text="@string/font_icon_mail"
                 android:visibility="gone"

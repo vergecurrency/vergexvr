@@ -6,9 +6,9 @@
     android:background="@drawable/panel_bg"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingLeft="18dp"
+    android:paddingStart="18dp"
     android:paddingTop="16dp"
-    android:paddingRight="18dp"
+    android:paddingEnd="18dp"
     android:paddingBottom="16dp">
 
     <TextView
