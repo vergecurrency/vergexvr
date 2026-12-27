@@ -23,14 +23,14 @@ dependencies {
     api 'com.lambdaworks:scrypt:1.4.0'
     api 'com.google.protobuf:protobuf-java:3.25.9'
     api 'org.slf4j:slf4j-jdk14:2.0.20'
-    api 'org.json:json:20260814'
-    api 'com.squareup.okhttp3:okhttp:5.4.0'
+    api 'org.json:json:20261213'
+    api 'com.squareup.okhttp3:okhttp:5.5.1'
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.4'
-    testImplementation 'com.squareup.okhttp3:mockwebserver3:5.4.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.5'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.5'
+    testImplementation 'com.squareup.okhttp3:mockwebserver3:5.5.1'
 }
 
 sourceSets {
