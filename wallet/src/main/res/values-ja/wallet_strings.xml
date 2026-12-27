@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">ネットワーク</string>
     <string name="pref_network_mainnet">メインネット</string>
     <string name="pref_title_network">テストネットを使用</string>
-    <string name="pref_summary_network">オフにするとメインネットを使用します。切り替えるとアプリが再起動します。ウォレットと接続設定はネットワークごとに保存されます。</string>
+    <string name="pref_summary_network">ネットワークを切り替えるとアプリが再起動します。新しいテストネット用ウォレットはメインネットの復元フレーズを使います。残高と接続設定は別々に管理されます。</string>
+    <string name="testnet_setup_info">テストネット用ウォレットには、メインネットと同じ復元フレーズと、設定済みの場合は同じパスワードを使います。復元フレーズの再入力は不要です。</string>
+    <string name="testnet_setup_failed">テストネット用ウォレットを設定できませんでした。もう一度試すか、メインネットに戻ってください。</string>
+    <string name="testnet_back_to_mainnet">メインネットに戻る</string>
     <string name="network_change_failed">ネットワーク設定を保存できません。再試行してください。</string>
     <string name="connections_status_server_label">サーバー</string>
     <string name="pref_title_saved_connections">保存済みサーバー</string>

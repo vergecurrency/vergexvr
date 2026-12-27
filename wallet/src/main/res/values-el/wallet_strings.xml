@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">Δίκτυο</string>
     <string name="pref_network_mainnet">Κύριο δίκτυο</string>
     <string name="pref_title_network">Χρήση δοκιμαστικού δικτύου</string>
-    <string name="pref_summary_network">Απενεργοποιήστε για το κύριο δίκτυο. Η αλλαγή δικτύου επανεκκινεί την εφαρμογή. Κάθε δίκτυο διατηρεί το δικό του πορτοφόλι και τις συνδέσεις του.</string>
+    <string name="pref_summary_network">Η αλλαγή δικτύου επανεκκινεί την εφαρμογή. Ένα νέο πορτοφόλι δοκιμών χρησιμοποιεί τη φράση ανάκτησης του κύριου δικτύου. Τα υπόλοιπα και οι συνδέσεις παραμένουν χωριστά.</string>
+    <string name="testnet_setup_info">Το πορτοφόλι δοκιμών θα χρησιμοποιεί τη φράση ανάκτησης του κύριου δικτύου και τον ίδιο κωδικό, αν έχει οριστεί. Δεν χρειάζεται να πληκτρολογήσετε τις λέξεις ανάκτησης.</string>
+    <string name="testnet_setup_failed">Δεν ήταν δυνατή η ρύθμιση του πορτοφολιού δοκιμών. Δοκιμάστε ξανά ή επιστρέψτε στο κύριο δίκτυο.</string>
+    <string name="testnet_back_to_mainnet">Επιστροφή στο κύριο δίκτυο</string>
     <string name="network_change_failed">Αποτυχία αποθήκευσης δικτύου. Δοκιμάστε ξανά.</string>
     <string name="connections_status_server_label">Διακομιστής</string>
     <string name="pref_title_saved_connections">Αποθηκευμένοι διακομιστές</string>

@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">网络</string>
     <string name="pref_network_mainnet">主网</string>
     <string name="pref_title_network">使用测试网</string>
-    <string name="pref_summary_network">关闭即可使用主网。切换网络会重启应用。各网络的钱包和连接设置独立保存。</string>
+    <string name="pref_summary_network">切换网络会重启应用。新建的测试网钱包使用主网的助记词，余额和连接设置相互独立。</string>
+    <string name="testnet_setup_info">测试网钱包将使用主网钱包的助记词和已设置的钱包密码。无需重新输入助记词。</string>
+    <string name="testnet_setup_failed">无法设置测试网钱包。请重试或返回主网。</string>
+    <string name="testnet_back_to_mainnet">返回主网</string>
     <string name="network_change_failed">无法保存网络设置。请重试。</string>
     <string name="connections_status_server_label">服务器</string>
     <string name="pref_title_saved_connections">已保存的服务器</string>

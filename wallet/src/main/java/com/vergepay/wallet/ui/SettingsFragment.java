@@ -1,10 +1,6 @@
 package com.vergepay.wallet.ui;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.os.Process;
-import android.preference.PreferenceManager;
-import android.widget.Toast;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -44,12 +40,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         networkPreference.setChecked(NetworkMode.isTestnet());
         networkPreference.setOnPreferenceChangeListener((preference, newValue) -> {
             String network = Boolean.TRUE.equals(newValue) ? NetworkMode.TESTNET : NetworkMode.MAINNET;
-            if (PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                    .putString(NetworkMode.PREFS_KEY_NETWORK, network).commit()) {
-                restartForNetworkChange();
-            } else {
-                Toast.makeText(requireContext(), R.string.network_change_failed, Toast.LENGTH_LONG).show();
-            }
+            NetworkRestartActivity.switchTo(requireActivity(), network);
             return false;
         });
 
@@ -115,18 +106,5 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         }
         pq.setVisible(false);
-    }
-
-    private void restartForNetworkChange() {
-        WalletApplication application = (WalletApplication) requireActivity().getApplication();
-        application.stopBlockchainService();
-        if (application.getWallet() != null) {
-            application.getWallet().shutdownAutosaveAndWait();
-        }
-
-        Intent restartIntent = new Intent(requireContext(), NetworkRestartActivity.class);
-        restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(restartIntent);
-        Process.killProcess(Process.myPid());
     }
 }

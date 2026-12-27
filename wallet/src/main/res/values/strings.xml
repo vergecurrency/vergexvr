@@ -145,7 +145,10 @@
     <string name="pref_title_network_category">Network</string>
     <string name="pref_network_mainnet">Mainnet</string>
     <string name="pref_title_network">Use testnet</string>
-    <string name="pref_summary_network">Turn off to use mainnet. Switching networks restarts the app. Each network keeps its own wallet and connections.</string>
+    <string name="pref_summary_network">Switching restarts the app. A new testnet wallet uses your mainnet recovery phrase. Balances and connections stay separate.</string>
+    <string name="testnet_setup_info">Your testnet wallet will use your mainnet recovery phrase and the same wallet password, if set. You won’t need to enter your recovery words.</string>
+    <string name="testnet_setup_failed">Could not set up the testnet wallet. Try again or return to mainnet.</string>
+    <string name="testnet_back_to_mainnet">Back to mainnet</string>
     <string name="network_change_failed">Could not save the network setting. Try again.</string>
     <string name="pref_connection_option_testnet_local" translatable="false">testnet.electrum-verge.cloud:51001</string>
     <string name="connections_status_server_label">Server</string>

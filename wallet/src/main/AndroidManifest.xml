@@ -93,6 +93,10 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="com.vergepay.wallet.ui.TestnetSetupActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name="com.vergepay.wallet.ui.IntroActivity"
             android:theme="@style/AppThemeNoTitleBar"
             android:windowSoftInputMode="adjustResize">

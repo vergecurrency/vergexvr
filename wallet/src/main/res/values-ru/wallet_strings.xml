@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">Сеть</string>
     <string name="pref_network_mainnet">Основная сеть</string>
     <string name="pref_title_network">Использовать тестовую сеть</string>
-    <string name="pref_summary_network">Отключите для перехода в основную сеть. Смена сети перезапустит приложение. У каждой сети свой кошелёк и свои подключения.</string>
+    <string name="pref_summary_network">При смене сети приложение перезапускается. Новый кошелёк тестовой сети использует фразу восстановления основной сети. Балансы и подключения хранятся отдельно.</string>
+    <string name="testnet_setup_info">Кошелёк тестовой сети будет использовать фразу восстановления основной сети и тот же пароль, если он задан. Вводить слова фразы не нужно.</string>
+    <string name="testnet_setup_failed">Не удалось настроить кошелёк тестовой сети. Повторите попытку или вернитесь в основную сеть.</string>
+    <string name="testnet_back_to_mainnet">Вернуться в основную сеть</string>
     <string name="network_change_failed">Не удалось сохранить настройки сети. Повторите попытку.</string>
     <string name="connections_status_server_label">Сервер</string>
     <string name="pref_title_saved_connections">Сохранённые серверы</string>

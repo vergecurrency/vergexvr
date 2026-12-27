@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">Red</string>
     <string name="pref_network_mainnet">Red principal</string>
     <string name="pref_title_network">Usar red de pruebas</string>
-    <string name="pref_summary_network">Desactiva para usar la red principal. Al cambiar de red se reinicia la aplicación. Cada red conserva su cartera y sus conexiones.</string>
+    <string name="pref_summary_network">Cambiar de red reinicia la aplicación. Una cartera nueva de prueba usa la frase de recuperación de la red principal. Los saldos y las conexiones se mantienen separados.</string>
+    <string name="testnet_setup_info">Tu cartera de prueba usará la frase de recuperación de la red principal y la misma contraseña, si la tienes. No tendrás que escribir las palabras de recuperación.</string>
+    <string name="testnet_setup_failed">No se pudo configurar la cartera de prueba. Vuelve a intentarlo o regresa a la red principal.</string>
+    <string name="testnet_back_to_mainnet">Volver a la red principal</string>
     <string name="network_change_failed">No se pudo guardar la configuración de red. Inténtalo de nuevo.</string>
     <string name="connections_status_server_label">Servidor</string>
     <string name="pref_title_saved_connections">Servidores guardados</string>

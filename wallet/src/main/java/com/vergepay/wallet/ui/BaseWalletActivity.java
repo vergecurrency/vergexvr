@@ -49,6 +49,7 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
                         authenticating = false;
                         if (!isFinishing() && !isDestroyed() && !getSupportFragmentManager().isStateSaved()) {
                             getWalletApplication().unlockApp();
+                            onAppUnlocked();
                         }
                     }
 
@@ -182,6 +183,9 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
         lockCheck(false);
     }
 
+    /** Called after successful PIN or biometric authentication. */
+    protected void onAppUnlocked() {}
+
     private void lockCheck(boolean ignoreFragmentCheck) {
         if (!getWalletApplication().isLocked() || authenticating) return;
         Fragment current = getSupportFragmentManager().findFragmentByTag("AuthCheck");
@@ -214,6 +218,7 @@ abstract public class BaseWalletActivity extends AppCompatActivity {
                 if (getWalletApplication().getConfiguration().isPincodeHashValid(hashMD5(pincode))) {
                     usePin = false;
                     getWalletApplication().unlockApp();
+                    onAppUnlocked();
                 } else {
                     Toast.makeText(getApplicationContext(), R.string.wrong_pincode, Toast.LENGTH_SHORT).show();
                     lockCheck(true);

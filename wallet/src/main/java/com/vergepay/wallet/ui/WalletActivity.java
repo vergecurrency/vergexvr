@@ -728,7 +728,8 @@ final public class WalletActivity extends BaseWalletActivity implements
     }
 
     private void startIntro() {
-        Intent introIntent = new Intent(this, IntroActivity.class);
+        Intent introIntent = new Intent(this, TestnetSetupActivity.isNeeded(this)
+                ? TestnetSetupActivity.class : IntroActivity.class);
         startActivity(introIntent);
     }
 

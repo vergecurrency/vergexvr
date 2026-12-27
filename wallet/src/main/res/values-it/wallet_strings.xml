@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">Rete</string>
     <string name="pref_network_mainnet">Rete principale</string>
     <string name="pref_title_network">Usa rete di prova</string>
-    <string name="pref_summary_network">Disattiva per usare la rete principale. Cambiando rete si riavvia l’app. Ogni rete mantiene il proprio portafoglio e le proprie connessioni.</string>
+    <string name="pref_summary_network">Il cambio di rete riavvia l’app. Un nuovo portafoglio testnet usa la frase di recupero della rete principale. Saldi e connessioni restano separati.</string>
+    <string name="testnet_setup_info">Il portafoglio testnet userà la frase di recupero della rete principale e la stessa password, se impostata. Non dovrai inserire le parole di recupero.</string>
+    <string name="testnet_setup_failed">Impossibile configurare il portafoglio testnet. Riprova o torna alla rete principale.</string>
+    <string name="testnet_back_to_mainnet">Torna alla rete principale</string>
     <string name="network_change_failed">Impossibile salvare la rete. Riprova.</string>
     <string name="connections_status_server_label">Server</string>
     <string name="pref_title_saved_connections">Server salvati</string>

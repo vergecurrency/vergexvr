@@ -54,7 +54,10 @@
     <string name="pref_title_network_category">Rede</string>
     <string name="pref_network_mainnet">Rede principal</string>
     <string name="pref_title_network">Usar rede de testes</string>
-    <string name="pref_summary_network">Desative para usar a rede principal. Trocar de rede reinicia o aplicativo. Cada rede mantém sua carteira e suas conexões.</string>
+    <string name="pref_summary_network">Trocar de rede reinicia o aplicativo. Uma nova carteira de teste usa a frase de recuperação da rede principal. Saldos e conexões ficam separados.</string>
+    <string name="testnet_setup_info">A carteira de teste usará a frase de recuperação da rede principal e a mesma senha, se definida. Não será preciso digitar as palavras de recuperação.</string>
+    <string name="testnet_setup_failed">Não foi possível configurar a carteira de teste. Tente de novo ou volte à rede principal.</string>
+    <string name="testnet_back_to_mainnet">Voltar à rede principal</string>
     <string name="network_change_failed">Falha ao salvar a rede. Tente novamente.</string>
     <string name="connections_status_server_label">Servidor</string>
     <string name="pref_title_saved_connections">Servidores salvos</string>
