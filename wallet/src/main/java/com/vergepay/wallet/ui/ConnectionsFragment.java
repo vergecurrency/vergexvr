@@ -109,10 +109,10 @@ public class ConnectionsFragment extends Fragment
         boolean fallbackConnected = activelyConnected && !TextUtils.isEmpty(connectedEndpoint);
 
         if (NetworkMode.isTestnet()) {
+            ServerAddress testnetServer = Constants.VERGE_TESTNET_ELECTRUM;
             addConnectionRow(getString(R.string.pref_connection_option_testnet_local),
                     Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL,
-                    getConnectionTypeSummary(ServerAddress.Protocol.ELECTRUMX,
-                            ServerAddress.Transport.PLAIN_TCP),
+                    getConnectionTypeSummary(testnetServer.getProtocol(), testnetServer.getTransport()),
                     connectedEndpoint, activelyConnected, selectedProfile, fallbackConnected);
         } else {
         addConnectionRow(getString(R.string.pref_connection_option_legacy_onion),
@@ -293,8 +293,9 @@ public class ConnectionsFragment extends Fragment
     }
 
     private String matchBuiltInConnection(String host, int port, ServerAddress.Transport transport) {
-        if (NetworkMode.isTestnet() && "testnet.electrum-verge.cloud".equals(host) && port == 51001
-                && transport == ServerAddress.Transport.PLAIN_TCP) {
+        ServerAddress testnetServer = Constants.VERGE_TESTNET_ELECTRUM;
+        if (NetworkMode.isTestnet() && testnetServer.getHost().equals(host)
+                && port == testnetServer.getPort() && transport == testnetServer.getTransport()) {
             return Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL;
         }
         if ("7eagtn6nsmlyjhjv647ejj4j4orgb2cotoc5dl73qpamhvbvioao4zad.onion".equals(host)

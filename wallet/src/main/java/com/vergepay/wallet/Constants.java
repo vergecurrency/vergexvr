@@ -119,8 +119,9 @@ public class Constants {
     private static final String VERGE_ELECTRUMX_CLOUD_HOST = "electrumx-verge.cloud";
 
     private static final String VERGE_ELECTRUMX_ONION_HOST1 = "j24ru5qhxuzw3iq6kxhwpxdg4ulzipziflbxsysmo6znsv4i4vaiqmid.onion";
-    private static final String VERGE_TESTNET_ELECTRUM_HOST = "testnet.electrum-verge.cloud";
-    private static final int VERGE_TESTNET_ELECTRUM_PORT = 51001;
+    public static final ServerAddress VERGE_TESTNET_ELECTRUM = new ServerAddress(
+            "testnet.electrum-verge.cloud", 51002, null,
+            ServerAddress.Protocol.ELECTRUMX, ServerAddress.Transport.SSL_TLS);
     private static final CoinType VERGE_COIN = NetworkMode.isTestnet()
             ? VergeTest.get() : VergeMain.get();
 
@@ -155,9 +156,9 @@ public class Constants {
         if (NetworkMode.isTestnet()) {
             LinkedHashMap<String, ServerAddress> testnetPool = new LinkedHashMap<>();
             String selectedProfile = config != null ? config.getVergeConnectionProfile() : null;
-            addDirectVergeServer(testnetPool, VERGE_TESTNET_ELECTRUM_HOST,
-                    VERGE_TESTNET_ELECTRUM_PORT, ServerAddress.Protocol.ELECTRUMX,
-                    ServerAddress.Transport.PLAIN_TCP,
+            addDirectVergeServer(testnetPool, VERGE_TESTNET_ELECTRUM.getHost(),
+                    VERGE_TESTNET_ELECTRUM.getPort(), VERGE_TESTNET_ELECTRUM.getProtocol(),
+                    VERGE_TESTNET_ELECTRUM.getTransport(),
                     Configuration.PREFS_VALUE_VERGE_CONNECTION_TESTNET_LOCAL.equals(selectedProfile));
             if (config != null) {
                 List<String> customIds = new ArrayList<>(config.getVergeCustomConnectionIds());

@@ -150,7 +150,7 @@
     <string name="testnet_setup_failed">Could not set up the testnet wallet. Try again or return to mainnet.</string>
     <string name="testnet_back_to_mainnet">Back to mainnet</string>
     <string name="network_change_failed">Could not save the network setting. Try again.</string>
-    <string name="pref_connection_option_testnet_local" translatable="false">testnet.electrum-verge.cloud:51001</string>
+    <string name="pref_connection_option_testnet_local" translatable="false">testnet.electrum-verge.cloud:51002</string>
     <string name="connections_status_server_label">Server</string>
     <string name="connections_status_endpoint_state" translatable="false">%1$s - %2$s</string>
     <string name="pref_title_saved_connections">Saved servers</string>
