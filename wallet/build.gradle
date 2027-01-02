@@ -26,7 +26,7 @@ android {
         minSdk 23
         targetSdkVersion 36
         ndkVersion "21.3.6528147" //shouldn't matter but gradle complains
-        versionCode 30411
+        versionCode 30412
         versionName "v27.1"
         buildConfigField "String", "UNSTOPPABLE_DOMAINS_API_TOKEN", "\"${unstoppableApiToken.toString().replace("\\", "\\\\").replace("\"", "\\\"")}\""
         ndk {
